@@ -34,7 +34,6 @@ export function App() {
   useEffect(() => onLangChange(() => setLanguage(lang())), []);
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = t('FEH PvP Simulator (fan project)', 'FEH PvP Simulator (proyecto de fan)');
   }, [language]);
   // Los mismos datos en un objeto nuevo: lo que se calculó con ellos (listas, avisos…) se vuelve a escribir en el otro idioma.
   const ctx = useMemo(() => (loading.status === 'ready' ? { ...loading.data } : null), [loading, language]);
