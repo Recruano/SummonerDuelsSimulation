@@ -80,7 +80,7 @@ export function SituationFields({ prefix: p, side, set, ctx }: Props) {
       {label}
     </label>
   );
-  const more = side.flags.length + Object.keys(side.greatTalent).length;
+  const more = side.flags.length;
   return (
     <fieldset class="group">
       <legend>{t('Situation and statuses', 'Situación y estados')}</legend>
@@ -103,7 +103,6 @@ export function SituationFields({ prefix: p, side, set, ctx }: Props) {
             ),
           )}
         </div>
-        <StatRow id={`${p}talent`} label={t('Accumulated Great Talent', 'Great Talent acumulado')} values={side.greatTalent} onChange={(greatTalent) => set({ greatTalent })} />
       </details>
 
       <NearbyList id={`${p}allies`} label={t('Allies', 'Aliados')} allies units={side.allies} onChange={(allies) => set({ allies })} ctx={ctx} />

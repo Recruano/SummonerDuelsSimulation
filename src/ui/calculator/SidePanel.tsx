@@ -88,6 +88,7 @@ export function SidePanel({ role, side, onChange, ctx, unitOptions, heroes, plac
             {t('Defensive terrain', 'Casilla defensiva')}
           </label>
         </div>
+        <StatRow id={`${p}talent`} label="Great Talent (+)" values={side.greatTalent} onChange={(greatTalent) => set({ greatTalent })} />
         <StatRow id={`${p}bonuses`} label={t('Bonuses (+)', 'Bonus (+)')} values={side.bonuses} onChange={(bonuses) => set({ bonuses })} />
         <StatRow id={`${p}penalties`} label={t('Penalties (−)', 'Penalizaciones (−)')} values={side.penalties} onChange={(penalties) => set({ penalties })} />
         <p class="muted small">{t('The bonuses and penalties shown on the map: only the highest one of each stat.', 'Los bonus y penalizaciones visibles en el mapa: solo el mayor de cada stat.')}</p>
