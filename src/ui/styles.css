@@ -103,6 +103,14 @@ body {
   max-width: 60rem;
 }
 
+.disclaimer p + p {
+  margin-top: 0.5rem;
+}
+
+.disclaimer a {
+  color: inherit;
+}
+
 /* ── Calculadora ─────────────────────────────────────────────────────── */
 
 .muted {

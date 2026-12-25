@@ -159,6 +159,8 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
 
   /** Dónde está el rival elegido. */
   const aimed = pick?.target ? matchUnit(state, pick.target).square : null;
+  /** La casilla a la que se movió, sin nada más preparado: otro toque termina ahí. */
+  const resting = pick && (open || canMove) && pick.to !== from && !pick.target && !pick.wall && !pick.ally ? pick.to : null;
 
   // Lo que se está preparando también se ve: la unidad anda hasta la casilla y señala a quién va dirigido.
   const help = pick && helpsFrom(pick.ally, at) ? pick.ally : null;
@@ -220,6 +222,8 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
     // Lo mismo con un rival, después de ver el pronóstico, y con un muro.
     if (pick?.target && there?.id === pick.target) return preview && (preview.ok || preview.snared) ? act(attackStep(run, pick)) : undefined;
     if (pick?.wall === square) return act(wallStep(run, pick, square));
+    // Y con la casilla a la que se movió.
+    if (pick && resting === square) return act(open ? { type: 'canto', to: square } : { type: 'move', ...baseOf(run, pick) });
     // Otra casilla desde la que también llega no cambia a quién se eligió; tocarse a sí misma lo suelta.
     const keep = pick && square !== at && helpsFrom(pick.ally, square) ? pick.ally : null;
     const hits = (aim: Square | null) => aim !== null && square !== at && inReach(square, aim, reach);
@@ -266,6 +270,7 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
             tokens={tokens}
             selected={pick?.unit ?? null}
             move={squares}
+            moveChosen={resting}
             attack={attack}
             attackChosen={aimed ?? pick?.wall ?? null}
             assist={new Set([...helpable.keys()].map((id) => matchUnit(state, id).square!))}
@@ -380,6 +385,7 @@ function LiveBoard({ stage, ...board }: BoardViewProps & { readonly stage: Stage
       tokens={above(Object.entries(view.units).map(([key, u]) => ({ key, ...u })))}
       selected={null}
       move={NO_SQUARES}
+      moveChosen={null}
       attack={NO_SQUARES}
       attackChosen={null}
       assist={NO_SQUARES}

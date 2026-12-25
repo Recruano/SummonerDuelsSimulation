@@ -10,6 +10,11 @@ export function Disclaimer() {
         <em>Fire Emblem Heroes</em> son marcas de sus respectivos dueños. Este sitio no
         incluye arte, sprites, música ni logos oficiales.</>)}
       </p>
+      <p>
+        <a href="https://github.com/Recruano/SummonerDuelsSimulation" target="_blank" rel="noopener">
+          {t('Source code on GitHub', 'Código en GitHub')}
+        </a>
+      </p>
     </footer>
   );
 }

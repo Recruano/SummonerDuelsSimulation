@@ -30,6 +30,8 @@ export interface BoardViewProps {
   readonly tokens: readonly BoardToken[];
   readonly selected: string | null;
   readonly move: ReadonlySet<Square>;
+  /** La casilla a la que se movió: otro toque termina ahí. */
+  readonly moveChosen?: Square | null;
   readonly attack: ReadonlySet<Square>;
   /** Casillas de los aliados a los que puede asistir. */
   readonly assist?: ReadonlySet<Square>;
@@ -195,7 +197,7 @@ export function BoardView(props: BoardViewProps) {
         capture.has(focus.square) ? t('capture area', 'zona de captura') : '',
         vein ? t(`${SIDE_NAME[vein.side]} team’s ${veinName(vein)}${ICE_VEINS.has(vein.status) ? ' (the other team cannot pass; one hit breaks it)' : ''}`, `${veinName(vein)} del equipo ${SIDE_NAME[vein.side]}${ICE_VEINS.has(vein.status) ? ' (el otro equipo no pasa; se rompe de un golpe)' : ''}`) : '',
         here ? `${here.unit.name} (${SIDE_NAME[here.side]}), ${Math.round(here.hp)}/${here.maxHp} HP, ${weaponName(weaponTypeInfo(here.unit.weaponType).family)}, ${moveName(here.unit.moveType)}${here.acted ? t(', already acted', ', ya actuó') : ''}` : '',
-        props.attackChosen === focus.square ? t('tap again to confirm the attack', 'toca otra vez para confirmar el ataque') : move.has(focus.square) ? t('can move here', 'puede moverse aquí') : attack.has(focus.square) ? t('can attack here', 'puede atacar aquí') : '',
+        props.attackChosen === focus.square ? t('tap again to confirm the attack', 'toca otra vez para confirmar el ataque') : props.moveChosen === focus.square ? t('tap again to finish here', 'toca otra vez para terminar aquí') : move.has(focus.square) ? t('can move here', 'puede moverse aquí') : attack.has(focus.square) ? t('can attack here', 'puede atacar aquí') : '',
         props.assistChosen === focus.square ? t('tap again to confirm the Assist', 'toca otra vez para confirmar la asistencia') : props.assist?.has(focus.square) ? t('can be assisted', 'se le puede asistir') : '',
         props.strike?.has(focus.square) ? t('reached by the area-of-effect Special', 'le llega el Special de área') : '',
       ]
