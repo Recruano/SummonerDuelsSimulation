@@ -199,6 +199,14 @@ export interface AssistPlan {
   readonly styled: boolean;
 }
 
+/** El paso que acaba la acción de esa unidad donde está, sin hacer nada más; null si ahora no puede. */
+export function waitStep(run: MatchRun, id: string): MatchStep | null {
+  const { open, phase, units } = stateOf(run);
+  if (open) return open.unit === id && open.cadenza.length === 0 ? { type: 'done' } : null;
+  const { square, acted } = units[id]!;
+  return square && !acted && phase === matchHero(run.match, id).side ? { type: 'move', unit: id, to: square } : null;
+}
+
 /** `free`: sin comprobar nada; `style`: con su Style de asistencia, si puede. null si no puede asistir. */
 export function assistPlan(match: Match, state: MatchState, id: string, free: boolean, style: boolean): AssistPlan | null {
   const skill = matchHero(match, id).skills.find((s) => s.slot === 'assist');

@@ -63,6 +63,7 @@ import {
   standSquares,
   stateOf,
   undo,
+  waitStep,
   type AssistKind,
   type AssistPlan,
   type AssistReach,
@@ -109,6 +110,8 @@ interface Choice {
 const pickOf = (unit: string): Choice => ({ unit, to: null, target: null, wall: null, ally: null, assistStyle: false, assistKind: 'swap', style: false, free: false, follow: false });
 const NO_SQUARES: ReadonlySet<Square> = new Set();
 const NO_ALLIES: AssistReach = new Map();
+/** Dos toques en la misma unidad son seguidos si no pasa más tiempo entre ellos, en milisegundos. */
+const DOUBLE_TAP = 500;
 
 export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
   const [picked, setPick] = useState<Choice | null>(null);
@@ -118,6 +121,8 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
   const [director, playing] = useDirector((id) => ctx.calc.game.statusesById.get(id), animations);
   const { stage } = director;
   const duelBoard = useRef<HTMLDivElement>(null);
+  /** El último toque en una unidad que podía quedarse donde está. */
+  const lastTap = useRef<{ readonly unit: string; readonly time: number } | null>(null);
   useCanvasSize(stage, duelBoard);
 
   const { match } = run;
@@ -161,6 +166,8 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
   const aimed = pick?.target ? matchUnit(state, pick.target).square : null;
   /** La casilla a la que se movió, sin nada más preparado: otro toque termina ahí. */
   const resting = pick && (open || canMove) && pick.to !== from && !pick.target && !pick.wall && !pick.ally ? pick.to : null;
+  /** La suya, si no se ha movido: ahí hacen falta dos toques seguidos. */
+  const waitHere = pick && at === from && !pick.target && !pick.wall && !pick.ally && waitStep(run, pick.unit) ? from : null;
 
   // Lo que se está preparando también se ve: la unidad anda hasta la casilla y señala a quién va dirigido.
   const help = pick && helpsFrom(pick.ally, at) ? pick.ally : null;
@@ -207,8 +214,10 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
   };
   const change = (patch: Partial<Choice>) => pick && setPick({ ...pick, ...patch });
 
-  const onSquare = (square: Square) => {
+  const onSquare = (square: Square, time: number) => {
     setError(null);
+    const last = lastTap.current;
+    lastTap.current = null;
     // Un toque durante la animación la termina.
     if (playing) return stage.finish();
     const there = units.find((u) => u.square === square);
@@ -224,6 +233,12 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
     if (pick?.wall === square) return act(wallStep(run, pick, square));
     // Y con la casilla a la que se movió.
     if (pick && resting === square) return act(open ? { type: 'canto', to: square } : { type: 'move', ...baseOf(run, pick) });
+    // Donde ya estaba, dos toques seguidos terminan ahí; más separados, la eligen y la sueltan.
+    const wait = there && waitStep(run, there.id);
+    if (wait) {
+      if (last?.unit === there.id && time - last.time <= DOUBLE_TAP) return act(wait);
+      lastTap.current = { unit: there.id, time };
+    }
     // Otra casilla desde la que también llega no cambia a quién se eligió; tocarse a sí misma lo suelta.
     const keep = pick && square !== at && helpsFrom(pick.ally, square) ? pick.ally : null;
     const hits = (aim: Square | null) => aim !== null && square !== at && inReach(square, aim, reach);
@@ -271,6 +286,7 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
             selected={pick?.unit ?? null}
             move={squares}
             moveChosen={resting}
+            waitHere={waitHere}
             attack={attack}
             attackChosen={aimed ?? pick?.wall ?? null}
             assist={new Set([...helpable.keys()].map((id) => matchUnit(state, id).square!))}
@@ -386,6 +402,7 @@ function LiveBoard({ stage, ...board }: BoardViewProps & { readonly stage: Stage
       selected={null}
       move={NO_SQUARES}
       moveChosen={null}
+      waitHere={null}
       attack={NO_SQUARES}
       attackChosen={null}
       assist={NO_SQUARES}

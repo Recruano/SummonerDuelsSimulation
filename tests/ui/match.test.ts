@@ -3,9 +3,9 @@ import { loadGameData } from '../../src/data';
 import { loadCatalog } from '../../src/data/catalog';
 import { loadAllSkills } from '../../src/data/effects';
 import { loadMaps } from '../../src/data/maps';
-import { cantoMoves, matchUnit, type MapProperty, type MatchStep } from '../../src/engine';
+import { cantoMoves, matchUnit, type MapProperty, type MatchStep, type SkillData } from '../../src/engine';
 import { chooseTeam, placeUnit } from '../../src/ui/map/model';
-import { SWORD, can, setUp } from '../engine/map-setup';
+import { SWORD, afterCombat, can, setUp } from '../engine/map-setup';
 import { exampleMapState, exampleTeams } from './examples';
 import {
   acrossSquare,
@@ -32,6 +32,7 @@ import {
   stateOf,
   toSaved,
   undo,
+  waitStep,
   veinStep,
   type MatchContext,
   type MatchRun,
@@ -176,6 +177,26 @@ describe('partida en la pantalla: elegir una acción', () => {
     const canto = { type: 'canto', spaces: 1 } as const;
     expect([...options([canto, { type: 'canto-assist', move: 'swap', spaces: 2 }])].map(([id, spots]) => [id, [...spots].sort()])).toEqual([['blue-1', ['c4', 'c5']]]);
     expect(options([canto]).size).toBe(0);
+  });
+
+  it('esperar donde está: solo a quien le toca, y con Canto pendiente acaba la acción', () => {
+    const square = matchUnit(stateOf(start), 'blue-0').square!;
+    expect(waitStep(start, 'blue-0')).toEqual({ type: 'move', unit: 'blue-0', to: square });
+    expect(waitStep(start, 'red-0')).toBeNull();
+    const after = addStep(start, waitStep(start, 'blue-0')!);
+    expect(matchUnit(stateOf(after), 'blue-0')).toMatchObject({ square, acted: true });
+    expect(stateOf(after).phase).toBe('red');
+    expect(waitStep(after, 'blue-0')).toBeNull();
+
+    const opened = (...skills: SkillData[]) => {
+      const match = setUp([{ at: 'c4', skills: [SWORD, ...skills] }, { at: 'a1' }], [{ at: 'c6' }, { at: 'd6' }]);
+      return addStep({ ...start, match, entries: [] }, { type: 'attack', unit: 'blue-0', to: 'c5', target: 'red-0' });
+    };
+    const canto = can('canto', [{ type: 'canto', spaces: 1 }]);
+    expect(waitStep(opened(canto), 'blue-0')).toEqual({ type: 'done' });
+    expect(waitStep(opened(canto), 'blue-1')).toBeNull();
+    // Con Cadenza pendiente aún no ha acabado: primero se usa o se termina.
+    expect(waitStep(opened(canto, afterCombat('cadenza', [{ type: 'cadenza', within: 2 }])), 'blue-0')).toBeNull();
   });
 
   it('dice por qué no se puede', () => {
