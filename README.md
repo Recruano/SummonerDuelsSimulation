@@ -12,7 +12,13 @@ sus respectivos dueños. El repositorio no incluye arte, sprites, música ni log
 
 ## Uso
 
-Requiere Node.js 22.12 o superior.
+**Ábrela aquí: https://recruano.github.io/SummonerDuelsSimulation/**
+
+Funciona en el navegador, sin instalar nada.
+
+### Para programadores
+
+Solo si quieres cambiar el código o ejecutarla en tu PC. Requiere Node.js 22.12 o superior.
 
 ```bash
 npm install
