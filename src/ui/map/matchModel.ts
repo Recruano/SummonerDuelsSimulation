@@ -7,6 +7,7 @@ import {
   ALL_SQUARES,
   applyStep,
   assistProblem,
+  assistStyleOf,
   canStandOn,
   createMatch,
   distance,
@@ -185,6 +186,63 @@ export function assistTargets(match: Match, state: MatchState, id: string, to: S
     .map((u) => u.id);
 }
 
+type UsableStyle = NonNullable<ReturnType<typeof assistStyleOf>>;
+
+/** Con qué asistiría una unidad ahora mismo. */
+export interface AssistPlan {
+  readonly skill: SkillData | undefined;
+  /** Su efecto se elige a mano y no se comprueba si llega. */
+  readonly byHand: boolean;
+  /** El Style de asistencia que podría usar. */
+  readonly style: UsableStyle['style'] | undefined;
+  /** Si lo usa. */
+  readonly styled: boolean;
+}
+
+/** `free`: sin comprobar nada; `style`: con su Style de asistencia, si puede. null si no puede asistir. */
+export function assistPlan(match: Match, state: MatchState, id: string, free: boolean, style: boolean): AssistPlan | null {
+  const skill = matchHero(match, id).skills.find((s) => s.slot === 'assist');
+  const byHand = free || (skill !== undefined && !knownAssist(match, id));
+  if (!skill && !byHand) return null;
+  const found = byHand ? undefined : assistStyleOf(match, state, id)?.style;
+  return { skill, byHand, style: found, styled: found !== undefined && style };
+}
+
+/** Casillas desde las que puede ayudar a cada aliado; quien no sale no se puede elegir. */
+export type AssistReach = ReadonlyMap<string, readonly Square[]>;
+
+function assistReach(match: Match, state: MatchState, id: string, squares: Iterable<Square>, helps: (from: Square, ally: string) => boolean): AssistReach {
+  const { side } = matchHero(match, id);
+  const from = [...squares];
+  return new Map(
+    matchUnits(match, state)
+      .filter((u) => u.side === side && u.id !== id)
+      .map((u) => [u.id, from.filter((s) => helps(s, u.id))] as const)
+      .filter(([, reached]) => reached.length > 0),
+  );
+}
+
+/** A quién puede asistir moviéndose antes a una de esas casillas. */
+export function assistOptions(run: MatchRun, id: string, squares: Iterable<Square>, { byHand, style, styled }: AssistPlan): AssistReach {
+  const { match } = run;
+  const state = stateOf(run);
+  const spots = styled && style?.still ? [matchUnit(state, id).square!] : squares;
+  return assistReach(match, state, id, spots, (from, ally) =>
+    byHand ? distance(from, matchUnit(state, ally).square!) <= 2 : assistProblem(match, state, id, from, ally, styled) === null,
+  );
+}
+
+/** Lo mismo con un Canto que mueve a un aliado o le da otra acción. */
+export function cantoAssistOptions(run: MatchRun, id: string, squares: Iterable<Square>): AssistReach {
+  return assistReach(run.match, stateOf(run), id, squares, (to, assist) => problemWith(run, { type: 'canto', to, assist }) === null);
+}
+
+/** Desde qué casilla ayudar a un aliado: la elegida si vale; si no, la más cercana a la suya. */
+export function squareToAssist(from: Square, reached: readonly Square[], chosen: Square | null): Square | null {
+  if (chosen && reached.includes(chosen)) return chosen;
+  return [...reached].sort((a, b) => distance(from, a) - distance(from, b))[0] ?? null;
+}
+
 /** Lo que hace una asistencia puesta a mano. Las demás gastan la acción y su efecto se pone en los ajustes. */
 export const ASSIST_KINDS = ['swap', 'reposition', 'refresh', 'other'] as const;
 export type AssistKind = (typeof ASSIST_KINDS)[number];
@@ -316,7 +374,7 @@ export function draftChange(unit: string, before: MatchUnit, draft: UnitDraft): 
 
 // ── Registro ─────────────────────────────────────────────────────────────
 
-const SIDE_LABEL = table<TeamSide>({ blue: 'blue', red: 'red' }, { blue: 'azul', red: 'rojo' });
+export const SIDE_LABEL = table<TeamSide>({ blue: 'blue', red: 'red' }, { blue: 'azul', red: 'rojo' });
 const STAT_NAME = { atk: 'Atk', spd: 'Spd', def: 'Def', res: 'Res' } as const;
 
 const stats = (values: Readonly<Partial<Record<keyof typeof STAT_NAME, number>>>, sign: string): string =>

@@ -6,12 +6,13 @@
 import { applyAfterCombat, highestStats, type BattleResult, type BattleSideResult } from '../battle';
 import { comparedStats, matchesFilters } from '../skills/amount';
 import { COMBAT_STAT_KEYS, type AfterCombatGroup, type AfterCombatMove, type NearbyUnit } from '../types';
-import { distance, fromGrid, toGrid, type Square } from './board';
+import { ALL_SQUARES, distance, fromGrid, toGrid, type Square } from './board';
 import { orderedStatuses, propertiesOf, raiseTalent, received, refusesStatus, dances, talentAllowed, withoutEffects } from './effects';
 import type { AfterCombatMapEffect, AssistMove } from './format';
 import { propertiesAt } from './mobility';
 import { againTerms, refusesAgain, type VeinPlaced } from './moments';
 import { canStandOn, entryCost } from './movement';
+import { isTarget } from './range';
 import type { PreparedBattle } from './situation';
 import {
   boardUnits,
@@ -247,23 +248,22 @@ export function combatMapEffects(
   return { units, again, renewed, veins, cadenza, ends, cleared };
 }
 
-/** Rivales a los que llega Cadenza desde donde quedó la unidad. `target`: casilla del objetivo del combate. */
-export function cadenzaTargets(match: Match, state: MatchState, id: string, reaches: readonly CadenzaReach[], target: Square): string[] {
+/** Casillas a las que llega Cadenza desde donde quedó la unidad. `target`: casilla del objetivo del combate. */
+export function cadenzaSquares(match: Match, state: MatchState, id: string, reaches: readonly CadenzaReach[], target: Square): Square[] {
   const hero = matchHero(match, id);
   const at = squareOf(match, state, id);
   const t = toGrid(target);
-  return livingHeroes(match, state, otherSide(hero.side))
-    .filter((foe) => {
-      const square = squareOf(match, state, foe.id);
-      const g = toGrid(square);
-      return reaches.some((r) => {
-        if ('within' in r) return distance(at, square) <= r.within;
-        if ('beyond' in r) return distance(at, square) <= hero.range + r.beyond;
-        if ('square' in r) return Math.max(Math.abs(g.column - t.column), Math.abs(g.line - t.line)) <= (r.square - 1) / 2;
-        return (g.column === t.column || g.line === t.line) && distance(target, square) <= r.fromTarget;
-      });
-    })
-    .map((foe) => foe.id);
+  const board = matchBoard(match, state, hero.side);
+  return ALL_SQUARES.filter((square) => {
+    if (square === at || !isTarget(board, square)) return false;
+    const g = toGrid(square);
+    return reaches.some((r) => {
+      if ('within' in r) return distance(at, square) <= r.within;
+      if ('beyond' in r) return distance(at, square) <= hero.range + r.beyond;
+      if ('square' in r) return Math.max(Math.abs(g.column - t.column), Math.abs(g.line - t.line)) <= (r.square - 1) / 2;
+      return (g.column === t.column || g.line === t.line) && distance(target, square) <= r.fromTarget;
+    });
+  });
 }
 
 /** Casilla a la que va cada uno en ese movimiento; null si alguno no puede. */

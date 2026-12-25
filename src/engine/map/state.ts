@@ -226,8 +226,9 @@ export interface OpenAction {
   readonly fought: boolean;
   /** Usó su Style en esta acción. */
   readonly style: boolean;
-  /** Rivales a los que puede atacar con Cadenza. */
+  /** Rivales a los que puede atacar con Cadenza y casillas a las que llega. */
   readonly cadenza: readonly string[];
+  readonly cadenzaSquares: readonly Square[];
   /** Casillas de Canto, si ya se activó. */
   readonly canto: number | null;
   /** Otra acción que le darán al terminar. */

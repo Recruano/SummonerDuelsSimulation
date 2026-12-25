@@ -344,6 +344,9 @@ el juego). Los pasos son:
 - Otro combate dentro de la misma acción, **una vez por turno y equipo**. Va después de los efectos de
   después del combate y de quitar las penalizaciones, y antes de Canto.
 - Sin Special de área, sin Style y sin movimientos de después del combate.
+- **Canto llega después**: mientras se puede usar Cadenza no hay casillas de Canto. Se activa al usarla o al terminarla sin atacar
+  («End Cadenza» en el juego). Comprobado con el juego.
+- Si no hay ningún rival a su alcance, no se activa: la acción pasa directamente a Canto y el equipo conserva la Cadenza del turno.
 
 ### Styles
 - Se elige al atacar. Cada uno dice a qué distancia ataca, desde qué turno sirve y cuántos turnos

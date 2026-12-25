@@ -1,4 +1,5 @@
 /** Lo que se puede enseñar encima del tablero, con partida o sin ella. */
+import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { pick, t, table, type Text } from '../i18n';
 
@@ -28,7 +29,7 @@ export function useOverlays(): readonly [ReadonlySet<Overlay>, (overlay: Overlay
   return [shown, toggle];
 }
 
-export function OverlayCard({ shown, toggle }: { readonly shown: ReadonlySet<Overlay>; readonly toggle: (overlay: Overlay) => void }) {
+export function OverlayCard({ shown, toggle, children }: { readonly shown: ReadonlySet<Overlay>; readonly toggle: (overlay: Overlay) => void; readonly children?: ComponentChildren }) {
   return (
     <section class="card" aria-labelledby="map-show">
       <h2 id="map-show">{t('Show on the board', 'Mostrar en el tablero')}</h2>
@@ -40,6 +41,7 @@ export function OverlayCard({ shown, toggle }: { readonly shown: ReadonlySet<Ove
           </label>
         ))}
       </div>
+      {children}
     </section>
   );
 }

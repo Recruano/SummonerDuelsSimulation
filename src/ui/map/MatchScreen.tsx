@@ -3,12 +3,11 @@
  * pronóstico, ajustes a mano, deshacer y registro. Las reglas son del motor
  * (src/engine/map/match.ts); aquí solo se eligen los pasos.
  */
-import { useMemo, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   MATCH_TURNS,
   TEAM_SIDES,
   alwaysFirst,
-  assistStyleOf,
   attackSquares,
   cantoLeft,
   cantoMoves,
@@ -18,6 +17,7 @@ import {
   dangerArea,
   distance,
   duoProblem,
+  inReach,
   livingHeroes,
   matchBoard,
   matchHero,
@@ -38,27 +38,34 @@ import { ConfirmButton } from '../components/ConfirmButton';
 import { STAT_LABEL } from '../calculator/BuildFields';
 import { AdjustForm } from './AdjustForm';
 import { VeinForm } from './VeinForm';
-import { BoardView, SIDE_NAME, type BoardToken } from './BoardView';
+import type { Stage } from './anim/stage';
+import { ANIMATIONS, ANIMATIONS_NAME, useAnimations, useCanvasSize, useDirector, useStage } from './anim/useStage';
+import { BoardView, SIDE_NAME, type BoardToken, type BoardViewProps } from './BoardView';
 import { Forecast } from './Forecast';
 import {
   ASSIST_KINDS,
   ASSIST_KIND_NAME,
   addStep,
+  assistOptions,
+  assistPlan,
   assistStep,
   assistTargets,
+  cantoAssistOptions,
   eventLine,
   forecast,
-  knownAssist,
   outcomeOf,
   pendingNotes,
   problemWith,
   reachOf,
   reachable,
+  squareToAssist,
   squareToAttack,
   standSquares,
   stateOf,
   undo,
   type AssistKind,
+  type AssistPlan,
+  type AssistReach,
   type MatchContext,
   type MatchRun,
   type Preview,
@@ -85,6 +92,12 @@ interface Choice {
   readonly to: Square | null;
   readonly target: string | null;
   readonly wall: Square | null;
+  /** El aliado al que va a asistir (o a mover con Canto). */
+  readonly ally: string | null;
+  /** Asiste con su Style de asistencia. */
+  readonly assistStyle: boolean;
+  /** Lo que hace la asistencia, si se pone a mano. */
+  readonly assistKind: AssistKind;
   /** Ataca con su Style. */
   readonly style: boolean;
   /** A mano: no se comprueba ni el movimiento, ni el Style, ni la asistencia. */
@@ -93,13 +106,19 @@ interface Choice {
   readonly follow: boolean;
 }
 
-const pickOf = (unit: string): Choice => ({ unit, to: null, target: null, wall: null, style: false, free: false, follow: false });
+const pickOf = (unit: string): Choice => ({ unit, to: null, target: null, wall: null, ally: null, assistStyle: false, assistKind: 'swap', style: false, free: false, follow: false });
 const NO_SQUARES: ReadonlySet<Square> = new Set();
+const NO_ALLIES: AssistReach = new Map();
 
 export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
   const [picked, setPick] = useState<Choice | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [shown, toggle] = useOverlays();
+  const [animations, setAnimations] = useAnimations();
+  const [director, playing] = useDirector((id) => ctx.calc.game.statusesById.get(id), animations);
+  const { stage } = director;
+  const duelBoard = useRef<HTMLDivElement>(null);
+  useCanvasSize(stage, duelBoard);
 
   const { match } = run;
   const state = stateOf(run);
@@ -127,8 +146,27 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
   const attack = !pick || !hero?.hasWeapon
     ? NO_SQUARES
     : open
-      ? new Set(open.cadenza.map((id) => matchUnit(state, id).square!))
+      ? new Set(open.cadenzaSquares.filter((s) => !allies.has(s)))
       : new Set([...attackSquares(boardOf(hero.side), pick.to ? [pick.to] : squares, reach.from, reach.to, reach.rowsColumns)].filter((s) => !allies.has(s)));
+
+  const plan = pick && canMove ? assistPlan(match, state, pick.unit, pick.free, pick.assistStyle) : null;
+  /** Aliados que se pueden tocar para asistirlos, y desde dónde. */
+  const helpable = useMemo(
+    () => (!pick ? NO_ALLIES : open ? (cantoLeft(match, state) === null ? NO_ALLIES : cantoAssistOptions(run, pick.unit, squares)) : plan ? assistOptions(run, pick.unit, squares, plan) : NO_ALLIES),
+    [run, pick?.unit, pick?.free, pick?.style, pick?.assistStyle],
+  );
+  const helpsFrom = (ally: string | null, square: Square | null) => ally !== null && square !== null && (helpable.get(ally)?.includes(square) ?? false);
+
+  /** Dónde está el rival elegido. */
+  const aimed = pick?.target ? matchUnit(state, pick.target).square : null;
+
+  // Lo que se está preparando también se ve: la unidad anda hasta la casilla y señala a quién va dirigido.
+  const help = pick && helpsFrom(pick.ally, at) ? pick.ally : null;
+  const pointed = aimed ?? pick?.wall ?? (help ? matchUnit(state, help).square : null);
+  const bubble = aimed ? 'attack' : help !== null && hero?.partner?.id === help ? 'heart' : null;
+  useLayoutEffect(() => {
+    if (animations !== 'off') director.aim(match, state, pick && from && at ? { unit: pick.unit, from, to: at, target: pointed, bubble } : null);
+  }, [state, pick?.unit, at, pointed, bubble, animations]);
 
   const tokens: BoardToken[] = units.map((u) => {
     const h = matchHero(match, u.id);
@@ -147,7 +185,11 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
 
   const act = (step: MatchStep) => {
     try {
-      onChange(addStep(run, step));
+      const next = addStep(run, step);
+      // La jugada ya está hecha: la animación solo la enseña.
+      if (animations !== 'off' && step.type !== 'adjust') void director.start(match, state, next.entries.at(-1)!);
+      else stage.finish();
+      onChange(next);
       // Después de un ajuste lo normal es seguir con la misma unidad.
       if (step.type !== 'adjust') setPick(null);
       setError(null);
@@ -156,6 +198,7 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
     }
   };
   const goBack = () => {
+    stage.finish();
     onChange(undo(run));
     setPick(null);
     setError(null);
@@ -164,20 +207,37 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
 
   const onSquare = (square: Square) => {
     setError(null);
+    // Un toque durante la animación la termina.
+    if (playing) return stage.finish();
     const there = units.find((u) => u.square === square);
+    // Tocar a un aliado al que llega: se prepara la asistencia, y otro toque la confirma.
+    const reached = there && helpable.get(there.id);
+    if (pick && reached) {
+      if (pick.ally !== there.id || !helpsFrom(there.id, at)) return change({ to: squareToAssist(from!, reached, pick.to), target: null, wall: null, ally: there.id });
+      if (open) return act({ type: 'canto', to: at!, assist: there.id });
+      return plan!.byHand ? undefined : act(assistStepOf(run, pick, plan!, there.id));
+    }
+    // Lo mismo con un rival, después de ver el pronóstico, y con un muro.
+    if (pick?.target && there?.id === pick.target) return preview && (preview.ok || preview.snared) ? act(attackStep(run, pick)) : undefined;
+    if (pick?.wall === square) return act(wallStep(run, pick, square));
+    // Otra casilla desde la que también llega no cambia a quién se eligió; tocarse a sí misma lo suelta.
+    const keep = pick && square !== at && helpsFrom(pick.ally, square) ? pick.ally : null;
+    const hits = (aim: Square | null) => aim !== null && square !== at && inReach(square, aim, reach);
     if (open && pick) {
       // Canto a una casilla libre, o Cadenza contra un rival.
-      if (there && there.side !== hero!.side) return open.byHand || open.cadenza.includes(there.id) ? change({ target: there.id, to: null }) : undefined;
+      if (there && there.side !== hero!.side) return open.byHand || open.cadenza.includes(there.id) ? change({ target: there.id, to: null, ally: null }) : undefined;
       if (there && there.id !== open.unit) return;
-      return change({ to: squares.has(square) ? square : null, target: null });
+      return change({ to: squares.has(square) ? square : null, target: null, ally: keep });
     }
     if (canMove && pick) {
       const foe = there && there.side !== hero!.side;
       if ((foe || (!there && tileAt(boardOf(hero!.side), square).hits)) && hero!.hasWeapon) {
         const to = squareToAttack(from!, squares, square, reach, pick.to);
-        if (to) return change(foe ? { to, target: there.id, wall: null } : { to, target: null, wall: square });
+        if (to) return change(foe ? { to, target: there.id, wall: null, ally: null } : { to, target: null, wall: square, ally: null });
       }
-      if (squares.has(square)) return change({ to: square, target: null, wall: null });
+      // Tocarla donde está, sin nada preparado, la suelta: así se puede elegir a un aliado que sale en verde.
+      if (there?.id === pick.unit && at === from && !pick.target && !pick.wall && !pick.ally) return setPick(null);
+      if (squares.has(square)) return change({ to: square, target: hits(aimed) ? pick.target : null, wall: hits(pick.wall) ? pick.wall : null, ally: keep });
     }
     setPick(there && there.id !== pick?.unit ? pickOf(there.id) : null);
   };
@@ -197,25 +257,37 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
             {run.setup.noSupport && ' · Lv.40, No Support'}
           </span>
         </h2>
-        <ScoreBar run={run} />
-        <BoardView
-          map={map}
-          board={board}
-          tokens={tokens}
-          selected={pick?.unit ?? null}
-          move={squares}
-          attack={attack}
-          danger={danger}
-          {...(preview?.ok && preview.event.area ? { strike: preview.event.area.squares } : {})}
-          veins={state.veins}
-          capture={captureZone(state)}
-          plates={{ turn: state.turn, phase: state.phase, actionsLeft: { blue: state.sides.blue.actionsLeft, red: state.sides.red.actionsLeft } }}
-          showCapture={shown.has('capture')}
-          showStarts={shown.has('starts')}
-          showCoordinates={shown.has('coordinates')}
-          onSquare={onSquare}
-          onCancel={() => setPick(null)}
-        />
+        <div class={`duel-board${playing ? ' playing' : ''}`} ref={duelBoard}>
+          <ScoreBar run={run} stage={stage} />
+          <LiveBoard
+            stage={stage}
+            map={map}
+            board={board}
+            tokens={tokens}
+            selected={pick?.unit ?? null}
+            move={squares}
+            attack={attack}
+            attackChosen={aimed ?? pick?.wall ?? null}
+            assist={new Set([...helpable.keys()].map((id) => matchUnit(state, id).square!))}
+            assistChosen={pick && helpsFrom(pick.ally, at) ? matchUnit(state, pick.ally!).square : null}
+            danger={danger}
+            {...(preview?.ok && preview.event.area ? { strike: preview.event.area.squares } : {})}
+            veins={state.veins}
+            capture={captureZone(state)}
+            plates={{ turn: state.turn, phase: state.phase, actionsLeft: { blue: state.sides.blue.actionsLeft, red: state.sides.red.actionsLeft } }}
+            showCapture={shown.has('capture')}
+            showStarts={shown.has('starts')}
+            showCoordinates={shown.has('coordinates')}
+            onSquare={onSquare}
+            onCancel={() => setPick(null)}
+          />
+          <canvas
+            class="board-layer"
+            ref={(el) => {
+              stage.canvas.over = el;
+            }}
+          />
+        </div>
         <div class="row">
           <button type="button" class="secondary" disabled={run.entries.length === 0} onClick={goBack}>
             {t('Undo', 'Deshacer')}
@@ -240,8 +312,8 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
             {error}
           </p>
         )}
-        {state.status === 'turn-over' && <TurnOver run={run} onNext={() => act({ type: 'next-turn' })} />}
-        {state.status === 'finished' && <Finished run={run} onLeave={onLeave} />}
+        {!playing && state.status === 'turn-over' && <TurnOver run={run} onNext={() => act({ type: 'next-turn' })} />}
+        {!playing && state.status === 'finished' && <Finished run={run} onLeave={onLeave} />}
 
         <section class="card" aria-labelledby="match-unit">
           <h2 id="match-unit">{open ? t('End the action', 'Terminar la acción') : t('Selected unit', 'Unidad elegida')}</h2>
@@ -266,7 +338,18 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
         </section>
 
         <Log ctx={ctx} run={run} />
-        <OverlayCard shown={shown} toggle={toggle} />
+        <OverlayCard shown={shown} toggle={toggle}>
+          <label class="field">
+            <span>{t('Animations', 'Animaciones')}</span>
+            <select value={animations} onChange={(e) => setAnimations(ANIMATIONS.find((a) => a === e.currentTarget.value)!)}>
+              {ANIMATIONS.map((a) => (
+                <option key={a} value={a}>
+                  {ANIMATIONS_NAME[a]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </OverlayCard>
         <section class="card" aria-labelledby="match-about">
           <h2 id="match-about">{t('This match', 'Esta partida')}</h2>
           <VeinForm ctx={ctx} run={run} act={act} />
@@ -281,8 +364,39 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
 
 // ── Marcador ─────────────────────────────────────────────────────────────
 
-function ScoreBar({ run }: { readonly run: MatchRun }) {
-  const { sides, phase } = stateOf(run);
+/** El tablero de la partida o, mientras dura una animación, lo que ella enseña. */
+function LiveBoard({ stage, ...board }: BoardViewProps & { readonly stage: Stage }) {
+  useStage(stage);
+  const { view, front } = stage;
+  // La que se mueve va por encima de las demás.
+  const above = (tokens: readonly BoardToken[]) => (front ? [...tokens].sort((a, b) => Number(a.key === front) - Number(b.key === front)) : tokens);
+  if (!view) return <BoardView {...board} tokens={above(board.tokens)} stage={stage} />;
+  const { strike: _, ...rest } = board;
+  return (
+    <BoardView
+      {...rest}
+      stage={stage}
+      board={view.board ?? board.board}
+      tokens={above(Object.entries(view.units).map(([key, u]) => ({ key, ...u })))}
+      selected={null}
+      move={NO_SQUARES}
+      attack={NO_SQUARES}
+      attackChosen={null}
+      assist={NO_SQUARES}
+      assistChosen={null}
+      veins={view.veins}
+      capture={view.capture}
+      plates={{ turn: view.turn, phase: view.phase, actionsLeft: view.left }}
+    />
+  );
+}
+
+function ScoreBar({ run, stage }: { readonly run: MatchRun; readonly stage: Stage }) {
+  useStage(stage);
+  const { sides } = stateOf(run);
+  const { view } = stage;
+  const phase = view ? view.phase : stateOf(run).phase;
+  const scoreOf = (side: TeamSide) => (view ? { ko: view.score[side].ko, capture: view.score[side].area } : sides[side]);
   return (
     <div class="score" role="group" aria-label={t('Score', 'Marcador')}>
       {TEAM_SIDES.map((side) => (
@@ -291,9 +405,15 @@ function ScoreBar({ run }: { readonly run: MatchRun }) {
             {t(`${capital(SIDE_NAME[side])} team`, `Equipo ${SIDE_NAME[side]}`)}
             {phase === side && <small>{t(' · its turn', ' · le toca')}</small>}
           </span>
-          <strong>{sideScore(sides[side])}</strong>
+          <strong
+            ref={(el) => {
+              stage.totals[side] = el;
+            }}
+          >
+            {scoreOf(side).ko + scoreOf(side).capture}
+          </strong>
           <small>
-            {t(`KOs ${sides[side].ko} · area ${sides[side].capture}`, `derrotas ${sides[side].ko} · zona ${sides[side].capture}`)}
+            {t(`KOs ${scoreOf(side).ko} · area ${scoreOf(side).capture}`, `derrotas ${scoreOf(side).ko} · zona ${scoreOf(side).capture}`)}
           </small>
         </div>
       ))}
@@ -456,10 +576,20 @@ function attackStep(run: MatchRun, pick: Choice): Extract<MatchStep, { type: 'at
   return { type: 'attack', ...baseOf(run, pick), target, ...(pick.style && { style: true }) };
 }
 
+/** El que rompería ese muro o ese hielo. */
+const wallStep = (run: MatchRun, pick: Choice, wall: Square): MatchStep => ({ type: 'break-wall', ...baseOf(run, pick), wall });
+
 /** Lo que comparten todas las acciones de una unidad. */
 function baseOf(run: MatchRun, pick: Choice) {
   const to = pick.to ?? matchUnit(stateOf(run), pick.unit).square!;
   return { unit: pick.unit, to, ...(pick.free && { free: true }), ...(pick.follow && { continues: true }) };
+}
+
+/** El paso que confirmaría la asistencia a ese aliado. */
+function assistStepOf(run: MatchRun, pick: Choice, { byHand, style, styled }: AssistPlan, ally: string): MatchStep {
+  const from = matchUnit(stateOf(run), pick.unit).square!;
+  const to = styled && style?.still ? from : (pick.to ?? from);
+  return assistStep(stateOf(run), pick.unit, to, ally, byHand ? pick.assistKind : null, styled);
 }
 
 const previewOf = (run: MatchRun, pick: Choice): Preview => forecast(run, attackStep(run, pick));
@@ -488,7 +618,7 @@ function ActionPanel({ ctx, run, pick, preview, act, change }: ActionProps) {
 
   const styleCheck = hero.hasWeapon && (style || pick.free) && (
     <label class="check" title={t('While using it, its range and what its skills do in that combat change', 'Mientras lo usa cambian su alcance y lo que hacen sus skills en ese combate')}>
-      <input type="checkbox" checked={pick.style} onChange={() => change({ style: !pick.style, target: null, wall: null, ...(style?.still && { to: null }) })} />
+      <input type="checkbox" checked={pick.style} onChange={() => change({ style: !pick.style, target: null, wall: null, ally: null, ...(style?.still && { to: null }) })} />
       {t('Attack with its Style', 'Atacar con su Style')}{style ? `: ${styleName(style.name)}` : ''}{t(' (from ', ' (a ')}{reach.from === reach.to ? reach.to : `${reach.from}-${reach.to}`}{t(' spaces', ' casillas')}{style?.still ? t(', without moving', ', sin moverse') : ''})
     </label>
   );
@@ -509,13 +639,20 @@ function ActionPanel({ ctx, run, pick, preview, act, change }: ActionProps) {
     );
   }
 
+  const assist = <AssistFields run={run} pick={pick} to={to} act={act} change={change} />;
+  if (pick.ally) return assist;
+
   return (
     <>
-      <p class="small muted">{t('Tap a blue space to move it or a foe in red to see the forecast.', 'Toca una casilla azul para moverla o a un rival en rojo para ver el pronóstico.')}</p>
+      <p class="small muted">
+        {assistPlan(match, state, pick.unit, pick.free, false)
+          ? t('Tap a blue space to move it, a foe in red to see the forecast or an ally in green to assist them. Tap again to confirm.', 'Toca una casilla azul para moverla, a un rival en rojo para ver el pronóstico o a un aliado en verde para asistirlo. Otro toque lo confirma.')
+          : t('Tap a blue space to move it or a foe in red to see the forecast. Tap again to confirm.', 'Toca una casilla azul para moverla o a un rival en rojo para ver el pronóstico. Otro toque lo confirma.')}
+      </p>
       {styleCheck}
       <div class="row">
         {pick.wall ? (
-          <button type="button" onClick={() => act({ type: 'break-wall', ...base, wall: pick.wall! })}>
+          <button type="button" onClick={() => act(wallStep(run, pick, pick.wall!))}>
             {t(`${state.veins[pick.wall] && !tileAt(match.board, pick.wall).hits ? 'Break the ice' : 'Hit the wall'} on ${pick.wall} from ${to}`, `${state.veins[pick.wall] && !tileAt(match.board, pick.wall).hits ? 'Romper el hielo' : 'Golpear el muro'} de ${pick.wall} desde ${to}`)}
           </button>
         ) : (
@@ -524,11 +661,11 @@ function ActionPanel({ ctx, run, pick, preview, act, change }: ActionProps) {
           </button>
         )}
       </div>
-      <AssistFields run={run} pick={pick} to={to} act={act} />
+      {assist}
       <details class="more">
         <summary>{t('Free combat options', 'Opciones de combate libre')}</summary>
         <label class="check" title={t('In case the duel does not let you do something the game allows', 'Por si el duelo no te deja hacer algo que en el juego sí se puede')}>
-          <input type="checkbox" checked={pick.free} onChange={() => change({ free: !pick.free, to: null, wall: null, style: false })} />
+          <input type="checkbox" checked={pick.free} onChange={() => change({ free: !pick.free, to: null, wall: null, ally: null, style: false })} />
           {t('Do not check spaces, Style or Assist', 'No comprobar casillas, Style ni asistencia')}
         </label>
         <label class="check" title={t('Afterwards you choose the Canto space or the Cadenza foe by hand', 'Después eliges a mano la casilla de Canto o el rival de Cadenza')}>
@@ -541,23 +678,19 @@ function ActionPanel({ ctx, run, pick, preview, act, change }: ActionProps) {
 }
 
 /** Asistir: lo que diga su skill o, si no está escrita, su efecto a mano. */
-function AssistFields({ run, pick, to, act }: { readonly run: MatchRun; readonly pick: Choice; readonly to: Square; readonly act: (step: MatchStep) => void }) {
-  const [chosen, setAlly] = useState<string | null>(null);
-  const [kind, setKind] = useState<AssistKind>('swap');
-  const [wantsStyle, setWantsStyle] = useState(false);
+function AssistFields({ run, pick, to, act, change }: { readonly run: MatchRun; readonly pick: Choice; readonly to: Square; readonly act: (step: MatchStep) => void; readonly change: (patch: Partial<Choice>) => void }) {
   const { match } = run;
   const state = stateOf(run);
-  const skill = matchHero(match, pick.unit).skills.find((s) => s.slot === 'assist');
-  const byHand = pick.free || (skill !== undefined && !knownAssist(match, pick.unit));
-  const style = byHand ? undefined : assistStyleOf(match, state, pick.unit)?.style;
-  const styled = style !== undefined && wantsStyle;
-  const at = styled && style.still ? matchUnit(state, pick.unit).square! : to;
+  const plan = assistPlan(match, state, pick.unit, pick.free, pick.assistStyle);
+  if (!plan) return null;
+  const { skill, byHand, style, styled } = plan;
+  const at = styled && style?.still ? matchUnit(state, pick.unit).square! : to;
   const helped = assistTargets(match, state, pick.unit, at, byHand, styled);
-  const ally = chosen && helped.includes(chosen) ? chosen : (helped[0] ?? null);
-  if (!skill && !byHand) return null;
+  const chosen = pick.ally !== null && helped.includes(pick.ally);
+  const ally = chosen ? pick.ally : (helped[0] ?? null);
   const styleCheck = style && (
     <label class="check" title={style.to ? t('It reaches farther than its normal Assist', 'Llega más lejos que su asistencia normal') : t('It changes what its Assist does', 'Cambia lo que hace su asistencia')}>
-      <input type="checkbox" checked={wantsStyle} onChange={() => setWantsStyle(!wantsStyle)} />
+      <input type="checkbox" checked={styled} onChange={() => change({ assistStyle: !pick.assistStyle, ally: null })} />
       {t('Assist with its Style: ', 'Asistir con su Style: ')}{styleName(style.name)}
       {style.to ? t(` (from ${style.from}-${style.to} spaces${style.still ? ', without moving' : ''})`, ` (a ${style.from}-${style.to} casillas${style.still ? ', sin moverse' : ''})`) : ''}
     </label>
@@ -572,7 +705,7 @@ function AssistFields({ run, pick, to, act }: { readonly run: MatchRun; readonly
       </>
     );
   }
-  const step = assistStep(state, pick.unit, at, ally, byHand ? kind : null, styled);
+  const step = assistStepOf(run, pick, plan, ally);
   const problem = problemWith(run, step);
   return (
     <fieldset class="group">
@@ -581,7 +714,7 @@ function AssistFields({ run, pick, to, act }: { readonly run: MatchRun; readonly
       <div class="row">
         <label class="field">
           <span>{t('Ally', 'Aliado')}</span>
-          <select value={ally} onChange={(e) => setAlly((e.target as HTMLSelectElement).value)}>
+          <select value={ally} onChange={(e) => change({ ally: (e.target as HTMLSelectElement).value })}>
             {helped.map((id) => (
               <option key={id} value={id}>
                 {matchHero(match, id).unit.name}
@@ -592,7 +725,7 @@ function AssistFields({ run, pick, to, act }: { readonly run: MatchRun; readonly
         {byHand && (
           <label class="field" title={t('The engine does not know what this Assist does yet', 'El motor aún no sabe lo que hace esta asistencia')}>
             <span>{t('Effect, by hand', 'Efecto, a mano')}</span>
-            <select value={kind} onChange={(e) => setKind((e.target as HTMLSelectElement).value as AssistKind)}>
+            <select value={pick.assistKind} onChange={(e) => change({ assistKind: (e.target as HTMLSelectElement).value as AssistKind })}>
               {ASSIST_KINDS.map((k) => (
                 <option key={k} value={k}>
                   {ASSIST_KIND_NAME[k]}
@@ -601,9 +734,14 @@ function AssistFields({ run, pick, to, act }: { readonly run: MatchRun; readonly
             </select>
           </label>
         )}
-        <button type="button" class="secondary" disabled={problem !== null} onClick={() => act(step)}>
-          {t(`Assist from ${at}`, `Asistir desde ${at}`)}
+        <button type="button" class={chosen ? '' : 'secondary'} disabled={problem !== null} onClick={() => act(step)}>
+          {chosen ? t(`Confirm Assist from ${at}`, `Confirmar asistencia desde ${at}`) : t(`Assist from ${at}`, `Asistir desde ${at}`)}
         </button>
+        {chosen && (
+          <button type="button" class="secondary" onClick={() => change({ ally: null })}>
+            {t('Cancel', 'Cancelar')}
+          </button>
+        )}
       </div>
       {problem && <p class="small muted">{problem}.</p>}
     </fieldset>
@@ -612,7 +750,6 @@ function AssistFields({ run, pick, to, act }: { readonly run: MatchRun; readonly
 
 /** Después de atacar o asistir: Canto, Cadenza o terminar. */
 function OpenActionPanel({ ctx, run, pick, preview, act, change }: ActionProps) {
-  const [moved, setMoved] = useState('');
   const { match } = run;
   const state = stateOf(run);
   const open = state.open!;
@@ -641,7 +778,8 @@ function OpenActionPanel({ ctx, run, pick, preview, act, change }: ActionProps) 
   const movable = livingHeroes(match, state, matchHero(match, pick.unit).side)
     .filter((h) => h.id !== pick.unit && canto !== null)
     .filter((h) => problemWith(run, { type: 'canto', to, assist: h.id }) === null);
-  const assist = movable.some((h) => h.id === moved) ? { assist: moved } : {};
+  const moved = movable.find((h) => h.id === pick.ally)?.id;
+  const assist = moved ? { assist: moved } : {};
   return (
     <>
       <ul class="small muted">
@@ -653,7 +791,7 @@ function OpenActionPanel({ ctx, run, pick, preview, act, change }: ActionProps) 
       {movable.length > 0 && (
         <label class="field">
           <span>{t(`${sings ? 'Grant another action to an ally' : 'Move an ally'} when reaching ${to}`, `${sings ? 'Dar otra acción a un aliado' : 'Mover a un aliado'} al llegar a ${to}`)}</span>
-          <select value={moved} onChange={(e) => setMoved((e.target as HTMLSelectElement).value)}>
+          <select value={moved ?? ''} onChange={(e) => change({ ally: (e.target as HTMLSelectElement).value || null })}>
             <option value="">{t('No one', 'A nadie')}</option>
             {movable.map((h) => (
               <option key={h.id} value={h.id}>
@@ -669,9 +807,15 @@ function OpenActionPanel({ ctx, run, pick, preview, act, change }: ActionProps) 
             {to === from ? t('Canto without moving', 'Canto sin moverse') : t(`Canto to ${to}`, `Canto a ${to}`)}
           </button>
         )}
-        <button type="button" class={to !== from ? 'secondary' : ''} onClick={() => act({ type: 'done' })}>
-          {t('End here', 'Terminar aquí')}
-        </button>
+        {open.cadenza.length > 0 ? (
+          <button type="button" onClick={() => act({ type: 'end-cadenza' })}>
+            {t('End Cadenza', 'Terminar Cadenza')}
+          </button>
+        ) : (
+          <button type="button" class={to !== from ? 'secondary' : ''} onClick={() => act({ type: 'done' })}>
+            {t('End here', 'Terminar aquí')}
+          </button>
+        )}
       </div>
     </>
   );

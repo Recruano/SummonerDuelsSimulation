@@ -1,6 +1,6 @@
 /**
- * Modo comparar: se escribe lo que mostró el juego, se compara dato por dato
- * con el motor y se copia como caso para tests/golden/casos.json.
+ * Feedback: se escribe lo que mostró el juego, se compara dato por dato con el
+ * motor y se copia un reporte de texto para enviarlo. No se envía nada solo.
  */
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { STAT_KEYS, type CombatStatKey, type StatKey } from '../../engine';
@@ -10,17 +10,18 @@ import {
   compareObserved,
   emptyObserved,
   hasObservations,
-  toGoldenCase,
   type Observed,
   type ObservedSide,
 } from './compare';
-import { COMBAT_STAT_KEYS, type CalcOutcome, type ReadyCalc } from './model';
+import { COMBAT_STAT_KEYS, type CalcContext, type CalcOutcome, type ReadyCalc } from './model';
+import { reportText } from './report';
 import { STAT_LABEL } from './BuildFields';
 import { t } from '../i18n';
 
 type Side = 'attacker' | 'defender';
 
 export interface ComparePanelProps {
+  readonly ctx: CalcContext;
   readonly state: ReadyCalc;
   readonly outcome: CalcOutcome;
   readonly observed: Observed;
@@ -102,7 +103,22 @@ function SideInputs({ side, title, obs, onChange }: { side: Side; title: string;
   );
 }
 
-export function ComparePanel({ state, outcome, observed, onChange }: ComparePanelProps) {
+/** El botón «Feedback»: la sección solo aparece al pulsarlo. Cerrarla no borra lo escrito. */
+export function ComparePanel(props: ComparePanelProps) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div class="toolbar">
+        <button type="button" class="secondary" aria-expanded={open} aria-controls="compare-panel" onClick={() => setOpen(!open)}>
+          Feedback
+        </button>
+      </div>
+      {open && <CompareForm {...props} />}
+    </>
+  );
+}
+
+function CompareForm({ ctx, state, outcome, observed, onChange }: ComparePanelProps) {
   const [copied, setCopied] = useState<'ok' | 'error' | null>(null);
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
@@ -111,17 +127,15 @@ export function ComparePanel({ state, outcome, observed, onChange }: ComparePane
     ? { attacker: ok.attacker.unit.name, defender: ok.defender.unit.name }
     : { attacker: t('Attacker', 'Atacante'), defender: t('Defender', 'Defensor') };
   const comparison = useMemo(() => (ok ? compareObserved(observed, ok) : null), [observed, ok]);
-  const observedSomething = hasObservations(observed);
-  const caseJson = useMemo(
-    () => (observedSomething ? JSON.stringify(toGoldenCase(state, observed, today(), names), null, 2) : ''),
-    [state, observed, observedSomething, names.attacker, names.defender],
-  );
+  /** Con un comentario basta: no hace falta ningún número. */
+  const wroteSomething = hasObservations(observed) || observed.description.trim() !== '';
+  const report = wroteSomething && ok ? reportText(state, observed, ok, today(), ctx) : '';
   const mismatches = comparison?.rows.filter((r) => !r.match).length ?? 0;
   const unimplemented = ok ? ok.attacker.warnings.length + ok.defender.warnings.length > 0 : false;
 
-  /** Copia el caso; si el portapapeles no deja, lo selecciona en el recuadro. */
+  /** Copia el reporte; si el portapapeles no deja, lo selecciona en el recuadro. */
   const copy = async () => {
-    const done = await copyText(caseJson, () => {
+    const done = await copyText(report, () => {
       if (detailsRef.current) detailsRef.current.open = true;
       return textRef.current;
     });
@@ -130,10 +144,10 @@ export function ComparePanel({ state, outcome, observed, onChange }: ComparePane
   };
 
   return (
-    <section class="card compare" aria-labelledby="compare-title">
+    <section class="card compare" id="compare-panel" aria-labelledby="compare-title">
       <h2 id="compare-title">{t('Compare with the game', 'Comparar con el juego')}</h2>
       <p class="muted">
-        {t('Write only what you saw in the game for this same combat; anything left empty is not compared. Then copy the case and send it to whoever maintains the simulator: it becomes an automated test.', 'Escribe solo lo que viste en el juego para este mismo combate; lo que dejes vacío no se compara. Después copia el caso y pásamelo: se convierte en una prueba automática.')}
+        {t('Does something not match the game? Explain it in the comment or write what you saw in this same combat; anything left empty is not compared. Then copy the report and send it as text to whoever maintains the simulator. Nothing is sent by itself.', '¿Algo no sale como en el juego? Explícalo en el comentario o escribe lo que viste en este mismo combate; lo que dejes vacío no se compara. Después copia el reporte y envíalo como texto a quien mantiene el simulador. Nada se envía solo.')}
       </p>
 
       <div class="row">
@@ -147,12 +161,12 @@ export function ComparePanel({ state, outcome, observed, onChange }: ComparePane
           ))}
         </fieldset>
         <label class="field wide" for="obs-description">
-          <span>{t('Description (optional)', 'Descripción (opcional)')}</span>
+          <span>{t('Comment (optional)', 'Comentario (opcional)')}</span>
           <input
             id="obs-description"
             type="text"
             value={observed.description}
-            placeholder={t(`${names.attacker} attacks ${names.defender}`, `${names.attacker} ataca a ${names.defender}`)}
+            placeholder={t('What does not match the game', 'Qué no sale como en el juego')}
             onInput={(e) => onChange({ ...observed, description: (e.target as HTMLInputElement).value })}
           />
         </label>
@@ -218,21 +232,21 @@ export function ComparePanel({ state, outcome, observed, onChange }: ComparePane
       )}
 
       <div class="toolbar">
-        <button type="button" disabled={!observedSomething || !ok} onClick={copy}>
-          {t('Copy case for the tests', 'Copiar caso para las pruebas')}
+        <button type="button" disabled={report === ''} onClick={copy}>
+          {t('Copy report', 'Copiar reporte')}
         </button>
-        <button type="button" class="secondary" disabled={!observedSomething} onClick={() => onChange(emptyObserved())}>
+        <button type="button" class="secondary" disabled={!wroteSomething} onClick={() => onChange(emptyObserved())}>
           {t('Clear what you saw', 'Borrar lo observado')}
         </button>
         <span role="status" class="small">
-          {copied === 'ok' && t('Copied.', 'Copiado.')}
+          {copied === 'ok' && t('Copied. Paste it in any message.', 'Copiado. Pégalo en cualquier mensaje.')}
           {copied === 'error' && t('It could not be copied automatically: it is already selected in the box below (Ctrl+C).', 'No se pudo copiar solo: ya está seleccionado en el recuadro de abajo (Ctrl+C).')}
         </span>
       </div>
-      {observedSomething && ok && (
+      {report !== '' && (
         <details class="case-json" ref={detailsRef}>
-          <summary>{t('See the case (JSON)', 'Ver el caso (JSON)')}</summary>
-          <textarea ref={textRef} readOnly rows={14} value={caseJson} onFocus={(e) => (e.target as HTMLTextAreaElement).select()} />
+          <summary>{t('See the report', 'Ver el reporte')}</summary>
+          <textarea ref={textRef} readOnly rows={14} value={report} onFocus={(e) => (e.target as HTMLTextAreaElement).select()} />
         </details>
       )}
     </section>

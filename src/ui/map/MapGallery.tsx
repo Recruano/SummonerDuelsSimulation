@@ -2,7 +2,8 @@
 import { useState } from 'preact/hooks';
 import type { MapData } from '../../engine';
 import { boardOf } from './model';
-import { BOARD_HEIGHT, BOARD_WIDTH, CornerPlates, TerrainLayer } from './terrain';
+import { BOARD_HEIGHT, BOARD_WIDTH } from './size';
+import { CornerPlates, TerrainLayer } from './terrain';
 import { t } from '../i18n';
 
 export function MapThumbnail({ map }: { readonly map: MapData }) {

@@ -96,7 +96,7 @@ export interface Comparison {
   readonly errors: readonly string[];
 }
 
-const STAT_LABEL: Readonly<Record<StatKey, string>> = { hp: 'HP', atk: 'Atk', spd: 'Spd', def: 'Def', res: 'Res' };
+export const STAT_LABEL: Readonly<Record<StatKey, string>> = { hp: 'HP', atk: 'Atk', spd: 'Spd', def: 'Def', res: 'Res' };
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 
 /** Compara lo observado con el resultado del motor, dato por dato. */

@@ -43,6 +43,8 @@ const MESSAGES: readonly (readonly [es: string, en: string])[] = [
   ['{a} no ha terminado su acción', '{a} has not finished its action'],
   ['No hay ninguna acción abierta para {*a}', 'There is no open action for {*a}'],
   ['terminar la acción', 'ending the action'],
+  ['terminar la Cadenza', 'ending Cadenza'],
+  ['No hay ninguna Cadenza que terminar', 'There is no Cadenza to end'],
   ['El turno ya acabó', 'The turn is already over'],
   ['En {s} no hay un muro que se rompa', 'There is no breakable wall on {s}'],
   ['{a} no alcanza {t} desde {f}', '{a} does not reach {t} from {f}'],

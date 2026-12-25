@@ -11,6 +11,7 @@ import {
   toGoldenCase,
   type Observed,
 } from '../../src/ui/calculator/compare';
+import { reportText } from '../../src/ui/calculator/report';
 import { computeBattle, defaultSide, type CalcContext, type ReadyCalc } from '../../src/ui/calculator/model';
 import { exampleCalc } from './examples';
 import { caseRules, compareCase, prepareCase, validateCases, type GoldenCase, type GoldenLookup } from '../golden/cases';
@@ -99,6 +100,38 @@ describe('modo comparar: comparación con el motor', () => {
     // El golpe con Special se marca con ★.
     expect(rows.find((r) => r.label === 'Golpes')!.engine).toBe('32 + 40★');
     expect(errors).toHaveLength(1);
+  });
+});
+
+describe('reporte de Feedback', () => {
+  const caseOf = (text: string): unknown => JSON.parse(text.slice(text.lastIndexOf('\n') + 1));
+
+  it('cuenta el combate, lo que no coincide y, en la última línea, el caso', () => {
+    const base = exampleCalc();
+    const state: ReadyCalc = { ...base, turn: 2, attacker: { ...base.attacker, merges: 10, hp: 20, bonuses: { atk: 6 }, statuses: ['guard'], allies: [{ distance: 1 }] } };
+    const outcome = okOutcome(state);
+    const right = outcome.result.defender.hpAfterCombat;
+    const obs: Observed = { ...emptyObserved(), description: ' El Special no sale ', attacker: { ...emptyObserved().attacker, hits: '1 + 2' }, defender: { ...emptyObserved().defender, hpAfterCombat: right } };
+    const text = reportText(state, obs, outcome, '2026-12-25', ctx);
+    for (const part of [
+      'Ophelia ataca a Alfonse',
+      'Summoner Duels · turno 2',
+      'Comentario: El Special no sale',
+      'ATACANTE: Ophelia: Dramatic Heroine\n  +10\n  Arma: Missiletainn\n  Special: Moonbow',
+      'Antes del combate: HP 20 · Bonus Atk +6 · Estados: Guard · Aliados cerca: 1 (a casillas: 1)',
+      '✗ Ophelia · Golpes: juego 1 + 2, simulador ',
+      `✓ Alfonse · HP al terminar los golpes: juego ${right}, simulador ${right}`,
+    ]) expect(text).toContain(part);
+    expect(caseOf(text)).toEqual(toGoldenCase(state, obs, '2026-12-25', names));
+    expect(validateCases({ cases: [caseOf(text)] }).problems).toEqual([]);
+  });
+
+  it('con solo un comentario también sirve', () => {
+    const state = exampleCalc();
+    const text = reportText(state, { ...emptyObserved(), description: 'No sé por qué' }, okOutcome(state), '2026-12-25', ctx);
+    expect(text).toContain('EL SIMULADOR DICE');
+    expect(text).not.toContain('VISTO EN EL JUEGO');
+    expect(caseOf(text)).toMatchObject({ description: 'No sé por qué', expected: {} });
   });
 });
 

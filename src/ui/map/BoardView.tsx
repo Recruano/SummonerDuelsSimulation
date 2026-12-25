@@ -3,12 +3,14 @@
  * la unidad elegida y las fichas. Se maneja con el ratón o el dedo y con el
  * teclado (flechas, Enter y Escape).
  */
-import { useMemo, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ACTIONS_PER_TURN, CAPTURE_ZONE, ICE_VEINS, fromGrid, isPlayable, tileAt, toGrid, weaponTypeInfo, type Board, type MapData, type Square, type TeamSide, type UnitData, type Vein } from '../../engine';
 import { MoveIcon, WeaponIcon, moveName, weaponName } from '../components/icons';
-import { initials } from '../components/UnitToken';
-import { BOARD_HEIGHT, BOARD_WIDTH, CornerPlates, TILE, type PlateInfo, TerrainLayer, tileName } from './terrain';
+import { BOARD_HEIGHT, BOARD_WIDTH, TILE } from './size';
+import { CornerPlates, type PlateInfo, TerrainLayer, tileName } from './terrain';
+import { fitName, tokenNames } from './tokenName';
 import { t, table } from '../i18n';
+import type { Stage } from './anim/stage';
 
 export interface BoardToken {
   readonly key: string;
@@ -29,6 +31,12 @@ export interface BoardViewProps {
   readonly selected: string | null;
   readonly move: ReadonlySet<Square>;
   readonly attack: ReadonlySet<Square>;
+  /** Casillas de los aliados a los que puede asistir. */
+  readonly assist?: ReadonlySet<Square>;
+  /** La del aliado elegido: otro toque confirma la asistencia. */
+  readonly assistChosen?: Square | null;
+  /** La del rival (o el muro) elegido: otro toque confirma el ataque. */
+  readonly attackChosen?: Square | null;
   /** Zona de peligro de cada equipo, si se enseña. */
   readonly danger: Readonly<Partial<Record<TeamSide, ReadonlySet<Square>>>>;
   /** Casillas que alcanza el Special de área del ataque que se está mirando. */
@@ -43,11 +51,15 @@ export interface BoardViewProps {
   readonly showCoordinates: boolean;
   readonly onSquare: (square: Square) => void;
   readonly onCancel: () => void;
+  /** Con animaciones, quién coloca las fichas y dibuja los efectos. */
+  readonly stage?: Stage;
 }
 
 const SIDE_COLOR: Readonly<Record<TeamSide, string>> = { blue: '#35c3dc', red: '#ff5a6a' };
 const DANGER_COLOR: Readonly<Record<TeamSide, string>> = { blue: '#1f7fd6', red: '#c0177f' };
 const STRIKE_COLOR = '#ffa21f';
+const ASSIST_COLOR = '#3ddc6b';
+const ATTACK_COLOR = '#ff2d3f';
 export const SIDE_NAME = table<TeamSide>({ blue: 'blue', red: 'red' }, { blue: 'azul', red: 'rojo' });
 
 /** Sin partida: turno 1, con todas las acciones y sin fase. */
@@ -93,39 +105,48 @@ function Squares({ squares, fill, opacity }: { readonly squares: Iterable<Square
   );
 }
 
-function Token({ token, selected }: { readonly token: BoardToken; readonly selected: boolean }) {
+/** Ancho que puede ocupar el nombre dentro de la ficha. */
+const NAME_WIDTH = 51;
+
+function Token({ token, name, selected, stage }: { readonly token: BoardToken; readonly name: string; readonly selected: boolean; readonly stage: Stage | undefined }) {
   const { x, y } = corner(token.square);
+  const element = useRef<SVGGElement>(null);
+  useLayoutEffect(() => stage?.place(token.key, token.square, element.current!));
+  useLayoutEffect(() => () => stage?.forget(token.key), [stage, token.key]);
   const color = SIDE_COLOR[token.side];
   const { color: weaponColor, family } = weaponTypeInfo(token.unit.weaponType);
+  const { size, squeeze } = fitName(name, NAME_WIDTH);
   return (
-    <g transform={`translate(${x} ${y})`} style={{ color: '#fff' }}>
+    <g ref={element} {...(!stage && { transform: `translate(${x} ${y})` })} style={{ color: '#fff' }}>
       <rect x="2" y="2" width="56" height="56" rx="7" fill={color} fill-opacity={selected ? 0.6 : 0.25} stroke={selected ? '#fff' : color} stroke-width={selected ? 3 : 2} />
-      <g class={token.acted ? 'acted' : undefined}>
-        <circle cx="30" cy="29" r="18.5" fill={`var(--color-${weaponColor})`} stroke={color} stroke-width="3" />
-        <text x="30" y="29.5" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="800" fill="#fff">
-          {initials(token.unit.name)}
-        </text>
-        <circle cx="10" cy="11" r="8.5" fill="var(--surface)" stroke={color} />
-        <WeaponIcon family={family} x={3.5} y={4.5} size={13} />
+      <g class={token.acted ? 'face acted' : 'face'}>
+        <circle cx="30" cy="19.5" r="14.5" fill={`var(--color-${weaponColor})`} stroke={color} stroke-width="2.5" />
+        <WeaponIcon family={family} x={20.5} y={10} size={19} />
         <circle cx="50" cy="11" r="8.5" fill="var(--surface)" stroke={color} />
         <MoveIcon move={token.unit.moveType} x={43.5} y={4.5} size={13} />
+        <rect x="3" y="34.5" width="54" height="14" fill="#10131a" fill-opacity="0.88" />
+        <text x="30" y="42" text-anchor="middle" dominant-baseline="central" font-size={size} font-weight="700" fill="#fff" {...(squeeze && { textLength: NAME_WIDTH, lengthAdjust: 'spacingAndGlyphs' })}>
+          {name}
+        </text>
       </g>
       {token.isCaptain && <path d="M22 9l2 -8l4 4l2 -5l2 5l4 -4l2 8z" fill="#ffd34d" stroke="#6b5310" stroke-width="1" />}
-      <rect x="7" y="49" width="46" height="6" rx="3" fill="#2a2e38" stroke="#10131a" stroke-width="1" />
-      <rect x="7.5" y="49.5" width={Math.max(3, (45 * token.hp) / token.maxHp)} height="5" rx="2.5" fill={color} />
-      <text x="7" y="49" font-size="12" font-weight="800" fill="#fff" stroke="#000" stroke-width="2.6" paint-order="stroke">
-        {token.hp}
+      <rect x="7" y="50" width="46" height="6" rx="3" fill="#2a2e38" stroke="#10131a" stroke-width="1" />
+      <rect x="7.5" y="50.5" width={token.hp <= 0 ? 0 : Math.max(3, (45 * token.hp) / token.maxHp)} height="5" rx="2.5" fill={color} />
+      <text x="4.5" y="15" font-size="12.5" font-weight="800" fill="#fff" stroke="#000" stroke-width="2.6" paint-order="stroke">
+        {Math.round(token.hp)}
       </text>
     </g>
   );
 }
 
 /** Una Divine Vein: el borde del color de su equipo y, si es hielo, un bloque encima del suelo. */
-function VeinTile({ square, vein }: { readonly square: Square; readonly vein: Vein }) {
+function VeinTile({ square, vein, fresh }: { readonly square: Square; readonly vein: Vein; readonly fresh: boolean }) {
+  // Solo aparece poco a poco la que se pone durante una animación.
+  const [appears] = useState(fresh);
   const { x, y } = corner(square);
   const color = SIDE_COLOR[vein.side];
   return (
-    <g transform={`translate(${x} ${y})`}>
+    <g transform={`translate(${x} ${y})`} class={appears ? 'vein-appears' : undefined}>
       {ICE_VEINS.has(vein.status) && (
         <g stroke="#e9fbff" stroke-width="1.2" stroke-linejoin="round">
           <path d="M8 30l9-18l14-5l13 6l9 17l-8 16l-14 7l-15-6z" fill="#8fdcf2" fill-opacity="0.8" />
@@ -141,7 +162,7 @@ function VeinTile({ square, vein }: { readonly square: Square; readonly vein: Ve
 }
 
 export function BoardView(props: BoardViewProps) {
-  const { map, board, tokens, selected, move, attack, danger, capture = CAPTURE_ZONE, onSquare, onCancel } = props;
+  const { map, board, tokens, selected, move, attack, danger, capture = CAPTURE_ZONE, onSquare, onCancel, stage } = props;
   /** Casilla que se está mirando (con el ratón o las flechas). */
   const [focus, setFocus] = useState<{ readonly square: Square; readonly keyboard: boolean } | null>(null);
   const terrain = useMemo(() => <TerrainLayer board={board} theme={map.theme} />, [board, map]);
@@ -164,6 +185,7 @@ export function BoardView(props: BoardViewProps) {
     } else if (e.key === 'Escape') onCancel();
   };
 
+  const names = tokenNames(tokens);
   const vein = focus ? props.veins?.[focus.square] : undefined;
   const here = focus ? tokens.find((t) => t.square === focus.square) : undefined;
   const info = !focus
@@ -172,8 +194,9 @@ export function BoardView(props: BoardViewProps) {
         `${focus.square}: ${tileName(tileAt(board, focus.square))}`,
         capture.has(focus.square) ? t('capture area', 'zona de captura') : '',
         vein ? t(`${SIDE_NAME[vein.side]} team’s ${veinName(vein)}${ICE_VEINS.has(vein.status) ? ' (the other team cannot pass; one hit breaks it)' : ''}`, `${veinName(vein)} del equipo ${SIDE_NAME[vein.side]}${ICE_VEINS.has(vein.status) ? ' (el otro equipo no pasa; se rompe de un golpe)' : ''}`) : '',
-        here ? `${here.unit.name} (${SIDE_NAME[here.side]}), ${here.hp}/${here.maxHp} HP, ${weaponName(weaponTypeInfo(here.unit.weaponType).family)}, ${moveName(here.unit.moveType)}${here.acted ? t(', already acted', ', ya actuó') : ''}` : '',
-        move.has(focus.square) ? t('can move here', 'puede moverse aquí') : attack.has(focus.square) ? t('can attack here', 'puede atacar aquí') : '',
+        here ? `${here.unit.name} (${SIDE_NAME[here.side]}), ${Math.round(here.hp)}/${here.maxHp} HP, ${weaponName(weaponTypeInfo(here.unit.weaponType).family)}, ${moveName(here.unit.moveType)}${here.acted ? t(', already acted', ', ya actuó') : ''}` : '',
+        props.attackChosen === focus.square ? t('tap again to confirm the attack', 'toca otra vez para confirmar el ataque') : move.has(focus.square) ? t('can move here', 'puede moverse aquí') : attack.has(focus.square) ? t('can attack here', 'puede atacar aquí') : '',
+        props.assistChosen === focus.square ? t('tap again to confirm the Assist', 'toca otra vez para confirmar la asistencia') : props.assist?.has(focus.square) ? t('can be assisted', 'se le puede asistir') : '',
         props.strike?.has(focus.square) ? t('reached by the area-of-effect Special', 'le llega el Special de área') : '',
       ]
         .filter(Boolean)
@@ -181,95 +204,119 @@ export function BoardView(props: BoardViewProps) {
 
   return (
     <div class="board-box">
-      <svg
-        class="board"
-        viewBox={`0 0 ${BOARD_WIDTH} ${BOARD_HEIGHT}`}
-        tabIndex={0}
-        role="application"
-        aria-label={t(`Board: ${map.name}`, `Tablero: ${map.name}`)}
-        aria-describedby="board-info"
-        onClick={(e) => {
-          const square = squareAt(e);
-          if (square && isPlayable(board, square)) onSquare(square);
-        }}
-        onMouseMove={(e) => {
-          const square = squareAt(e);
-          if (square && square !== focus?.square) setFocus({ square, keyboard: false });
-        }}
-        onMouseLeave={() => setFocus(null)}
-        onKeyDown={onKeyDown}
-      >
-        {terrain}
-        {props.showCapture && (
-          <>
-            <Squares squares={capture} fill="#fff" opacity={0.12} />
-            <path d={outline(capture)} stroke="#fff" stroke-opacity="0.85" stroke-width="2.5" stroke-linecap="square" fill="none" />
-          </>
-        )}
-        {props.showStarts &&
-          (['blue', 'red'] as const).map((side) =>
-            map[side].map((square, i) => {
-              const { x, y } = corner(square);
-              return (
-                <g key={square}>
-                  <rect x={x + 4} y={y + 4} width="52" height="52" rx="8" fill={side === 'blue' ? '#2b8fb5' : '#c23a4b'} stroke="#fff" stroke-width="2" opacity="0.9" />
-                  <text x={x + 30} y={y + 42} text-anchor="middle" font-size="34" font-weight="800" fill="#fff">
-                    {i + 1}
-                  </text>
-                </g>
-              );
-            }),
+      <div class="board-stack">
+        <svg
+          class="board"
+          ref={(el) => {
+            if (stage) stage.board = el;
+          }}
+          viewBox={`0 0 ${BOARD_WIDTH} ${BOARD_HEIGHT}`}
+          tabIndex={0}
+          role="application"
+          aria-label={t(`Board: ${map.name}`, `Tablero: ${map.name}`)}
+          aria-describedby="board-info"
+          onClick={(e) => {
+            const square = squareAt(e);
+            if (square && isPlayable(board, square)) onSquare(square);
+          }}
+          onMouseMove={(e) => {
+            const square = squareAt(e);
+            if (square && square !== focus?.square) setFocus({ square, keyboard: false });
+          }}
+          onMouseLeave={() => setFocus(null)}
+          onKeyDown={onKeyDown}
+        >
+          {terrain}
+          {props.showCapture && (
+            <>
+              <Squares squares={capture} fill="#fff" opacity={0.12} />
+              <path d={outline(capture)} stroke="#fff" stroke-opacity="0.85" stroke-width="2.5" stroke-linecap="square" fill="none" />
+            </>
           )}
-        {(['blue', 'red'] as const).map((side) => {
-          const squares = danger[side];
-          return (
-            squares && (
-              <g key={side}>
-                <Squares squares={squares} fill={DANGER_COLOR[side]} opacity={0.32} />
-                <path d={outline(squares)} stroke={DANGER_COLOR[side]} stroke-width="4" stroke-linecap="square" fill="none" />
-              </g>
-            )
-          );
-        })}
-        <Squares squares={move} fill="#1f6dff" opacity={0.62} />
-        <Squares squares={[...attack].filter((s) => !move.has(s))} fill="#ff2d3f" opacity={0.48} />
-        {Object.entries(props.veins ?? {}).map(([square, v]) => (
-          <VeinTile key={square} square={square as Square} vein={v!} />
-        ))}
-        {props.strike && (
-          <>
-            <Squares squares={props.strike} fill={STRIKE_COLOR} opacity={0.5} />
-            <path d={outline(props.strike)} stroke={STRIKE_COLOR} stroke-width="4" stroke-linecap="square" fill="none" />
-          </>
-        )}
-        <CornerPlates info={props.plates ?? NO_MATCH} />
-        {tokens.map((t) => (
-          <Token key={t.key} token={t} selected={t.key === selected} />
-        ))}
-        {props.showCoordinates && (
-          <g text-anchor="end" font-size="11" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke">
-            {[...board.tiles].map(([square, tile]) => {
-              const { x, y } = corner(square);
-              return tile.terrain !== 'outside' && (
-                <text key={square} x={x + 57} y={y + 57}>
-                  {square}
-                </text>
-              );
-            })}
-          </g>
-        )}
-        {focus && isPlayable(board, focus.square) && (
-          <rect
-            x={corner(focus.square).x + 1.5}
-            y={corner(focus.square).y + 1.5}
-            width={TILE - 3}
-            height={TILE - 3}
-            fill="none"
-            stroke="#ffe27a"
-            stroke-width={focus.keyboard ? 4 : 2}
+          {props.showStarts &&
+            (['blue', 'red'] as const).map((side) =>
+              map[side].map((square, i) => {
+                const { x, y } = corner(square);
+                return (
+                  <g key={square}>
+                    <rect x={x + 4} y={y + 4} width="52" height="52" rx="8" fill={side === 'blue' ? '#2b8fb5' : '#c23a4b'} stroke="#fff" stroke-width="2" opacity="0.9" />
+                    <text x={x + 30} y={y + 42} text-anchor="middle" font-size="34" font-weight="800" fill="#fff">
+                      {i + 1}
+                    </text>
+                  </g>
+                );
+              }),
+            )}
+          {(['blue', 'red'] as const).map((side) => {
+            const squares = danger[side];
+            return (
+              squares && (
+                <g key={side}>
+                  <Squares squares={squares} fill={DANGER_COLOR[side]} opacity={0.32} />
+                  <path d={outline(squares)} stroke={DANGER_COLOR[side]} stroke-width="4" stroke-linecap="square" fill="none" />
+                </g>
+              )
+            );
+          })}
+          <Squares squares={move} fill="#1f6dff" opacity={0.62} />
+          <Squares squares={[...attack].filter((s) => !move.has(s))} fill={ATTACK_COLOR} opacity={0.48} />
+          {Object.entries(props.veins ?? {}).map(([square, v]) => (
+            <VeinTile key={square} square={square as Square} vein={v!} fresh={Boolean(stage?.view)} />
+          ))}
+          {props.strike && (
+            <>
+              <Squares squares={props.strike} fill={STRIKE_COLOR} opacity={0.5} />
+              <path d={outline(props.strike)} stroke={STRIKE_COLOR} stroke-width="4" stroke-linecap="square" fill="none" />
+            </>
+          )}
+          <CornerPlates info={props.plates ?? NO_MATCH} />
+        </svg>
+        {stage && (
+          <canvas
+            class="board-layer"
+            ref={(el) => {
+              stage.canvas.under = el;
+            }}
           />
         )}
-      </svg>
+        {/* Las fichas y lo que va encima: los clics pasan al tablero. */}
+        <svg class="board-layer" viewBox={`0 0 ${BOARD_WIDTH} ${BOARD_HEIGHT}`} aria-hidden="true">
+          {tokens.map((t) => (
+            <Token key={t.key} token={t} name={names.get(t.key)!} selected={t.key === selected} stage={stage} />
+          ))}
+          {[...(props.assist ?? [])].map((square) => {
+            const { x, y } = corner(square);
+            const chosen = square === props.assistChosen;
+            return <rect key={square} x={x + 2} y={y + 2} width={TILE - 4} height={TILE - 4} rx="7" fill={ASSIST_COLOR} fill-opacity={chosen ? 0.35 : 0.15} stroke={chosen ? '#fff' : ASSIST_COLOR} stroke-width={chosen ? 4 : 3} />;
+          })}
+          {props.attackChosen && (
+            <rect x={corner(props.attackChosen).x + 2} y={corner(props.attackChosen).y + 2} width={TILE - 4} height={TILE - 4} rx="7" fill={ATTACK_COLOR} fill-opacity="0.35" stroke="#fff" stroke-width="4" />
+          )}
+          {props.showCoordinates && (
+            <g text-anchor="end" font-size="11" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke">
+              {[...board.tiles].map(([square, tile]) => {
+                const { x, y } = corner(square);
+                return tile.terrain !== 'outside' && (
+                  <text key={square} x={x + 57} y={y + 57}>
+                    {square}
+                  </text>
+                );
+              })}
+            </g>
+          )}
+          {focus && isPlayable(board, focus.square) && (
+            <rect
+              x={corner(focus.square).x + 1.5}
+              y={corner(focus.square).y + 1.5}
+              width={TILE - 3}
+              height={TILE - 3}
+              fill="none"
+              stroke="#ffe27a"
+              stroke-width={focus.keyboard ? 4 : 2}
+            />
+          )}
+        </svg>
+      </div>
       <p id="board-info" class="board-info small muted" aria-live={focus?.keyboard ? 'polite' : 'off'}>
         {info}
       </p>

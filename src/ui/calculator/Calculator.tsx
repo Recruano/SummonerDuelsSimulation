@@ -171,7 +171,7 @@ export function Calculator({ ctx, sent, onTaken }: Props) {
             statusName={(id) => ctx.game.statusesById.get(id)?.name ?? id}
             skillName={(id) => ctx.game.skillsById.get(id)?.name ?? id}
           />
-          <ComparePanel state={ready} outcome={outcome} observed={observed} onChange={setObserved} />
+          <ComparePanel ctx={ctx} state={ready} outcome={outcome} observed={observed} onChange={setObserved} />
         </>
       ) : (
         <p class="muted">{t('Choose both units to see the combat.', 'Elige las dos unidades para ver el combate.')}</p>

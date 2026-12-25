@@ -3,7 +3,7 @@ import { ALL_SQUARES, distance, rowsColumnsBetween, tileAt, type Board, type Squ
 import { moveSquares, type BoardUnit } from './movement';
 
 /** En esta casilla puede haber algo que atacar: una unidad o un muro que se rompe. */
-function isTarget(board: Board, square: Square): boolean {
+export function isTarget(board: Board, square: Square): boolean {
   const { terrain, hits } = tileAt(board, square);
   return terrain !== 'outside' && (terrain !== 'wall' || hits !== undefined);
 }

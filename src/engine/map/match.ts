@@ -13,7 +13,7 @@
 import { highestStats, runBattle, type BattleResult } from '../battle';
 import type { CombatOutcome } from '../skills/conditions';
 import { COMBAT_STAT_KEYS, type AssistKind, type NearbyUnit, type SituationFlag } from '../types';
-import { assistSquares, cadenzaTargets, combatMapEffects, groupChanges, squaresAfterCombat, type CadenzaReach, type GroupChange } from './aftermath';
+import { assistSquares, cadenzaSquares, combatMapEffects, groupChanges, squaresAfterCombat, type CadenzaReach, type GroupChange } from './aftermath';
 import { TEAM_SIDES, distance, tileAt, type Square, type TeamSide } from './board';
 import { isRefresher, keptLimits, propertiesOf, received, refusesStatus, withUse, type MapActor } from './effects';
 import type { MapBlock, MapEffect, MapMoment } from './format';
@@ -80,7 +80,7 @@ import { alwaysFirst, captureCount, nextFirst } from './team';
 
 export * from './state';
 export { alwaysFirst, captureCount, nextFirst, type CaptureCount } from './team';
-export { cadenzaTargets } from './aftermath';
+export { cadenzaSquares } from './aftermath';
 export { matchMoves, matchUnits, styleOf } from './mobility';
 export { canAct, canUseDuo, duoProblem } from './moments';
 
@@ -115,7 +115,7 @@ interface ActionBase {
   readonly changes?: readonly UnitChange[];
   /**
    * A mano: la acción queda abierta aunque el motor no sepa de ninguna Cadenza ni Canto.
-   * Si las hay, se abre sola. Sigue hasta 'cadenza', 'canto' o 'done'.
+   * Si las hay, se abre sola. Sigue hasta 'cadenza', 'end-cadenza', 'canto' o 'done'.
    */
   readonly continues?: boolean;
 }
@@ -136,6 +136,8 @@ export type MatchStep =
   | { readonly type: 'duo'; readonly unit: string; readonly changes?: readonly UnitChange[] }
   /** Segundo combate de la acción abierta (no gasta otra). */
   | { readonly type: 'cadenza'; readonly target: string; readonly changes?: readonly UnitChange[]; readonly continues?: boolean }
+  /** Renuncia a la Cadenza y sigue: otra acción, Canto o, si no hay nada más, fin de la acción. */
+  | { readonly type: 'end-cadenza' }
   /** Movimiento de después de actuar; cierra la acción abierta. `assist`: el aliado que mueve al llegar (Canto con Reposition). */
   | { readonly type: 'canto'; readonly to: Square; readonly assist?: string; readonly free?: boolean; readonly changes?: readonly UnitChange[] }
   /** Cierra la acción abierta sin hacer nada más. */
@@ -265,11 +267,11 @@ const helpsBeforeActing = (hero: MatchHero): boolean =>
 export const cantoSings = (match: Match, state: MatchState, unit: string): boolean =>
   cantoAssistOf(match, state, unit)?.move === 'sing';
 
-/** Casillas de Canto que puede usar ahora la acción abierta; null si no tiene (o si antes recibe otra acción). */
+/** Casillas de Canto que puede usar ahora la acción abierta; null si no tiene, si aún puede usar Cadenza (va antes) o si antes recibe otra acción. */
 export function cantoLeft(match: Match, state: MatchState): number | null {
   const { open } = state;
   if (!open || open.canto !== null) return open?.canto ?? null;
-  if (open.byHand || matchUnit(state, open.unit).cantoUsed || open.again.some((a) => againLeft(match, state, open.unit, a))) return null;
+  if (open.byHand || open.cadenza.length > 0 || matchUnit(state, open.unit).cantoUsed || open.again.some((a) => againLeft(match, state, open.unit, a))) return null;
   return cantoSpaces(match, state, open.unit, open);
 }
 
@@ -380,7 +382,7 @@ function startAction(match: Match, d: Draft, step: ActionBase): Action {
     setUnit(d, hero.id, { square: step.to });
     d.events.push({ type: 'moved', unit: hero.id, from, to: step.to });
   }
-  return { hero, unit: hero.id, spacesMoved: distance(from, step.to), movement, spent, controlled, from, fought: false, style: false, cadenza: [], canto: null, again: [], byHand: false };
+  return { hero, unit: hero.id, spacesMoved: distance(from, step.to), movement, spent, controlled, from, fought: false, style: false, cadenza: [], cadenzaSquares: [], canto: null, again: [], byHand: false };
 }
 
 function spendAction(d: Draft, side: TeamSide): void {
@@ -566,20 +568,24 @@ function afterCombat(match: Match, d: Draft, action: Action, fought: Fought, byH
   const { cadenzas } = d.state.sides[side];
   const reaches = fought.cadenza.filter((c) => cadenzas < (('times' in c && c.times) || 1));
   if (goesOn(match, d, action) && reaches.length > 0) {
-    const cadenza = cadenzaTargets(match, d.state, action.unit, reaches, fought.target);
+    // Sin rivales a su alcance no hay Cadenza: sigue directamente con Canto.
+    const squares = cadenzaSquares(match, d.state, action.unit, reaches, fought.target);
+    const cadenza = livingHeroes(match, d.state, otherSide(side)).filter((foe) => squares.includes(squareOf(match, d.state, foe.id))).map((foe) => foe.id);
     if (cadenza.length > 0) {
       setSide(d, side, { cadenzas: cadenzas + 1 });
-      return keepOpen(d, { ...next, cadenza, byHand });
+      return keepOpen(d, { ...next, cadenza, cadenzaSquares: squares, byHand });
     }
   }
   afterCadenza(match, d, next, byHand);
 }
 
+const NO_CADENZA = { cadenza: [], cadenzaSquares: [] } as const;
+
 /** Otra acción o, si no la hay, Canto. `canto`: la unidad hizo algo más que moverse. */
 function afterCadenza(match: Match, d: Draft, action: Action, byHand: boolean, canto = true): void {
   if (!goesOn(match, d, action)) return settle(match, d, otherSide(action.hero.side));
   const again = grantAgain(match, d, action.unit, action.again);
-  const next: Action = { ...action, cadenza: [], again: [], byHand };
+  const next: Action = { ...action, ...NO_CADENZA, again: [], byHand };
   if (!again && canto) {
     const spaces = activateCanto(match, d, next);
     if (spaces !== null) {
@@ -752,14 +758,14 @@ export function createMatch(setup: MatchSetup, lookup: MatchLookup): Match {
   return { ...match, start: d.state, opening: d.events };
 }
 
-const STEP_NAMES: Readonly<Partial<Record<MatchStep['type'], string>>> = { cadenza: 'Cadenza', canto: 'Canto', done: 'terminar la acción' };
+const STEP_NAMES: Readonly<Partial<Record<MatchStep['type'], string>>> = { cadenza: 'Cadenza', 'end-cadenza': 'terminar la Cadenza', canto: 'Canto', done: 'terminar la acción' };
 
 /** Aplica un paso. Lanza MatchError si en ese momento no se puede hacer. */
 export function applyStep(match: Match, state: MatchState, step: MatchStep): StepResult {
   const d: Draft = { state, events: [] };
   if (state.status === 'finished') fail('La partida ya terminó');
   const open = state.open;
-  const follows = step.type === 'cadenza' || step.type === 'canto' || step.type === 'done';
+  const follows = step.type === 'cadenza' || step.type === 'end-cadenza' || step.type === 'canto' || step.type === 'done';
   if (open && !follows && step.type !== 'adjust') fail(`${nameOf(match, open.unit)} no ha terminado su acción`);
   if (!open && follows) fail(`No hay ninguna acción abierta para ${STEP_NAMES[step.type]}`);
   if (state.status === 'turn-over' && step.type !== 'next-turn' && step.type !== 'adjust') fail('El turno ya acabó');
@@ -852,7 +858,13 @@ export function applyStep(match: Match, state: MatchState, step: MatchStep): Ste
       const { unit, spacesMoved, byHand } = action;
       const fought = fight(match, d, { unit, to: squareOf(match, state, unit), target: step.target, spacesMoved, cadenza: true }, byHand && action.cadenza.length === 0);
       applyChanges(match, d, step.changes);
-      afterCombat(match, d, { ...action, cadenza: [] }, fought, step.continues ?? false);
+      afterCombat(match, d, { ...action, ...NO_CADENZA }, fought, step.continues ?? false);
+      break;
+    }
+    case 'end-cadenza': {
+      if (open!.cadenza.length === 0) fail('No hay ninguna Cadenza que terminar');
+      const action: Action = { ...open!, hero: matchHero(match, open!.unit) };
+      afterCadenza(match, d, action, action.byHand);
       break;
     }
     case 'canto': {
@@ -934,7 +946,7 @@ function cantoAction(match: Match, d: Draft, open: OpenAction): Action {
   const action: Action = { ...open, hero: matchHero(match, open.unit) };
   if (action.canto !== null || action.byHand) return action;
   if (action.again.some((a) => againLeft(match, d.state, action.unit, a))) fail(`${action.hero.unit.name} recibe otra acción: Canto se activa después de ella`);
-  return { ...action, cadenza: [], canto: activateCanto(match, d, action) ?? fail(`${action.hero.unit.name} no tiene Canto`) };
+  return { ...action, ...NO_CADENZA, canto: activateCanto(match, d, action) ?? fail(`${action.hero.unit.name} no tiene Canto`) };
 }
 
 /** El uso de Sing/Dance con Canto: vuelve en el turno siguiente. */

@@ -19,10 +19,7 @@ import {
   type Tile,
 } from '../../engine';
 import { t, table } from '../i18n';
-
-export const TILE = 60;
-export const BOARD_WIDTH = TILE * BOARD_COLUMNS.length;
-export const BOARD_HEIGHT = TILE * BOARD_ROW_COUNT;
+import { BOARD_HEIGHT, BOARD_WIDTH, TILE } from './size';
 
 interface Palette {
   readonly ground: string;

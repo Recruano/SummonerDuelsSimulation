@@ -21,11 +21,11 @@ entran en el repositorio** (tienen arte oficial).
 
 1. En la calculadora (`npm run dev`) arma el mismo combate: las dos unidades
    con su build y skills, y la situación de antes del combate.
-2. En **Comparar con el juego** escribe solo lo que viste: la fila de cambios
+2. En **Comparar con el juego** (botón **Feedback**) escribe solo lo que viste: la fila de cambios
    en combate del pronóstico, el daño de los golpes (`32 ×2`), los HP, la
    ficha… La tabla marca con ✗ lo que no coincide con el motor.
-3. Pulsa **Copiar caso para las pruebas** y pégalo en la lista `cases` de
-   `casos.json`.
+3. Pulsa **Copiar reporte**: su última línea es el caso, y se pega en la lista
+   `cases` de `casos.json`.
 
 Si la calculadora avisa de skills sin implementar, el caso queda pendiente
 (`todo`) hasta implementarlas, y entonces se prueba solo.

@@ -4,7 +4,8 @@
  */
 import { useState } from 'preact/hooks';
 import { HAND_FLAGS, livingHeroes, matchHero, matchUnit, otherSide, type MatchStep, type Square } from '../../engine';
-import { FLAGS, StatusPicker } from '../calculator/SituationFields';
+import { FLAGS } from '../calculator/flags';
+import { StatusPicker } from '../calculator/SituationFields';
 import { NumberField } from '../components/NumberField';
 import { StatRow } from '../components/StatRow';
 import { draftChange, draftOf, standSquares, stateOf, type MatchContext, type MatchRun, type UnitDraft } from './matchModel';

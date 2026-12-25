@@ -3,15 +3,19 @@ import { loadGameData } from '../../src/data';
 import { loadCatalog } from '../../src/data/catalog';
 import { loadAllSkills } from '../../src/data/effects';
 import { loadMaps } from '../../src/data/maps';
-import { matchUnit, type MatchStep } from '../../src/engine';
+import { cantoMoves, matchUnit, type MapProperty, type MatchStep } from '../../src/engine';
 import { chooseTeam, placeUnit } from '../../src/ui/map/model';
+import { SWORD, can, setUp } from '../engine/map-setup';
 import { exampleMapState, exampleTeams } from './examples';
 import {
   acrossSquare,
   addStep,
   areaNotes,
+  assistOptions,
+  assistPlan,
   assistStep,
   assistTargets,
+  cantoAssistOptions,
   draftChange,
   draftOf,
   eventLine,
@@ -22,6 +26,7 @@ import {
   problemWith,
   reachOf,
   reachable,
+  squareToAssist,
   squareToAttack,
   startRun,
   stateOf,
@@ -134,6 +139,43 @@ describe('partida en la pantalla: elegir una acción', () => {
     expect([matchUnit(stateOf(swapped), 'blue-0').square, matchUnit(stateOf(swapped), 'blue-1').square]).toEqual(['b3', 'a3']);
     expect(acrossSquare('b3', 'c3')).toBe('d3');
     expect(acrossSquare('b3', 'a3')).toBeNull();
+  });
+
+  it('dice a qué aliados se puede tocar para asistirlos y desde dónde', () => {
+    const state = stateOf(start);
+    const plan = assistPlan(start.match, state, 'blue-0', false, false)!;
+    const squares = reachable(start, 'blue-0', false);
+    const options = assistOptions(start, 'blue-0', squares, plan);
+    // Lo mismo que daría mirar casilla por casilla.
+    const byHand = (ally: string) => [...squares].filter((s) => assistTargets(start.match, state, 'blue-0', s).includes(ally));
+    expect(options.size).toBeGreaterThan(0);
+    for (const ally of ['blue-1', 'blue-2', 'blue-3', 'blue-4']) expect(options.get(ally) ?? []).toEqual(byHand(ally));
+    expect([...options.keys()].every((id) => id.startsWith('blue') && id !== 'blue-0')).toBe(true);
+    // Cada casilla que ofrece sirve de verdad.
+    for (const [ally, spots] of options) for (const s of spots) expect(problemWith(start, assistStep(state, 'blue-0', s, ally, null))).toBeNull();
+  });
+
+  it('asiste desde la casilla elegida si llega; si no, desde la más cercana', () => {
+    expect(squareToAssist('a4', ['b5', 'a3', 'c3'], 'c3')).toBe('c3');
+    expect(squareToAssist('a4', ['b5', 'a3', 'c3'], 'a5')).toBe('a3');
+    expect(squareToAssist('a4', [], null)).toBeNull();
+  });
+
+  it('sin asistencia no hay aliados que tocar, salvo a mano', () => {
+    const bare = { ...start.match, heroes: new Map([...start.match.heroes].map(([id, h]) => [id, id === 'blue-0' ? { ...h, skills: h.skills.filter((s) => s.slot !== 'assist') } : h])) };
+    expect(assistPlan(bare, bare.start, 'blue-0', false, false)).toBeNull();
+    expect(assistPlan(bare, bare.start, 'blue-0', true, false)).toMatchObject({ byHand: true, styled: false });
+  });
+
+  it('con un Canto que mueve a un aliado, dice a quién; con uno normal, a nadie', () => {
+    const options = (then: readonly MapProperty[]) => {
+      const match = setUp([{ at: 'c4', skills: [can('canto', then), SWORD] }, { at: 'c3' }, { at: 'a1' }], [{ at: 'c6', skills: [SWORD] }]);
+      const open = addStep({ ...start, match, entries: [] }, { type: 'attack', unit: 'blue-0', to: 'c5', target: 'red-0' });
+      return cantoAssistOptions(open, 'blue-0', cantoMoves(match, stateOf(open)));
+    };
+    const canto = { type: 'canto', spaces: 1 } as const;
+    expect([...options([canto, { type: 'canto-assist', move: 'swap', spaces: 2 }])].map(([id, spots]) => [id, [...spots].sort()])).toEqual([['blue-1', ['c4', 'c5']]]);
+    expect(options([canto]).size).toBe(0);
   });
 
   it('dice por qué no se puede', () => {

@@ -14,72 +14,87 @@ interface IconProps {
 
 const STROKE = { fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } as const;
 
+/** Los de arma son figuras rellenas: en pequeño se distinguen mejor que las líneas. */
+const SOLID = { fill: 'currentColor', stroke: 'none' } as const;
+const line = (width: number) => ({ ...STROKE, 'stroke-width': width });
+
 const WEAPON_PATHS: Readonly<Record<WeaponFamily, JSX.Element>> = {
-  // Hoja recta con guarda.
+  // Hoja ancha, guarda y pomo.
   sword: (
-    <g {...STROKE}>
-      <path d="M17 3 L7 13" />
-      <path d="M5 11 L11 17" />
-      <path d="M8 16 L4 20" />
+    <g {...SOLID} transform="translate(12 12) scale(1.1) rotate(45)">
+      <path d="M0 -13.5L2.6 -9.8V2H-2.6V-9.8Z" />
+      <path d="M-6 2.2H6V4.8H-6Z" />
+      <path d="M-1.2 4.8H1.2V9.4H-1.2Z" />
+      <circle cx="0" cy="10.8" r="2" />
     </g>
   ),
-  // Asta con punta.
+  // Punta en rombo y asta larga.
   lance: (
-    <g {...STROKE}>
-      <path d="M4 20 L15 9" />
-      <path d="M15 9 L20 4 L19 10 Z" fill="currentColor" />
+    <g {...SOLID} transform="translate(12.2 11.8) scale(1.02) rotate(45)">
+      <path d="M0 -15L3.8 -7L1.6 -2.4H-1.6L-3.8 -7Z" />
+      <path d="M-3.6 -1.6H3.6V0.4H-3.6Z" />
+      <path d="M-1 0H1V14.5H-1Z" />
     </g>
   ),
-  // Mango y filo en media luna.
+  // Filo grande a un lado y pico al otro.
   axe: (
-    <g {...STROKE}>
-      <path d="M5 20 L15 6" />
-      <path d="M12 4 Q20 4 20 12 L15 9 Z" fill="currentColor" />
+    <g {...SOLID} transform="translate(10.1 12) scale(0.96) rotate(32)">
+      <path d="M-1.8 -12.4H0.8V13H-1.8Z" />
+      <path d="M0.5 -8.2Q4.6 -8.6 6.6 -12.8Q12 -4.6 6.6 3.6Q4.6 -0.6 0.5 -1Z" />
+      <path d="M-1.4 -7.4L-6.6 -4.6L-1.4 -1.8Z" />
     </g>
   ),
-  // Libro abierto.
+  // Tapa con una estrella y el canto de las hojas.
   tome: (
-    <g {...STROKE}>
-      <path d="M12 6 Q8 4 4 5 L4 18 Q8 17 12 19 Q16 17 20 18 L20 5 Q16 4 12 6 Z" />
-      <path d="M12 6 L12 19" />
-    </g>
+    <path
+      {...SOLID}
+      fill-rule="evenodd"
+      d="M6.4 1.8H20V22.2H6.4Q4 22.2 4 19.8V4.2Q4 1.8 6.4 1.8ZM12.6 4.6L14 8.7L18 10.1L14 11.5L12.6 15.6L11.2 11.5L7.2 10.1L11.2 8.7ZM6.6 18.2Q5.8 18.2 5.8 19.3Q5.8 20.4 6.6 20.4H18.2V18.2Z"
+    />
   ),
-  // Arco y cuerda.
+  // Tensado y con flecha.
   bow: (
-    <g {...STROKE}>
-      <path d="M7 3 Q19 12 7 21" />
-      <path d="M7 3 L7 21" />
+    <g transform="translate(13.4 10.6) scale(1.02) rotate(-45)">
+      <path {...line(2.8)} d="M-4 -11.2C-2 -8.8 4.5 -7 4.5 0C4.5 7 -2 8.8 -4 11.2" />
+      <path {...line(1.3)} d="M-4 -11.2L-7.4 0L-4 11.2" />
+      <path {...line(1.8)} d="M-7.4 0H8.5" />
+      <path {...SOLID} d="M13.2 0L7.6 -3.2V3.2Z" />
     </g>
   ),
-  // Hoja corta en diagonal.
+  // Hoja corta y curva, con una argolla.
   dagger: (
-    <g {...STROKE}>
-      <path d="M8 16 L18 6 L16 11 Z" fill="currentColor" />
-      <path d="M6 14 L10 18" />
-      <path d="M8 16 L5 19" />
+    <g transform="translate(13 11.8) scale(1.1) rotate(45)">
+      <path {...SOLID} d="M-1.4 -11.6Q5.6 -7 3 1H-2.8Q-0.6 -5.4 -1.4 -11.6Z" />
+      <path {...SOLID} d="M-5.2 0.8H5.2V3H-5.2Z" />
+      <path {...SOLID} d="M-1.1 3H1.1V6.6H-1.1Z" />
+      <circle {...line(1.9)} cx="0" cy="8.8" r="2.3" />
     </g>
   ),
-  // Vara con un círculo arriba.
+  // Remate abierto con una esfera.
   staff: (
-    <g {...STROKE}>
-      <path d="M6 20 L14 9" />
-      <circle cx="17" cy="6" r="3" />
+    <g transform="translate(11.1 12.5) scale(0.9) rotate(38)">
+      <path {...SOLID} d="M-1.1 -1H1.1V14H-1.1Z" />
+      <path {...SOLID} d="M-3.8 -0.8H3.8V1.4H-3.8Z" />
+      <path {...line(2.2)} d="M-2.6 -1.6Q-6.6 -4 -5.6 -8.4Q-5 -11 -3 -12.6M2.6 -1.6Q6.6 -4 5.6 -8.4Q5 -11 3 -12.6" />
+      <circle {...SOLID} cx="0" cy="-7" r="2.9" />
     </g>
   ),
   // Llama.
   breath: (
-    <g {...STROKE}>
-      <path d="M12 21 Q5 18 7 11 Q9 13 10 12 Q9 7 13 3 Q14 8 17 10 Q20 17 12 21 Z" />
-    </g>
+    <path
+      {...SOLID}
+      fill-rule="evenodd"
+      d="M12.4 1C13 5.4 19.6 8 19.6 15C19.6 19.6 16.4 23 12 23C7.6 23 4.4 19.8 4.4 15.4C4.4 12 6 9.8 7.4 7.8C7.8 9.6 8.6 10.6 9.6 11C9.2 7 10 3.6 12.4 1ZM12.3 12.4C12.4 14.6 9 15.4 9 18C9 19.8 10.3 21 12 21C13.8 21 15 19.8 15 18C15 15.6 13 14.8 12.3 12.4Z"
+    />
   ),
   // Huella.
   beast: (
-    <g fill="currentColor">
-      <ellipse cx="12" cy="16" rx="5" ry="4" />
-      <circle cx="6" cy="10" r="2" />
-      <circle cx="10" cy="6.5" r="2" />
-      <circle cx="14" cy="6.5" r="2" />
-      <circle cx="18" cy="10" r="2" />
+    <g {...SOLID}>
+      <path d="M12 11C15 11 18.4 15.2 18.4 18.4C18.4 21 16.4 22 14.6 21.4Q12 20.6 9.4 21.4C7.6 22 5.6 21 5.6 18.4C5.6 15.2 9 11 12 11Z" />
+      <ellipse cx="4" cy="11.6" rx="2.1" ry="3" transform="rotate(-24 4 11.6)" />
+      <ellipse cx="8.8" cy="5.8" rx="2.3" ry="3.5" transform="rotate(-8 8.8 5.8)" />
+      <ellipse cx="15.2" cy="5.8" rx="2.3" ry="3.5" transform="rotate(8 15.2 5.8)" />
+      <ellipse cx="20" cy="11.6" rx="2.1" ry="3" transform="rotate(24 20 11.6)" />
     </g>
   ),
 };

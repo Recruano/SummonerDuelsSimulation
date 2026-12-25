@@ -9,6 +9,7 @@ import {
   createMatch,
   assistProblem,
   cantoLeft,
+  cantoMoves,
   matchMoves,
   matchUnit,
   styleOf,
@@ -270,6 +271,49 @@ describe('otra acción, Cadenza y Styles', () => {
     const closed = run(m, [{ type: 'cadenza', target: 'red-1' }, { type: 'end-turn' }, adjust({ unit: 'red-2', hp: 1 }), attack('blue-1', 'f5', 'red-2')], s);
     expect(closed.open).toBeNull();
     expect(closed.sides.blue).toMatchObject({ actionsLeft: 4, cadenzas: 1 });
+  });
+
+  describe('Cadenza y Canto', () => {
+    const cadenza = afterCombat('cadenza', [{ type: 'cadenza', within: 2 }]);
+    const canto = can('canto', [{ type: 'canto', spaces: 2 }]);
+    const start = (skills: SkillData[], second: Square) => {
+      const m = setUp([{ at: 'c4', skills: [SWORD, cadenza, ...skills] }], [{ at: 'c6' }, { at: second }]);
+      return { m, s: run(m, [adjust(weak), attack('blue-0', 'c5', 'red-0')]) };
+    };
+    const end = { type: 'end-cadenza' } as const;
+
+    it('con Cadenza pendiente no hay Canto; llega al usarla o al terminarla', () => {
+      const { m, s } = start([canto], 'd6');
+      expect([cantoLeft(m, s), cantoMoves(m, s).size]).toEqual([null, 0]);
+      expect(at(m, 'blue-0', s).cantoUsed).toBe(false);
+      for (const step of [end, { type: 'cadenza', target: 'red-1' } as const]) {
+        const after = run(m, [step], s);
+        expect(after.open).toMatchObject({ cadenza: [], cadenzaSquares: [], canto: 2 });
+        expect(cantoMoves(m, after).has('c4')).toBe(true);
+        expect(after.sides.blue.actionsLeft).toBe(5);
+      }
+    });
+
+    it('sin nadie al alcance de Cadenza va directamente a Canto, y el equipo la conserva', () => {
+      const { m, s } = start([canto], 'g8');
+      expect(s.open).toMatchObject({ cadenza: [], canto: 2 });
+      expect(s.sides.blue.cadenzas).toBe(0);
+      expect(() => run(m, [end], s)).toThrow('No hay ninguna Cadenza');
+    });
+
+    it('terminarla sin Canto acaba la acción, y con otra acción la recibe', () => {
+      const plain = start([], 'd6');
+      const closed = run(plain.m, [end], plain.s);
+      expect([closed.open, closed.phase, at(plain.m, 'blue-0', closed).acted]).toEqual([null, 'red', true]);
+      const more = start([again('x'), canto], 'd6');
+      const refreshed = run(more.m, [end], more.s);
+      expect([refreshed.open, at(more.m, 'blue-0', refreshed).acted]).toEqual([null, false]);
+    });
+
+    it('da las casillas a las que llega, sin la suya', () => {
+      const { s } = start([], 'd6');
+      expect([...s.open!.cadenzaSquares].sort()).toEqual(['a5', 'b4', 'b5', 'b6', 'c3', 'c4', 'c6', 'c7', 'd4', 'd5', 'd6', 'e5']);
+    });
   });
 
   it('Style: ataca a su distancia; con 2 turnos de descanso, usado en el 1 no sirve en el 2 y vuelve en el 3', () => {
