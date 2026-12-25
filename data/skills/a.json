@@ -1,0 +1,3887 @@
+[
+  {
+    "id": "death-blow-3",
+    "name": "Death Blow 3",
+    "wikiPage": "Death Blow",
+    "description": "Si la unidad inicia el combate: Atk +6 durante el combate.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 6
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sturdy-blow-2",
+    "name": "Sturdy Blow 2",
+    "wikiPage": "Sturdy Blow",
+    "description": "Si la unidad inicia el combate: Atk y Def +4 durante el combate.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 4,
+              "def": 4
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "distant-counter",
+    "name": "Distant Counter",
+    "wikiPage": "Distant Counter",
+    "description": "Contraataca aunque el rival ataque desde otra distancia.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "counter-any-range"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "close-counter",
+    "name": "Close Counter",
+    "wikiPage": "Close Counter",
+    "description": "Contraataca aunque el rival ataque desde otra distancia.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "colorless-staff"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "counter-any-range"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fury-3",
+    "name": "Fury 3",
+    "wikiPage": "Fury",
+    "description": "Atk, Spd, Def y Res +3. Después del combate, la unidad recibe 6 de daño (no la deja en 0).",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "statModifiers": {
+      "atk": 3,
+      "spd": 3,
+      "def": 3,
+      "res": 3
+    },
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "after-combat",
+        "then": [
+          {
+            "type": "damage",
+            "target": "unit",
+            "amount": 6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "triangle-adept-3",
+    "name": "Triangle Adept 3",
+    "wikiPage": "Triangle Adept",
+    "description": "El triángulo de armas pesa un 20 % más, a favor y en contra.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "triangle-adept",
+            "percent": 20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "heavy-blade-3",
+    "name": "Heavy Blade 3",
+    "wikiPage": "Heavy Blade",
+    "description": "Si su Atk supera al del rival, cada golpe que da carga 1 más su Special.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "stat-compare",
+          "stat": "atk",
+          "op": ">"
+        },
+        "then": [
+          {
+            "type": "special-charge",
+            "target": "unit",
+            "amount": 1,
+            "on": "unit-attacks"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "swift-sparrow-2",
+    "name": "Swift Sparrow 2",
+    "wikiPage": "Swift Sparrow",
+    "description": "Si la unidad inicia el combate: Atk y Spd +4 durante el combate.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 4,
+              "spd": 4
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "darting-blow-3",
+    "name": "Darting Blow 3",
+    "wikiPage": "Darting Blow",
+    "description": "Si la unidad inicia el combate: Spd +6 durante el combate.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "spd": 6
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "armored-blow-3",
+    "name": "Armored Blow 3",
+    "wikiPage": "Armored Blow",
+    "description": "Si la unidad inicia el combate: Def +6 durante el combate.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "def": 6
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "warding-blow-3",
+    "name": "Warding Blow 3",
+    "wikiPage": "Warding Blow",
+    "description": "Si la unidad inicia el combate: Res +6 durante el combate.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "res": 6
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fierce-stance-3",
+    "name": "Fierce Stance 3",
+    "wikiPage": "Fierce Stance",
+    "description": "Si el rival inicia el combate: Atk +6 durante el combate.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-initiates"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 6
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "steady-stance-3",
+    "name": "Steady Stance 3",
+    "wikiPage": "Steady Stance",
+    "description": "Si el rival inicia el combate: Def +6 durante el combate.",
+    "slot": "a",
+    "exclusive": false,
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-initiates"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "def": 6
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "warding-stance-3",
+    "name": "Warding Stance 3",
+    "wikiPage": "Warding Stance",
+    "description": "Si el rival inicia el combate: Res +6 durante el combate.",
+    "slot": "a",
+    "exclusive": false,
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-initiates"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "res": 6
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mirror-stance-2",
+    "name": "Mirror Stance 2",
+    "wikiPage": "Mirror Stance",
+    "description": "Si el rival inicia el combate: Atk y Res +4 durante el combate.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-initiates"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 4,
+              "res": 4
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "close-def-3",
+    "name": "Close Def 3",
+    "wikiPage": "Close Def",
+    "description": "Si el rival inicia el combate con espada, lanza, hacha, aliento o bestia: Def y Res +6 durante el combate.",
+    "slot": "a",
+    "exclusive": false,
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "foe-initiates"
+            },
+            {
+              "type": "foe-weapon",
+              "families": [
+                "sword",
+                "lance",
+                "axe",
+                "breath",
+                "beast"
+              ]
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "def": 6,
+              "res": 6
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "distant-def-3",
+    "name": "Distant Def 3",
+    "wikiPage": "Distant Def",
+    "description": "Si el rival inicia el combate con arco, daga, tomo o bastón: Def y Res +6 durante el combate.",
+    "slot": "a",
+    "exclusive": false,
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "foe-initiates"
+            },
+            {
+              "type": "foe-weapon",
+              "families": [
+                "bow",
+                "dagger",
+                "tome",
+                "staff"
+              ]
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "def": 6,
+              "res": 6
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "brazen-atk-spd-3",
+    "name": "Brazen Atk/Spd 3",
+    "wikiPage": "Brazen Atk Spd",
+    "description": "Si al empezar el combate tiene 80 % de HP o menos: Atk y Spd +7 durante el combate.",
+    "slot": "a",
+    "exclusive": false,
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-hp",
+          "op": "<=",
+          "percent": 80
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 7,
+              "spd": 7
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fire-boost-3",
+    "name": "Fire Boost 3",
+    "wikiPage": "Fire Boost",
+    "description": "Si al empezar el combate tiene al menos 3 HP más que el rival: Atk +6 durante el combate.",
+    "slot": "a",
+    "exclusive": false,
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "hp-compare",
+          "op": ">=",
+          "plus": 3
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 6
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "water-boost-3",
+    "name": "Water Boost 3",
+    "wikiPage": "Water Boost",
+    "description": "Si al empezar el combate tiene al menos 3 HP más que el rival: Res +6 durante el combate.",
+    "slot": "a",
+    "exclusive": false,
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "hp-compare",
+          "op": ">=",
+          "plus": 3
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "res": 6
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "flashing-blade-3",
+    "name": "Flashing Blade 3",
+    "wikiPage": "Flashing Blade",
+    "description": "Si su Spd supera a la del rival, cada golpe que da carga 1 más su Special.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "infantry",
+      "armored"
+    ],
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "stat-compare",
+          "stat": "spd",
+          "op": ">"
+        },
+        "then": [
+          {
+            "type": "special-charge",
+            "target": "unit",
+            "amount": 1,
+            "on": "unit-attacks"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "life-and-death-3",
+    "name": "Life and Death 3",
+    "wikiPage": "Life and Death",
+    "description": "Atk y Spd +5; Def y Res −5.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "statModifiers": {
+      "atk": 5,
+      "spd": 5,
+      "def": -5,
+      "res": -5
+    },
+    "sacredSeal": true,
+    "effects": []
+  },
+  {
+    "id": "fortress-def-3",
+    "name": "Fortress Def 3",
+    "wikiPage": "Fortress Def",
+    "description": "Def +5; Atk −3.",
+    "slot": "a",
+    "exclusive": false,
+    "statModifiers": {
+      "atk": -3,
+      "def": 5
+    },
+    "sacredSeal": true,
+    "effects": []
+  },
+  {
+    "id": "attack-plus-3",
+    "name": "Attack +3",
+    "wikiPage": "Attack +",
+    "description": "Atk +3.",
+    "slot": "a",
+    "exclusive": false,
+    "statModifiers": {
+      "atk": 3
+    },
+    "sacredSeal": true,
+    "effects": []
+  },
+  {
+    "id": "speed-plus-3",
+    "name": "Speed +3",
+    "wikiPage": "Speed +",
+    "description": "Spd +3.",
+    "slot": "a",
+    "exclusive": false,
+    "statModifiers": {
+      "spd": 3
+    },
+    "sacredSeal": true,
+    "effects": []
+  },
+  {
+    "id": "hp-plus-5",
+    "name": "HP +5",
+    "wikiPage": "HP +",
+    "description": "HP +5.",
+    "slot": "a",
+    "exclusive": false,
+    "statModifiers": {
+      "hp": 5
+    },
+    "sacredSeal": true,
+    "effects": []
+  },
+  {
+    "id": "bonus-doubler-3",
+    "name": "Bonus Doubler 3",
+    "wikiPage": "Bonus Doubler",
+    "description": "En combate, cada stat (Atk/Spd/Def/Res) recibe un bonus extra igual al bonus que la unidad tenga en ese stat, calculado por separado (lo duplica).",
+    "slot": "a",
+    "exclusive": false,
+    "canUseMove": [
+      "infantry"
+    ],
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "terms": [
+                  {
+                    "bonus": "atk",
+                    "who": "unit"
+                  }
+                ]
+              },
+              "spd": {
+                "terms": [
+                  {
+                    "bonus": "spd",
+                    "who": "unit"
+                  }
+                ]
+              },
+              "def": {
+                "terms": [
+                  {
+                    "bonus": "def",
+                    "who": "unit"
+                  }
+                ]
+              },
+              "res": {
+                "terms": [
+                  {
+                    "bonus": "res",
+                    "who": "unit"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "remote-sparrow",
+    "name": "Remote Sparrow",
+    "wikiPage": "Remote Sparrow",
+    "description": "Si la unidad inicia el combate, en combate tiene Atk/Spd +7 y el primer ataque del rival le hace un 30 % menos de daño.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 7,
+              "spd": 7
+            }
+          },
+          {
+            "type": "damage-reduction",
+            "percent": 30,
+            "on": "first-strike"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "atk-spd-scowl-4",
+    "name": "Atk/Spd Scowl 4",
+    "wikiPage": "Atk Spd Scowl",
+    "description": "Si el rival inicia el combate o tiene 75 % de HP o más al empezar el combate, en combate la unidad tiene Atk/Spd +7; además, si el ataque del rival puede activar su Special y la Res de la unidad es mayor o igual que la Res del rival + 5, el contador de Special del rival sube 1 antes de su primer ataque (sin pasar de su máximo).",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "foe-initiates"
+            },
+            {
+              "type": "foe-hp",
+              "op": ">=",
+              "percent": 75
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 7,
+              "spd": 7
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "foe-initiates"
+                },
+                {
+                  "type": "foe-hp",
+                  "op": ">=",
+                  "percent": 75
+                }
+              ]
+            },
+            {
+              "type": "special-trigger",
+              "who": "foe",
+              "trigger": "offensive"
+            },
+            {
+              "type": "stat-compare",
+              "stat": "res",
+              "op": ">=",
+              "plus": 5
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "special-count",
+            "target": "foe",
+            "change": 1,
+            "before": "foe-first-attack"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "atk-spd-verse",
+    "name": "Atk/Spd Verse",
+    "wikiPage": "Atk Spd Verse",
+    "description": "Si la unidad inicia el combate o está a 3 casillas o menos de un aliado, en combate tiene Atk/Spd + (su cooldown máximo de Special + 8), hace daño extra = su cooldown máximo de Special × X (X = 5 al activarse el Special; si no, 3; salvo Specials de área), el primer ataque del rival le hace 7 menos de daño y se anulan los efectos que le quitan carga de Special.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "colorless-staff"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "allies-within",
+              "distance": 3,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "base": 8,
+                "terms": [
+                  {
+                    "specialCooldown": "max",
+                    "who": "unit"
+                  }
+                ]
+              },
+              "spd": {
+                "base": 8,
+                "terms": [
+                  {
+                    "specialCooldown": "max",
+                    "who": "unit"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 300
+                }
+              ]
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 200
+                }
+              ]
+            },
+            "on": "special"
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 7,
+            "on": "first-attack"
+          },
+          {
+            "type": "neutralize-special-charge",
+            "what": "penalty",
+            "of": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "atk-spd-airspace",
+    "name": "Atk/Spd Airspace",
+    "wikiPage": "Atk Spd Airspace",
+    "description": "Activa Canto (2). Si la unidad inicia el combate o está a 3 casillas o menos de un aliado, en combate tiene Atk/Spd +10 y hace +X de daño (salvo Specials de área; X = 12 si alguna casilla a 2 o menos de la unidad o del rival tiene un Divine Vein, es terreno defensivo o es terreno difícil o intransitable para quien no es volador; si no, X = 7), y recupera 7 HP después del combate.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseMove": [
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "allies-within",
+              "distance": 3,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 10,
+              "spd": 10
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "unit-initiates"
+                },
+                {
+                  "type": "allies-within",
+                  "distance": 3,
+                  "op": ">=",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "flag",
+                  "flag": "terrain-nearby"
+                },
+                {
+                  "type": "flag",
+                  "flag": "terrain-nearby",
+                  "who": "foe"
+                }
+              ]
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "allies-within",
+              "distance": 3,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "heal",
+            "target": "unit",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "canto",
+            "spaces": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "atk-spd-prime-3",
+    "name": "Atk/Spd Prime 3",
+    "wikiPage": "Atk Spd Prime",
+    "description": "Si la unidad tiene algún efecto Bonus activo, en combate tiene Atk/Spd +X (X = efectos Bonus activos en ella, sin contar bonus de stats, × 2 + 3; máximo 7).",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "has-status",
+          "kind": "bonus"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "base": 3,
+                "terms": [
+                  {
+                    "count": "bonus-effects",
+                    "who": "unit",
+                    "percent": 200
+                  }
+                ],
+                "max": 7
+              },
+              "spd": {
+                "base": 3,
+                "terms": [
+                  {
+                    "count": "bonus-effects",
+                    "who": "unit",
+                    "percent": 200
+                  }
+                ],
+                "max": 7
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "piercing-glare-4",
+    "name": "Piercing Glare 4",
+    "wikiPage": "Piercing Glare",
+    "description": "Da HP +7. Las casillas en diagonal a la unidad son terreno difícil para los rivales (cuestan 1 de movimiento más; no afecta a los efectos que ignoran el terreno; el coste no puede superar el movimiento permitido; solo cuenta el valor más alto; no se acumula). Al inicio de la fase enemiga, la unidad y los aliados a 2 casillas o menos reciben Null Undefended durante 1 turno. En combate tiene Atk/Def/Res +11, hace +7 de daño y recibe 7 menos de daño de los ataques del rival (ambos salvo Specials de área); recupera 7 HP después del combate.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseMove": [
+      "infantry",
+      "armored"
+    ],
+    "statModifiers": {
+      "hp": 7
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 11,
+              "def": 11,
+              "res": 11
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 7
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "then": [
+          {
+            "type": "heal",
+            "target": "unit",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "slow-diagonals"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-phase"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "null-undefended"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "atk-res-aria",
+    "name": "Atk/Res Aria",
+    "wikiPage": "Atk Res Aria",
+    "description": "Si la unidad inicia el combate o está a 3 casillas o menos de un aliado, en combate tiene Atk/Res + (su cooldown máximo de Special + 7) y, al activarse su Special, hace daño extra = su cooldown máximo de Special × X (salvo Specials de área; X = 3 si la unidad activa un efecto de atacar dos veces; si no, X = 5).",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "colorless-staff"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "allies-within",
+              "distance": 3,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "base": 7,
+                "terms": [
+                  {
+                    "specialCooldown": "max",
+                    "who": "unit"
+                  }
+                ]
+              },
+              "res": {
+                "base": 7,
+                "terms": [
+                  {
+                    "specialCooldown": "max",
+                    "who": "unit"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "unit-initiates"
+                },
+                {
+                  "type": "allies-within",
+                  "distance": 3,
+                  "op": ">=",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "type": "attacks-twice"
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 300
+                }
+              ]
+            },
+            "on": "special"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "unit-initiates"
+                },
+                {
+                  "type": "allies-within",
+                  "distance": 3,
+                  "op": ">=",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "attacks-twice"
+              }
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 500
+                }
+              ]
+            },
+            "on": "special"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "perfect-atk-spd",
+    "name": "Perfect Atk/Spd",
+    "wikiPage": "Perfect Atk Spd",
+    "description": "Si al empezar el combate la unidad tiene 25 % de HP o más o está a 3 casillas o menos de un aliado, en combate tiene Atk/Spd +7 y, si su Spd supera la del rival, anula lo que garantiza el ataque doble del rival y lo que impide el suyo. Si se cumplen las dos condiciones a la vez, tiene además Atk/Spd +3 en combate.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseMove": [
+      "infantry"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-hp",
+              "op": ">=",
+              "percent": 25
+            },
+            {
+              "type": "allies-within",
+              "distance": 3,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 7,
+              "spd": 7
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "unit-hp",
+              "op": ">=",
+              "percent": 25
+            },
+            {
+              "type": "allies-within",
+              "distance": 3,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 3,
+              "spd": 3
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "unit-hp",
+                  "op": ">=",
+                  "percent": 25
+                },
+                {
+                  "type": "allies-within",
+                  "distance": 3,
+                  "op": ">=",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "type": "stat-compare",
+              "stat": "spd",
+              "op": ">"
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "neutralize",
+            "what": "guarantee-follow-up",
+            "of": "foe"
+          },
+          {
+            "type": "neutralize",
+            "what": "prevent-follow-up",
+            "of": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "the-human-heart",
+    "name": "The Human Heart",
+    "wikiPage": "The Human Heart",
+    "description": "Puede contraatacar a cualquier distancia. Al inicio de cada fase (jugador o enemiga), la unidad y los aliados a 3 casillas o menos reciben Atk Liberate, Def Liberate y Reflex durante 1 turno. En la fase enemiga, después de los efectos de inicio de turno, si la casilla de la unidad no tiene un Divine Vein de su equipo, pone Divine Vein (Ice) en ella durante 1 turno. Si un rival inicia el combate contra un aliado y lo derrota, después del combate pone Divine Vein (Ice) en la casilla de la unidad y en la de ese aliado durante 1 turno (en ambos casos, salvo las casillas de teletransporte de Rival Domains). En combate tiene Atk/Spd/Def/Res +10, hace +7 de daño, cada ataque del rival le hace 7 menos de daño y se anulan los efectos que le quitan carga de Special (el daño extra y la reducción no aplican a Specials de área). Si su casilla tiene un Divine Vein de su equipo, el daño de los ataques del rival en combate se reduce a 0 (salvo Specials de área; con Røkkr, el daño es al menos 1). Después del combate, si su casilla tiene un Divine Vein de su equipo, lo anula (si un Divine Vein se pone, se destruye y se anula a la vez, se procesa en ese orden).",
+    "slot": "a",
+    "exclusive": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "counter-any-range"
+          },
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 10,
+              "spd": 10,
+              "def": 10,
+              "res": 10
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 7
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 7
+          },
+          {
+            "type": "neutralize-special-charge",
+            "what": "penalty",
+            "of": "unit"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "flag",
+          "flag": "own-divine-vein"
+        },
+        "then": [
+          {
+            "type": "damage-cap",
+            "max": 0
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-phase"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "atk-liberate"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "def-liberate"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "reflex"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "after-start-of-turn"
+        ],
+        "if": {
+          "type": "not",
+          "condition": {
+            "type": "flag",
+            "flag": "own-divine-vein"
+          }
+        },
+        "then": [
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-ice",
+            "area": {
+              "within": 0
+            },
+            "turns": 1
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "ally-fell"
+        ],
+        "if": {
+          "type": "foe-initiates"
+        },
+        "then": [
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-ice",
+            "area": {
+              "within": 0
+            },
+            "turns": 1
+          },
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-ice",
+            "area": {
+              "within": 0,
+              "around": "ally"
+            },
+            "turns": 1
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "then": [
+          {
+            "type": "clear-vein"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spd-def-finish-1",
+    "name": "Spd/Def Finish 1",
+    "wikiPage": "Spd Def Finish",
+    "description": "Si la unidad está a 3 casillas o menos de un aliado, en combate tiene Spd/Def +2 y, si su Special está listo o ya se activó antes o durante este combate, hace +1 de daño (salvo Specials de área).",
+    "slot": "a",
+    "exclusive": false,
+    "canUseMove": [
+      "infantry"
+    ],
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "allies-within",
+          "distance": 3,
+          "op": ">=",
+          "count": 1
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "spd": 2,
+              "def": 2
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 1,
+            "on": "special-ready"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rhythm-session",
+    "name": "Rhythm Session",
+    "wikiPage": "Rhythm Session",
+    "description": "Si la unidad lleva Sing o Dance como Assist, en combate tiene Atk/Spd/Def/Res +10, hace +7 de daño (salvo Specials de área), el primer ataque del rival le hace 7 menos de daño, se anulan los efectos que dan al rival carga de Special +X y el rival tiene carga de Special −1 por ataque (solo cuenta el valor más alto; no se acumula); además, si la unidad ya actuó al menos una vez en este turno, los aliados dentro de las 3 filas o 3 columnas centradas en ella tienen Atk/Spd/Def/Res +4 en combate.",
+    "slot": "a",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "has-assist",
+          "kinds": [
+            "refresh"
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 10,
+              "spd": 10,
+              "def": 10,
+              "res": 10
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 7
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 7,
+            "on": "first-attack"
+          },
+          {
+            "type": "neutralize-special-charge",
+            "what": "bonus",
+            "of": "foe"
+          },
+          {
+            "type": "special-charge",
+            "target": "foe",
+            "amount": -1,
+            "on": "all-attacks"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "allies",
+          "rowsColumns": 3
+        },
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "has-assist",
+              "kinds": [
+                "refresh"
+              ]
+            },
+            {
+              "type": "flag",
+              "flag": "acted",
+              "who": "owner"
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 4,
+              "spd": 4,
+              "def": 4,
+              "res": 4
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rise-above-4",
+    "name": "Rise Above 4",
+    "wikiPage": "Rise Above",
+    "description": "Da HP +7 y Atk/Spd/Def/Res +12. En combate hace +7 de daño (salvo Specials de área) y el primer ataque del rival le hace 7 menos de daño.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseMove": [
+      "infantry",
+      "armored"
+    ],
+    "statModifiers": {
+      "hp": 7,
+      "atk": 12,
+      "spd": 12,
+      "def": 12,
+      "res": 12
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": 7
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 7,
+            "on": "first-attack"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "atk-spd-clash-4",
+    "name": "Atk/Spd Clash 4",
+    "wikiPage": "Atk Spd Clash",
+    "description": "Si la unidad o el rival inicia el combate después de moverse a otra casilla, en combate la unidad tiene Atk/Spd + (X + 6), donde X = casillas entre la posición inicial y la final de quien inició el combate (máximo 4). Si X es 2 o más, se anulan sus penalizaciones a Atk/Spd en combate.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "infantry",
+      "cavalry",
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "compare",
+          "left": {
+            "terms": [
+              {
+                "spacesMoved": true
+              }
+            ]
+          },
+          "op": ">=",
+          "right": 1
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "base": 6,
+                "terms": [
+                  {
+                    "spacesMoved": true
+                  }
+                ],
+                "max": 10
+              },
+              "spd": {
+                "base": 6,
+                "terms": [
+                  {
+                    "spacesMoved": true
+                  }
+                ],
+                "max": 10
+              }
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "compare",
+          "left": {
+            "terms": [
+              {
+                "spacesMoved": true
+              }
+            ]
+          },
+          "op": ">=",
+          "right": 2
+        },
+        "then": [
+          {
+            "type": "neutralize-penalties",
+            "stats": [
+              "atk",
+              "spd"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jam-session",
+    "name": "Jam Session",
+    "wikiPage": "Jam Session",
+    "description": "En combate, la unidad tiene Atk/Spd +X (X = aliados que ya actuaron al menos una vez en este turno × 2 + 10; máximo 14), hace +7 de daño (salvo Specials de área), el primer ataque del rival le hace 7 menos de daño y tiene carga de Special +1 por ataque (solo cuenta el valor más alto; no se acumula). Si la unidad ya actuó al menos una vez en este turno, los aliados a 3 casillas o menos tienen Atk/Spd/Def/Res +4 en sus combates.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseMove": [
+      "cavalry",
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "base": 10,
+                "terms": [
+                  {
+                    "count": "allies",
+                    "acted": true,
+                    "percent": 200
+                  }
+                ],
+                "max": 14
+              },
+              "spd": {
+                "base": 10,
+                "terms": [
+                  {
+                    "count": "allies",
+                    "acted": true,
+                    "percent": 200
+                  }
+                ],
+                "max": 14
+              }
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 7
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 7,
+            "on": "first-attack"
+          },
+          {
+            "type": "special-charge",
+            "target": "unit",
+            "amount": 1,
+            "on": "all-attacks"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "allies",
+          "within": 3
+        },
+        "if": {
+          "type": "flag",
+          "flag": "acted",
+          "who": "owner"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 4,
+              "spd": 4,
+              "def": 4,
+              "res": 4
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vengeful-desire",
+    "name": "Vengeful Desire",
+    "wikiPage": "Vengeful Desire",
+    "description": "Si la unidad puede transformarse, también cuenta como condición para transformarse estar a 2 casillas o menos de un aliado bestia o dragón o tener 2 o menos aliados adyacentes que no sean bestia ni dragón (además de las condiciones normales); si defiende en Aether Raids, al inicio del turno 1 enemigo se transforma si se cumplen las condiciones. Al inicio de cada fase (jugador o enemiga), la unidad y los aliados a 2 casillas o menos reciben durante 1 turno Truly Incited y \"anula los bonus del rival en combate\". En combate tiene Atk/Spd/Def/Res +10, hace +7 de daño y cada ataque del rival le hace 7 menos de daño (ambos salvo Specials de área). Si inicia el combate, después del combate activa Cadenza contra cualquier rival en la casilla del objetivo o a 2 casillas o menos en línea recta de ella (no después de un Cadenza; una vez por turno). Puede usar el estilo Mega Crossthunder EX Style: ataca solo a rivales a 3 casillas (no a los adyacentes) con Atk/Spd +7 en combate, no puede pasar por casillas a 3 o menos de un rival que activó Bulwark (salvo con Pass), recibe contraataque si el rival es acorazado de alcance 1 o puede contraatacar a cualquier distancia, no hay movimientos después del combate, el alcance de los efectos de skills cuenta como 1 y, tras usarlo, no se puede usar durante 2 turnos.",
+    "slot": "a",
+    "exclusive": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 10,
+              "spd": 10,
+              "def": 10,
+              "res": 10
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 7
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "flag",
+          "flag": "style"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 7,
+              "spd": 7
+            }
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "allies-within",
+              "distance": 2,
+              "families": [
+                "beast",
+                "breath"
+              ],
+              "op": ">=",
+              "count": 1
+            },
+            {
+              "type": "allies-within",
+              "distance": 1,
+              "families": [
+                "sword",
+                "lance",
+                "axe",
+                "tome",
+                "bow",
+                "dagger",
+                "staff"
+              ],
+              "op": "<=",
+              "count": 2
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "transforms"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-phase"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "truly-incited"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "neutralize-bonuses"
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "cadenza",
+            "fromTarget": 2
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "style",
+            "name": "Alcance 3",
+            "from": 3,
+            "to": 3,
+            "rest": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sly-swift-sparrow",
+    "name": "Sly Swift Sparrow",
+    "wikiPage": "Sly Swift Sparrow",
+    "description": "Si la unidad inicia el combate, en combate tiene Atk/Spd +8 y ataque doble garantizado; además, si tiene 2 o más efectos Bonus activos (sin contar bonus de stats) o el rival tiene 2 o más efectos Penalty (sin contar penalizaciones de stats), hace +5 de daño en combate (también con Specials de área, salvo los de Røkkr).",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 8,
+              "spd": 8
+            }
+          },
+          {
+            "type": "guarantee-follow-up"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "compare",
+                  "left": {
+                    "terms": [
+                      {
+                        "count": "bonus-effects",
+                        "who": "unit"
+                      }
+                    ]
+                  },
+                  "op": ">=",
+                  "right": 2
+                },
+                {
+                  "type": "compare",
+                  "left": {
+                    "terms": [
+                      {
+                        "count": "penalty-effects",
+                        "who": "foe"
+                      }
+                    ]
+                  },
+                  "op": ">=",
+                  "right": 2
+                }
+              ]
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": 5,
+            "aoe": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sly-sturdy-blow",
+    "name": "Sly Sturdy Blow",
+    "wikiPage": "Sly Sturdy Blow",
+    "description": "Si la unidad inicia el combate, en combate tiene Atk +8, Def +10 y ataque doble garantizado; además, si tiene 2 o más efectos Bonus activos (sin contar bonus de stats) o el rival tiene 2 o más efectos Penalty (sin contar penalizaciones de stats), hace +5 de daño en combate (también con Specials de área, salvo los de Røkkr).",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 8,
+              "def": 10
+            }
+          },
+          {
+            "type": "guarantee-follow-up"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "compare",
+                  "left": {
+                    "terms": [
+                      {
+                        "count": "bonus-effects",
+                        "who": "unit"
+                      }
+                    ]
+                  },
+                  "op": ">=",
+                  "right": 2
+                },
+                {
+                  "type": "compare",
+                  "left": {
+                    "terms": [
+                      {
+                        "count": "penalty-effects",
+                        "who": "foe"
+                      }
+                    ]
+                  },
+                  "op": ">=",
+                  "right": 2
+                }
+              ]
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": 5,
+            "aoe": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lady-knight",
+    "name": "Lady Knight",
+    "wikiPage": "Lady Knight",
+    "description": "Activa Canto (Dist. +1; Max 4). Si la unidad inicia el combate o está a 2 casillas o menos de un aliado: en combate, si activó Potent Follow X% con X de 99 o menos, X pasa a ser 100; al empezar el combate le hace 7 de daño al rival (solo si la unidad puede atacar; no le afectan las reducciones de daño en combate y no lo deja por debajo de 1 HP); y en combate tiene Atk/Spd/Def/Res + (8 + Y), hace +Y × 4 de daño, recibe Y × 4 menos de daño de cada ataque del rival y, cuando el ataque del rival activa su Special, otros Y × 4 menos (todo sin contar Specials de área; Y = casillas entre la posición inicial y la final de quien inició el combate; máximo 3). Si la unidad inicia el combate, después del combate aplica Divine Vein (Flame) durante 1 turno en una línea de 5 casillas centrada en el rival (de izquierda a derecha, según hacia dónde mira la unidad).",
+    "slot": "a",
+    "exclusive": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "allies-within",
+              "distance": 2,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "raise-potent-follow",
+            "percent": 100
+          },
+          {
+            "type": "combat-begins-damage",
+            "target": "foe",
+            "amount": 7,
+            "onlyIfAttacks": true
+          },
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "base": 8,
+                "terms": [
+                  {
+                    "spacesMoved": true
+                  }
+                ],
+                "max": 11
+              },
+              "spd": {
+                "base": 8,
+                "terms": [
+                  {
+                    "spacesMoved": true
+                  }
+                ],
+                "max": 11
+              },
+              "def": {
+                "base": 8,
+                "terms": [
+                  {
+                    "spacesMoved": true
+                  }
+                ],
+                "max": 11
+              },
+              "res": {
+                "base": 8,
+                "terms": [
+                  {
+                    "spacesMoved": true
+                  }
+                ],
+                "max": 11
+              }
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "of": {
+                    "terms": [
+                      {
+                        "spacesMoved": true
+                      }
+                    ],
+                    "max": 3
+                  },
+                  "percent": 400
+                }
+              ]
+            }
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": {
+              "terms": [
+                {
+                  "of": {
+                    "terms": [
+                      {
+                        "spacesMoved": true
+                      }
+                    ],
+                    "max": 3
+                  },
+                  "percent": 400
+                }
+              ]
+            }
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": {
+              "terms": [
+                {
+                  "of": {
+                    "terms": [
+                      {
+                        "spacesMoved": true
+                      }
+                    ],
+                    "max": 3
+                  },
+                  "percent": 400
+                }
+              ]
+            },
+            "on": "foe-special"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "canto",
+            "spaces": "distance",
+            "plus": 1,
+            "max": 4
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-flame",
+            "area": {
+              "line": 5
+            },
+            "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-d-rival-break",
+    "name": "A/D Rival Break",
+    "wikiPage": "A D Rival Break",
+    "description": "Si la unidad o el rival inicia el combate después de moverse a otra casilla, en combate la unidad tiene Atk/Def +10 y otro Atk/Def +X (X = el mayor bonus de cada stat entre el rival y los rivales a 2 casillas o menos de él, cada stat por separado) y hace +7 de daño; si la unidad inicia el combate, además reduce en Y × 4 el daño de los ataques del rival. En combate, cuando el ataque del rival activa su Special, el daño se reduce en Y × 4. Y = casillas entre la posición inicial y la final de quien inició el combate, máximo 3. Nada de esto aplica a Specials de área.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "cavalry"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "compare",
+          "left": {
+            "terms": [
+              {
+                "spacesMoved": true
+              }
+            ]
+          },
+          "op": ">=",
+          "right": 1
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "base": 10,
+                "terms": [
+                  {
+                    "bonus": "atk",
+                    "who": "foe",
+                    "among": {
+                      "within": 2
+                    }
+                  }
+                ]
+              },
+              "def": {
+                "base": 10,
+                "terms": [
+                  {
+                    "bonus": "def",
+                    "who": "foe",
+                    "among": {
+                      "within": 2
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "compare",
+              "left": {
+                "terms": [
+                  {
+                    "spacesMoved": true
+                  }
+                ]
+              },
+              "op": ">=",
+              "right": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "flat-damage-reduction",
+            "amount": {
+              "terms": [
+                {
+                  "of": {
+                    "terms": [
+                      {
+                        "spacesMoved": true
+                      }
+                    ],
+                    "max": 3
+                  },
+                  "percent": 400
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "flat-damage-reduction",
+            "amount": {
+              "terms": [
+                {
+                  "of": {
+                    "terms": [
+                      {
+                        "spacesMoved": true
+                      }
+                    ],
+                    "max": 3
+                  },
+                  "percent": 400
+                }
+              ]
+            },
+            "on": "foe-special"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "atk-def-clash-3",
+    "name": "Atk/Def Clash 3",
+    "wikiPage": "Atk Def Clash",
+    "description": "Si la unidad o el rival inicia el combate después de moverse a otra casilla, en combate la unidad tiene Atk/Def + (X + 5), donde X = casillas entre la posición inicial y la final de quien inició el combate (máximo 3).",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "infantry",
+      "cavalry",
+      "flying"
+    ],
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "compare",
+          "left": {
+            "terms": [
+              {
+                "spacesMoved": true
+              }
+            ]
+          },
+          "op": ">=",
+          "right": 1
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "base": 5,
+                "terms": [
+                  {
+                    "spacesMoved": true
+                  }
+                ],
+                "max": 8
+              },
+              "def": {
+                "base": 5,
+                "terms": [
+                  {
+                    "spacesMoved": true
+                  }
+                ],
+                "max": 8
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "diluvial-boost",
+    "name": "Diluvial Boost",
+    "wikiPage": "Diluvial Boost",
+    "description": "Da HP +5. Si el rival inicia el combate o la unidad tiene 50 % de HP o más al empezar el combate, en combate tiene Atk/Def/Res +9 y recupera 7 HP después del combate.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseMove": [
+      "armored"
+    ],
+    "statModifiers": {
+      "hp": 5
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "foe-initiates"
+            },
+            {
+              "type": "unit-hp",
+              "op": ">=",
+              "percent": 50
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 9,
+              "def": 9,
+              "res": 9
+            }
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "foe-initiates"
+            },
+            {
+              "type": "unit-hp",
+              "op": ">=",
+              "percent": 50
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "heal",
+            "target": "unit",
+            "amount": 7
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-a-s-d-bond",
+    "name": "D A/S/D Bond",
+    "wikiPage": "D A S D Bond",
+    "description": "Puede contraatacar a cualquier distancia. Si la unidad está a 3 casillas o menos de un aliado, en combate tiene Atk/Spd/Def +10, se anulan sus penalizaciones a Atk/Spd/Def y el primer ataque del rival le hace 7 menos de daño.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "counter-any-range"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "allies-within",
+          "distance": 3,
+          "op": ">=",
+          "count": 1
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 10,
+              "spd": 10,
+              "def": 10
+            }
+          },
+          {
+            "type": "neutralize-penalties",
+            "stats": [
+              "atk",
+              "spd",
+              "def"
+            ]
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 7,
+            "on": "first-attack"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crystalline-water",
+    "name": "Crystalline Water",
+    "wikiPage": "Crystalline Water",
+    "description": "Da Atk/Res +8 y Def −8. Al inicio de cada fase (jugador o enemiga), anula el Panic y las penalizaciones a Atk/Res que la unidad reciba en ese momento.",
+    "slot": "a",
+    "exclusive": false,
+    "statModifiers": {
+      "atk": 8,
+      "def": -8,
+      "res": 8
+    },
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-phase"
+        ],
+        "then": [
+          {
+            "type": "resist",
+            "target": "unit",
+            "statuses": [
+              "panic"
+            ],
+            "stats": [
+              "atk",
+              "res"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "atk-spd-aria",
+    "name": "Atk/Spd Aria",
+    "wikiPage": "Atk Spd Aria",
+    "description": "Si la unidad inicia el combate o está a 3 casillas o menos de un aliado, en combate tiene Atk/Spd + (su cooldown máximo de Special + 7) y, al activarse su Special, hace daño extra = su cooldown máximo de Special × X (salvo Specials de área; X = 3 si la unidad activa un efecto de atacar dos veces; si no, X = 5).",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "colorless-staff"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "allies-within",
+              "distance": 3,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "base": 7,
+                "terms": [
+                  {
+                    "specialCooldown": "max",
+                    "who": "unit"
+                  }
+                ]
+              },
+              "spd": {
+                "base": 7,
+                "terms": [
+                  {
+                    "specialCooldown": "max",
+                    "who": "unit"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "unit-initiates"
+                },
+                {
+                  "type": "allies-within",
+                  "distance": 3,
+                  "op": ">=",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "type": "attacks-twice"
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 300
+                }
+              ]
+            },
+            "on": "special"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "unit-initiates"
+                },
+                {
+                  "type": "allies-within",
+                  "distance": 3,
+                  "op": ">=",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "attacks-twice"
+              }
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 500
+                }
+              ]
+            },
+            "on": "special"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "atk-spd-excel",
+    "name": "Atk/Spd Excel",
+    "wikiPage": "Atk Spd Excel",
+    "description": "Si la unidad o el rival inicia el combate después de moverse a otra casilla, en combate la unidad tiene Atk/Spd +6 y otro Atk/Spd +X (X = casillas entre la posición inicial y la final de quien inició el combate; máximo 4); si la unidad inicia el combate, además reduce en X × 3 el daño de los ataques del rival. En combate, cuando el ataque del rival activa su Special, el daño que recibe la unidad se reduce en X × 3. Las reducciones no aplican a Specials de área.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "infantry",
+      "cavalry",
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "compare",
+          "left": {
+            "terms": [
+              {
+                "spacesMoved": true
+              }
+            ]
+          },
+          "op": ">=",
+          "right": 1
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "base": 6,
+                "terms": [
+                  {
+                    "spacesMoved": true
+                  }
+                ],
+                "max": 10
+              },
+              "spd": {
+                "base": 6,
+                "terms": [
+                  {
+                    "spacesMoved": true
+                  }
+                ],
+                "max": 10
+              }
+            }
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": {
+              "terms": [
+                {
+                  "of": {
+                    "terms": [
+                      {
+                        "spacesMoved": true
+                      }
+                    ],
+                    "max": 4
+                  },
+                  "percent": 300
+                }
+              ]
+            },
+            "on": "foe-special"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "compare",
+              "left": {
+                "terms": [
+                  {
+                    "spacesMoved": true
+                  }
+                ]
+              },
+              "op": ">=",
+              "right": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "flat-damage-reduction",
+            "amount": {
+              "terms": [
+                {
+                  "of": {
+                    "terms": [
+                      {
+                        "spacesMoved": true
+                      }
+                    ],
+                    "max": 4
+                  },
+                  "percent": 300
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "swift-specter",
+    "name": "Swift Specter",
+    "wikiPage": "Swift Specter",
+    "description": "Activa Canto (Dist. +1; Max 4). Al empezar el combate, si la unidad tiene 25 % de HP o más o está a 3 casillas o menos de un aliado, en combate tiene Atk/Spd +9, hace +7 de daño (salvo Specials de área) y, si su Spd supera la del rival, se anulan los efectos que garantizan el ataque doble del rival y los que impiden el suyo. Si cumple las dos condiciones a la vez, tiene otro Atk/Spd +3.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "infantry"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-hp",
+              "op": ">=",
+              "percent": 25
+            },
+            {
+              "type": "allies-within",
+              "distance": 3,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 9,
+              "spd": 9
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "unit-hp",
+              "op": ">=",
+              "percent": 25
+            },
+            {
+              "type": "allies-within",
+              "distance": 3,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 3,
+              "spd": 3
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "unit-hp",
+                  "op": ">=",
+                  "percent": 25
+                },
+                {
+                  "type": "allies-within",
+                  "distance": 3,
+                  "op": ">=",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "type": "stat-compare",
+              "stat": "spd",
+              "op": ">"
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "neutralize",
+            "what": "guarantee-follow-up",
+            "of": "foe"
+          },
+          {
+            "type": "neutralize",
+            "what": "prevent-follow-up",
+            "of": "unit"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "canto",
+            "spaces": "distance",
+            "plus": 1,
+            "max": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "blue-skies-4",
+    "name": "Blue Skies 4",
+    "wikiPage": "Blue Skies",
+    "description": "Activa Canto (2). Si la unidad inicia el combate o está a 2 casillas o menos de un aliado, en combate tiene Atk/Spd +8, hace +X de daño (salvo Specials de área) y el primer ataque del rival le hace X menos de daño (X = aliados dentro de las 3 filas o 3 columnas centradas en la unidad × 2 + 2; máximo 8).",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe"
+    ],
+    "canUseMove": [
+      "cavalry",
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "allies-within",
+              "distance": 2,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 8,
+              "spd": 8
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": {
+              "base": 2,
+              "terms": [
+                {
+                  "count": "allies",
+                  "rowsColumns": 3,
+                  "percent": 200
+                }
+              ],
+              "max": 8
+            }
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": {
+              "base": 2,
+              "terms": [
+                {
+                  "count": "allies",
+                  "rowsColumns": 3,
+                  "percent": 200
+                }
+              ],
+              "max": 8
+            },
+            "on": "first-attack"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "canto",
+            "spaces": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "blue-sky-gust",
+    "name": "Blue-Sky Gust",
+    "wikiPage": "Blue-Sky Gust",
+    "description": "Activa Canto (Dist. +1; Max 4). Si la unidad inicia el combate o hay algún aliado dentro de las 3 filas o 3 columnas centradas en ella, en combate tiene Atk/Spd +10, hace +X × 4 de daño (salvo Specials de área) y el primer ataque del rival le hace X × 3 menos de daño (X = aliados en esa zona; máximo 3).",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe"
+    ],
+    "canUseMove": [
+      "cavalry",
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "allies-within",
+              "rowsColumns": 3,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 10,
+              "spd": 10
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "of": {
+                    "terms": [
+                      {
+                        "count": "allies",
+                        "rowsColumns": 3
+                      }
+                    ],
+                    "max": 3
+                  },
+                  "percent": 400
+                }
+              ]
+            }
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": {
+              "terms": [
+                {
+                  "of": {
+                    "terms": [
+                      {
+                        "count": "allies",
+                        "rowsColumns": 3
+                      }
+                    ],
+                    "max": 3
+                  },
+                  "percent": 300
+                }
+              ]
+            },
+            "on": "first-attack"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "canto",
+            "spaces": "distance",
+            "plus": 1,
+            "max": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-bonus-doubler",
+    "name": "D Bonus Doubler",
+    "wikiPage": "D Bonus Doubler",
+    "description": "Puede contraatacar a cualquier distancia. En combate, la unidad tiene Atk/Spd/Def/Res +X (X = el mayor bonus de ese stat entre la unidad y los aliados a 2 casillas o menos, cada stat por separado).",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "infantry"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "terms": [
+                  {
+                    "bonus": "atk",
+                    "who": "unit",
+                    "among": {
+                      "within": 2
+                    }
+                  }
+                ]
+              },
+              "spd": {
+                "terms": [
+                  {
+                    "bonus": "spd",
+                    "who": "unit",
+                    "among": {
+                      "within": 2
+                    }
+                  }
+                ]
+              },
+              "def": {
+                "terms": [
+                  {
+                    "bonus": "def",
+                    "who": "unit",
+                    "among": {
+                      "within": 2
+                    }
+                  }
+                ]
+              },
+              "res": {
+                "terms": [
+                  {
+                    "bonus": "res",
+                    "who": "unit",
+                    "among": {
+                      "within": 2
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "counter-any-range"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "certain-blow",
+    "name": "Certain Blow",
+    "wikiPage": "Certain Blow",
+    "description": "Activa Canto (2). Al inicio del turno y después de que la unidad actúe (si usa Canto, después del Canto), los rivales más cercanos y los que estén a 2 casillas o menos de ellos reciben Atk/Spd/Def −7 hasta su próxima acción. Si la unidad inicia el combate o tiene algún efecto Bonus, en combate tiene Atk/Spd/Def +10, hace +X de daño (salvo Specials de área; X = 60 % de la mayor suma de penalizaciones entre el objetivo y los rivales a 2 casillas o menos de él) y el primer ataque del rival le hace 7 menos de daño.",
+    "slot": "a",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "has-status",
+              "kind": "bonus"
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 10,
+              "spd": 10,
+              "def": 10
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "penalty": "total",
+                  "who": "foe",
+                  "among": {
+                    "within": 2
+                  },
+                  "percent": 60
+                }
+              ]
+            }
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 7,
+            "on": "first-attack"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "canto",
+            "spaces": 2
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn",
+          "after-acting"
+        ],
+        "then": [
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "stats": {
+              "atk": 7,
+              "spd": 7,
+              "def": 7
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

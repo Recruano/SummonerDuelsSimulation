@@ -1,0 +1,3307 @@
+[
+  {
+    "id": "moonbow",
+    "name": "Moonbow",
+    "wikiPage": "Moonbow",
+    "description": "Al golpear, trata la Def/Res del rival como si fuera un 30 % menor.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 2,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "foe-mitigation",
+        "percent": 30
+      }
+    },
+    "effects": []
+  },
+  {
+    "id": "luna",
+    "name": "Luna",
+    "wikiPage": "Luna",
+    "description": "Al golpear, trata la Def/Res del rival como si fuera un 50 % menor.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "foe-mitigation",
+        "percent": 50
+      }
+    },
+    "effects": []
+  },
+  {
+    "id": "aether",
+    "name": "Aether",
+    "wikiPage": "Aether",
+    "description": "Al golpear, trata la Def/Res del rival como si fuera un 50 % menor y cura la mitad del daño hecho.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 5,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "foe-mitigation",
+        "percent": 50
+      },
+      "healPercent": 50
+    },
+    "effects": []
+  },
+  {
+    "id": "glimmer",
+    "name": "Glimmer",
+    "wikiPage": "Glimmer",
+    "description": "Al golpear, el daño sube un 50 %.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 2,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "base-damage",
+        "percent": 50
+      }
+    },
+    "effects": []
+  },
+  {
+    "id": "night-sky",
+    "name": "Night Sky",
+    "wikiPage": "Night Sky",
+    "description": "Al golpear, el daño sube un 50 %.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "base-damage",
+        "percent": 50
+      }
+    },
+    "effects": []
+  },
+  {
+    "id": "astra",
+    "name": "Astra",
+    "wikiPage": "Astra",
+    "description": "Al golpear, el daño sube un 150 %.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "base-damage",
+        "percent": 150
+      }
+    },
+    "effects": []
+  },
+  {
+    "id": "bonfire",
+    "name": "Bonfire",
+    "wikiPage": "Bonfire",
+    "description": "Al golpear, suma al daño el 50 % de la Def de la unidad.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "def",
+        "percent": 50
+      }
+    },
+    "effects": []
+  },
+  {
+    "id": "ignis",
+    "name": "Ignis",
+    "wikiPage": "Ignis",
+    "description": "Al golpear, suma al daño el 80 % de la Def de la unidad.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "def",
+        "percent": 80
+      }
+    },
+    "effects": []
+  },
+  {
+    "id": "iceberg",
+    "name": "Iceberg",
+    "wikiPage": "Iceberg",
+    "description": "Al golpear, suma al daño el 50 % de la Res de la unidad.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "res",
+        "percent": 50
+      }
+    },
+    "effects": []
+  },
+  {
+    "id": "glacies",
+    "name": "Glacies",
+    "wikiPage": "Glacies",
+    "description": "Al golpear, suma al daño el 80 % de la Res de la unidad.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "res",
+        "percent": 80
+      }
+    },
+    "effects": []
+  },
+  {
+    "id": "draconic-aura",
+    "name": "Draconic Aura",
+    "wikiPage": "Draconic Aura",
+    "description": "Al golpear, suma al daño el 30 % del Atk de la unidad.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "atk",
+        "percent": 30
+      }
+    },
+    "effects": []
+  },
+  {
+    "id": "dragon-fang",
+    "name": "Dragon Fang",
+    "wikiPage": "Dragon Fang",
+    "description": "Al golpear, suma al daño el 50 % del Atk de la unidad.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "atk",
+        "percent": 50
+      }
+    },
+    "effects": []
+  },
+  {
+    "id": "reprisal",
+    "name": "Reprisal",
+    "wikiPage": "Reprisal",
+    "description": "Al golpear, suma al daño el 30 % de los HP que le faltan a la unidad.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 2,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "missing-hp",
+        "percent": 30
+      }
+    },
+    "effects": []
+  },
+  {
+    "id": "vengeance",
+    "name": "Vengeance",
+    "wikiPage": "Vengeance",
+    "description": "Al golpear, suma al daño el 50 % de los HP que le faltan a la unidad.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "missing-hp",
+        "percent": 50
+      }
+    },
+    "effects": []
+  },
+  {
+    "id": "noontime",
+    "name": "Noontime",
+    "wikiPage": "Noontime",
+    "description": "Al golpear, cura el 30 % del daño hecho.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 2,
+    "special": {
+      "trigger": "offensive",
+      "healPercent": 30
+    },
+    "effects": []
+  },
+  {
+    "id": "sol",
+    "name": "Sol",
+    "wikiPage": "Sol",
+    "description": "Al golpear, cura el 50 % del daño hecho.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "offensive",
+      "healPercent": 50
+    },
+    "effects": []
+  },
+  {
+    "id": "buckler",
+    "name": "Buckler",
+    "wikiPage": "Buckler",
+    "description": "Reduce un 30 % el daño de un golpe de un rival adyacente.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "defensive",
+      "reducePercent": 30,
+      "distance": 1
+    },
+    "effects": []
+  },
+  {
+    "id": "pavise",
+    "name": "Pavise",
+    "wikiPage": "Pavise",
+    "description": "Reduce un 50 % el daño de un golpe de un rival adyacente.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "defensive",
+      "reducePercent": 50,
+      "distance": 1
+    },
+    "effects": []
+  },
+  {
+    "id": "escutcheon",
+    "name": "Escutcheon",
+    "wikiPage": "Escutcheon",
+    "description": "Reduce un 30 % el daño de un golpe de un rival adyacente.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 2,
+    "special": {
+      "trigger": "defensive",
+      "reducePercent": 30,
+      "distance": 1
+    },
+    "effects": []
+  },
+  {
+    "id": "holy-vestments",
+    "name": "Holy Vestments",
+    "wikiPage": "Holy Vestments",
+    "description": "Reduce un 30 % el daño de un golpe de un rival a 2 casillas.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "defensive",
+      "reducePercent": 30,
+      "distance": 2
+    },
+    "effects": []
+  },
+  {
+    "id": "aegis",
+    "name": "Aegis",
+    "wikiPage": "Aegis",
+    "description": "Reduce un 50 % el daño de un golpe de un rival a 2 casillas.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "defensive",
+      "reducePercent": 50,
+      "distance": 2
+    },
+    "effects": []
+  },
+  {
+    "id": "sacred-cowl",
+    "name": "Sacred Cowl",
+    "wikiPage": "Sacred Cowl",
+    "description": "Reduce un 30 % el daño de un golpe de un rival a 2 casillas.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 2,
+    "special": {
+      "trigger": "defensive",
+      "reducePercent": 30,
+      "distance": 2
+    },
+    "effects": []
+  },
+  {
+    "id": "miracle",
+    "name": "Miracle",
+    "wikiPage": "Miracle",
+    "description": "Si un golpe la dejaría en 0 HP y tiene más de 1 HP, sobrevive con 1 HP.",
+    "slot": "special",
+    "exclusive": false,
+    "cooldown": 5,
+    "special": {
+      "trigger": "miracle"
+    },
+    "effects": []
+  },
+  {
+    "id": "rising-flame",
+    "name": "Rising Flame",
+    "wikiPage": "Rising Flame",
+    "description": "Antes del combate que inicia la unidad: daño de área igual a (Atk − Def/Res del objetivo).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "before-combat",
+      "multiplierPercent": 100,
+      "area": [
+        "xxtxx"
+      ]
+    },
+    "effects": []
+  },
+  {
+    "id": "blazing-flame",
+    "name": "Blazing Flame",
+    "wikiPage": "Blazing Flame",
+    "description": "Antes del combate que inicia la unidad: daño de área igual a 1,5 × (Atk − Def/Res del objetivo).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "before-combat",
+      "multiplierPercent": 150,
+      "area": [
+        "xxtxx"
+      ]
+    },
+    "effects": []
+  },
+  {
+    "id": "growing-flame",
+    "name": "Growing Flame",
+    "wikiPage": "Growing Flame",
+    "description": "Antes del combate que inicia la unidad: daño en un área amplia igual a (Atk − Def/Res del objetivo).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "before-combat",
+      "multiplierPercent": 100,
+      "area": [
+        ".x.x.",
+        "xxtxx",
+        ".x.x."
+      ]
+    },
+    "effects": []
+  },
+  {
+    "id": "rising-light",
+    "name": "Rising Light",
+    "wikiPage": "Rising Light",
+    "description": "Antes del combate que inicia la unidad: daño de área igual a (Atk − Def/Res del objetivo).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "before-combat",
+      "multiplierPercent": 100,
+      "area": [
+        "x.x",
+        ".t.",
+        "x.x"
+      ]
+    },
+    "effects": []
+  },
+  {
+    "id": "blazing-light",
+    "name": "Blazing Light",
+    "wikiPage": "Blazing Light",
+    "description": "Antes del combate que inicia la unidad: daño de área igual a 1,5 × (Atk − Def/Res del objetivo).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "before-combat",
+      "multiplierPercent": 150,
+      "area": [
+        "x.x",
+        ".t.",
+        "x.x"
+      ]
+    },
+    "effects": []
+  },
+  {
+    "id": "growing-light",
+    "name": "Growing Light",
+    "wikiPage": "Growing Light",
+    "description": "Antes del combate que inicia la unidad: daño en un área amplia igual a (Atk − Def/Res del objetivo).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "before-combat",
+      "multiplierPercent": 100,
+      "area": [
+        "..x..",
+        ".x.x.",
+        "x.t.x",
+        ".x.x.",
+        "..x.."
+      ]
+    },
+    "effects": []
+  },
+  {
+    "id": "rising-thunder",
+    "name": "Rising Thunder",
+    "wikiPage": "Rising Thunder",
+    "description": "Antes del combate que inicia la unidad: daño de área igual a (Atk − Def/Res del objetivo).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "before-combat",
+      "multiplierPercent": 100,
+      "area": [
+        "x",
+        "x",
+        "t",
+        "x",
+        "x"
+      ]
+    },
+    "effects": []
+  },
+  {
+    "id": "blazing-thunder",
+    "name": "Blazing Thunder",
+    "wikiPage": "Blazing Thunder",
+    "description": "Antes del combate que inicia la unidad: daño de área igual a 1,5 × (Atk − Def/Res del objetivo).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "before-combat",
+      "multiplierPercent": 150,
+      "area": [
+        "x",
+        "x",
+        "t",
+        "x",
+        "x"
+      ]
+    },
+    "effects": []
+  },
+  {
+    "id": "growing-thunder",
+    "name": "Growing Thunder",
+    "wikiPage": "Growing Thunder",
+    "description": "Antes del combate que inicia la unidad: daño en un área amplia igual a (Atk − Def/Res del objetivo).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "before-combat",
+      "multiplierPercent": 100,
+      "area": [
+        ".x.",
+        ".x.",
+        ".x.",
+        "xtx",
+        ".x.",
+        ".x.",
+        ".x."
+      ]
+    },
+    "effects": []
+  },
+  {
+    "id": "rising-wind",
+    "name": "Rising Wind",
+    "wikiPage": "Rising Wind",
+    "description": "Antes del combate que inicia la unidad: daño de área igual a (Atk − Def/Res del objetivo).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "before-combat",
+      "multiplierPercent": 100,
+      "area": [
+        ".x.",
+        "xtx",
+        ".x."
+      ]
+    },
+    "effects": []
+  },
+  {
+    "id": "blazing-wind",
+    "name": "Blazing Wind",
+    "wikiPage": "Blazing Wind",
+    "description": "Antes del combate que inicia la unidad: daño de área igual a 1,5 × (Atk − Def/Res del objetivo).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "before-combat",
+      "multiplierPercent": 150,
+      "area": [
+        ".x.",
+        "xtx",
+        ".x."
+      ]
+    },
+    "effects": []
+  },
+  {
+    "id": "growing-wind",
+    "name": "Growing Wind",
+    "wikiPage": "Growing Wind",
+    "description": "Antes del combate que inicia la unidad: daño en un área amplia igual a (Atk − Def/Res del objetivo).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "before-combat",
+      "multiplierPercent": 100,
+      "area": [
+        "xxx",
+        "xtx",
+        "xxx"
+      ]
+    },
+    "effects": []
+  },
+  {
+    "id": "lunar-flash-ii",
+    "name": "Lunar Flash II",
+    "wikiPage": "Lunar Flash II",
+    "description": "Al activarse, trata la Def/Res del rival como si fuera un 20 % menor, suma al daño el 20 % de la Spd de la unidad y anula las reducciones de daño en % que no vienen de un Special.",
+    "slot": "special",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 2,
+    "special": {
+      "trigger": "offensive",
+      "damage": [
+        {
+          "from": "foe-mitigation",
+          "percent": 20
+        },
+        {
+          "from": "unit-stat",
+          "stat": "spd",
+          "percent": 20
+        }
+      ]
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "neutralize-damage-reduction",
+            "of": "foe",
+            "on": "special"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ruptured-sky",
+    "name": "Ruptured Sky",
+    "wikiPage": "Ruptured Sky",
+    "description": "Al activarse, suma al daño el 20 % del Atk del rival; si el rival es dragón o bestia, el 40 %.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome"
+    ],
+    "cooldown": 2,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "foe-stat",
+        "stat": "atk",
+        "percent": 20,
+        "against": {
+          "families": [
+            "breath",
+            "beast"
+          ],
+          "percent": 40
+        }
+      }
+    },
+    "effects": []
+  },
+  {
+    "id": "armored-beacon",
+    "name": "Armored Beacon",
+    "wikiPage": "Armored Beacon",
+    "description": "Al activarse, suma al daño el 40 % de la Def de la unidad. Si el rival tiene alcance 2 y el Special de la unidad o del rival está listo o ya se activó antes o durante este combate, el siguiente ataque del rival hace un 40 % menos de daño (una vez por combate; no aplica a Specials de área).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "armored"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "def",
+        "percent": 40
+      }
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-weapon",
+          "range": 2
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40,
+            "on": "either-special-ready",
+            "once": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "light-eternal",
+    "name": "Light Eternal",
+    "wikiPage": "Light Eternal",
+    "description": "Al activarse, suma al daño la Spd de la unidad. Al inicio del turno y después de que la unidad actúe (tras Canto, si lo usa), los rivales más cercanos y los que estén a 2 casillas o menos de ellos reciben Spd/Res −7, Sabotage y Discord hasta su próxima acción. En combate reduce el daño de los ataques del rival un X % (si la unidad inicia: X = 40 + 5 por cada aliado del mapa con el efecto Time Dilation, contando a la unidad, máximo 60; si no, 40; no aplica a Specials de área). Hasta dos veces por turno puede activarse el efecto A: después de Canto, la unidad puede actuar otra vez y recupera Canto. Mientras le queden usos del efecto A, puede usar el estilo Light Eternal Style: en combate hace daño extra = 20 % de su Spd, el primer ataque del rival hace como máximo 1 de daño y se desactivan las skills de todos los rivales menos el del combate; tras actuar con este estilo, le queda un uso menos del efecto A.",
+    "slot": "special",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 5,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "spd",
+        "percent": 100
+      }
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": {
+              "base": 40,
+              "terms": [
+                {
+                  "count": "allies",
+                  "status": "time-dilation",
+                  "includeUnit": true,
+                  "percent": 500
+                }
+              ],
+              "max": 60
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-initiates"
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "flag",
+          "flag": "style"
+        },
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "stat": "spd",
+                  "who": "unit",
+                  "moment": "current",
+                  "percent": 20
+                }
+              ]
+            }
+          },
+          {
+            "type": "damage-cap",
+            "max": 1,
+            "on": "first-attack"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "flag",
+          "flag": "style"
+        },
+        "then": [
+          {
+            "type": "disable-ally-skills"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn",
+          "after-acting"
+        ],
+        "then": [
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "stats": {
+              "spd": 7,
+              "res": 7
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "sabotage"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "discord"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "after-acting"
+        ],
+        "if": {
+          "type": "flag",
+          "flag": "canto"
+        },
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit",
+            "times": 2
+          },
+          {
+            "type": "renew-canto",
+            "target": "unit"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "style",
+            "name": "Light Eternal",
+            "sharesUses": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "waning-shot",
+    "name": "Waning Shot",
+    "wikiPage": "Waning Shot",
+    "description": "Al activarse, suma al daño el 80 % de la mayor entre la Spd y la Def de la unidad. En combate, el rival tiene en Atk y en Def una penalización igual a la mayor penalización de ese stat entre él y los rivales a 2 casillas o menos (cada stat por separado), y su primer ataque hace un 40 % menos de daño.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "greatest-unit-stat",
+        "stats": [
+          "spd",
+          "def"
+        ],
+        "percent": 80
+      }
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "foe-stat-penalty",
+            "stats": {
+              "atk": {
+                "terms": [
+                  {
+                    "penalty": "atk",
+                    "who": "foe",
+                    "among": {
+                      "within": 2
+                    }
+                  }
+                ]
+              },
+              "def": {
+                "terms": [
+                  {
+                    "penalty": "def",
+                    "who": "foe",
+                    "among": {
+                      "within": 2
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "damage-reduction",
+            "percent": 40,
+            "on": "first-attack"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "storms-eye",
+    "name": "Storm's Eye",
+    "wikiPage": "Storm's Eye",
+    "description": "Al activarse, suma al daño la Def de la unidad. Si el rival inicia el combate, la unidad puede contraatacar a cualquier distancia y activa Potent Follow 100%. En combate, la unidad y los aliados dentro de las 3 filas o 3 columnas centradas en ella tienen Atk/Spd/Def/Res +5, se anulan sus penalizaciones y se anulan los efectos que dan carga de Special +X al rival o les quitan carga a ellos. La unidad reduce un 40 % el daño de los ataques del rival (no aplica a Specials de área). Si el rival inicia el combate desde 4 casillas o más, o es uno de los dos primeros combates del turno iniciados por un rival a 3 casillas o menos, el ataque doble del rival hace como máximo 1 de daño.",
+    "slot": "special",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 5,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "def",
+        "percent": 100
+      }
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "rowsColumns": 3
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 5,
+              "spd": 5,
+              "def": 5,
+              "res": 5
+            }
+          },
+          {
+            "type": "neutralize-penalties"
+          },
+          {
+            "type": "neutralize-special-charge",
+            "what": "bonus",
+            "of": "foe"
+          },
+          {
+            "type": "neutralize-special-charge",
+            "what": "penalty",
+            "of": "unit"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-initiates"
+        },
+        "then": [
+          {
+            "type": "counter-any-range"
+          },
+          {
+            "type": "potent-follow",
+            "percent": 100
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "foe-initiates"
+            },
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "combat-distance",
+                  "op": ">=",
+                  "value": 4
+                },
+                {
+                  "type": "first-combat"
+                },
+                {
+                  "type": "flag",
+                  "flag": "second-combat"
+                }
+              ]
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-cap",
+            "max": 1,
+            "on": "follow-up"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ice-wall",
+    "name": "Ice Wall",
+    "wikiPage": "Ice Wall",
+    "description": "Al activarse, suma al daño el 70 % de la Res de la unidad. Si el Special de la unidad o del rival está listo o ya se activó antes o durante este combate, y la Res de la unidad es al menos la del rival − 10, el siguiente ataque del rival hace un 40 % menos de daño (una vez por combate; no aplica a Specials de área).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "res",
+        "percent": 70
+      }
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "stat-compare",
+          "stat": "res",
+          "op": ">=",
+          "plus": -10
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40,
+            "on": "either-special-ready",
+            "once": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "all-for-one",
+    "name": "All for One",
+    "wikiPage": "All for One",
+    "description": "Al activarse, suma al daño el X % de la Spd de la unidad (X = 40 + 20 por cada aliado dentro de las 3 filas o 3 columnas centradas en la unidad; máximo 100). En combate reduce el daño recibido un Y % (Y = 20 por cada uno de esos aliados; máximo 60 si la unidad inicia el combate y 40 si no). Esos aliados reducen un 40 % el daño del rival cuando inician combate. Además, ciertos aliados objetivo en esa zona (su pareja de apoyo si está en el equipo; si no, cualquier aliado) reducen un 40 % el daño cuando el rival inicia el combate, una vez por turno. Estas reducciones de los aliados cuentan como si vinieran de un Special y no aplican a Specials de área.",
+    "slot": "special",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "spd",
+        "percent": {
+          "base": 40,
+          "terms": [
+            {
+              "count": "allies",
+              "rowsColumns": 3,
+              "percent": 2000
+            }
+          ],
+          "max": 100
+        }
+      }
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": {
+              "terms": [
+                {
+                  "count": "allies",
+                  "rowsColumns": 3,
+                  "percent": 2000
+                }
+              ],
+              "max": 60
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-initiates"
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": {
+              "terms": [
+                {
+                  "count": "allies",
+                  "rowsColumns": 3,
+                  "percent": 2000
+                }
+              ],
+              "max": 40
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "allies",
+          "rowsColumns": 3
+        },
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "allies",
+          "rowsColumns": 3
+        },
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "foe-initiates"
+            },
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "owner-relation",
+                  "is": "partner"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "flag",
+                    "flag": "partner-in-team",
+                    "who": "owner"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "limit": "turn",
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "comet",
+    "name": "Comet",
+    "wikiPage": "Comet",
+    "description": "Al activarse, el daño aumenta un 200 % (se triplica). Al inicio del turno, el contador de Special baja 1. En combate, el primer ataque del rival hace un 40 % menos de daño.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "infantry",
+      "armored"
+    ],
+    "cooldown": 5,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "base-damage",
+        "percent": 200
+      }
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40,
+            "on": "first-attack"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "then": [
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wind-edge",
+    "name": "Wind Edge",
+    "wikiPage": "Wind Edge",
+    "description": "Al activarse, suma al daño la Spd de la unidad. En combate, el primer ataque del rival hace un 40 % menos de daño y, si la unidad tiene ventaja de triángulo o ambos son incoloros, tiene Atk/Spd/Def/Res +5.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "cavalry",
+      "flying"
+    ],
+    "cooldown": 5,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "spd",
+        "percent": 100
+      }
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40,
+            "on": "first-attack"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "weapon-triangle",
+              "is": "advantage"
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "unit-weapon",
+                  "colors": [
+                    "colorless"
+                  ]
+                },
+                {
+                  "type": "foe-weapon",
+                  "colors": [
+                    "colorless"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 5,
+              "spd": 5,
+              "def": 5,
+              "res": 5
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dragon-gaze",
+    "name": "Dragon Gaze",
+    "wikiPage": "Dragon Gaze",
+    "description": "Al activarse, suma al daño el 30 % del Atk de la unidad.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "atk",
+        "percent": 30
+      }
+    },
+    "effects": []
+  },
+  {
+    "id": "new-moon",
+    "name": "New Moon",
+    "wikiPage": "New Moon",
+    "description": "Al activarse, trata la Def/Res del rival como si fuera un 30 % menor.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "foe-mitigation",
+        "percent": 30
+      }
+    },
+    "effects": []
+  },
+  {
+    "id": "armored-flames",
+    "name": "Armored Flames",
+    "wikiPage": "Armored Flames",
+    "description": "Al activarse, suma al daño el 80 % de la Def de la unidad. Da HP +7. En combate reduce un 40 % el daño de los ataques del rival (no aplica a Specials de área). La unidad y los aliados dentro de las 3 filas o 3 columnas centradas en ella tienen Atk/Def +5 en combate, se anulan sus penalizaciones a Atk/Def y recuperan 10 HP después del combate.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "armored"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "def",
+        "percent": 80
+      }
+    },
+    "statModifiers": {
+      "hp": 7
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "rowsColumns": 3
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 5,
+              "def": 5
+            }
+          },
+          {
+            "type": "neutralize-penalties",
+            "stats": [
+              "atk",
+              "def"
+            ]
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "rowsColumns": 3
+        },
+        "then": [
+          {
+            "type": "heal",
+            "target": "unit",
+            "amount": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "haze-slice",
+    "name": "Haze Slice",
+    "wikiPage": "Haze Slice",
+    "description": "Al activarse, suma al daño el 35 % del Atk de la unidad. Si la unidad inicia el combate, su contador de Special baja 1 antes de su primer ataque y reduce un 40 % el daño de los ataques del rival (no aplica a Specials de área).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe"
+    ],
+    "canUseMove": [
+      "infantry",
+      "cavalry",
+      "flying"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "atk",
+        "percent": 35
+      }
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -1,
+            "before": "unit-first-attack"
+          },
+          {
+            "type": "damage-reduction",
+            "percent": 40
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "armored-flare",
+    "name": "Armored Flare",
+    "wikiPage": "Armored Flare",
+    "description": "Al activarse, suma al daño la Def de la unidad. En combate reduce un 40 % el daño de los ataques del rival, dos veces por combate (no aplica a Specials de área). Al inicio del turno, la unidad recibe Great Talent +2 en Atk/Def; después del combate, si su Special se activó, Great Talent +4 en Atk/Def (máximo +10 por esta skill).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "armored"
+    ],
+    "cooldown": 5,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "def",
+        "percent": 100
+      }
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40,
+            "times": 2
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "then": [
+          {
+            "type": "great-talent",
+            "target": "unit",
+            "stats": {
+              "atk": 2,
+              "def": 2
+            },
+            "max": 10
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "if": {
+          "type": "special-triggered"
+        },
+        "then": [
+          {
+            "type": "great-talent",
+            "target": "unit",
+            "stats": {
+              "atk": 4,
+              "def": 4
+            },
+            "max": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crusaders-heir",
+    "name": "Crusader's Heir",
+    "wikiPage": "Crusader's Heir",
+    "description": "Special de área: si está listo, antes de un combate que inicia la unidad, los rivales en una zona alrededor del objetivo reciben 1,5 × (Atk de la unidad − Def o Res del rival). Al inicio del turno, la unidad recibe Gallop. En combate reduce un 40 % el daño de los ataques del rival (no aplica a Specials de área). Si su Special de área se activó antes de este combate, el Special estaba listo al empezarlo o la unidad usó Cadenza, su primer ataque doble hace daño extra = 80 % de su Def. Después del combate (y después de un combate de Cadenza), si el Special se activó antes del combate inicial, la unidad puede usar Cadenza contra un rival dentro del alcance de su Special de área (hasta dos veces por turno). Después del combate, si su Special se activó, los demás aliados del mapa pueden moverse 1 casilla más y se anula su Stall (ese turno; no se acumula).",
+    "slot": "special",
+    "exclusive": true,
+    "cooldown": 4,
+    "special": {
+      "trigger": "before-combat",
+      "multiplierPercent": 150,
+      "area": {
+        "straight": [
+          "xxx",
+          "xxx",
+          "xtx",
+          ".u."
+        ],
+        "diagonal": [
+          "..x..",
+          ".xxx.",
+          "..txx",
+          ".u.x."
+        ]
+      }
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "special-ready"
+            },
+            {
+              "type": "flag",
+              "flag": "cadenza"
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "stat": "def",
+                  "who": "unit",
+                  "moment": "current",
+                  "percent": 80
+                }
+              ]
+            },
+            "on": "first-follow-up"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "gallop"
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "if": {
+          "type": "special-triggered"
+        },
+        "then": [
+          {
+            "type": "cadenza",
+            "within": 4
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "if": {
+          "type": "special-triggered"
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "around": "unit"
+            },
+            "status": "mobility-increased"
+          },
+          {
+            "type": "remove-status",
+            "target": {
+              "who": "allies",
+              "around": "unit"
+            },
+            "status": "stall"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "true-emblem",
+    "name": "True Emblem",
+    "wikiPage": "True Emblem",
+    "description": "Al activarse, suma al daño la Spd de la unidad. Los rivales de alcance 1 no pueden pasar por las casillas al lado de la unidad, y los de alcance 2 no pueden pasar a 2 casillas o menos de ella (salvo con skills de Pass). Al inicio de cada fase (jugador o enemiga), la unidad y los aliados a 3 casillas o menos reciben Atk/Spd/Def/Res +7, Fire Emblem, Spd Liberate y Null Panic durante 1 turno. En combate reduce un 40 % el daño de los ataques del rival (no aplica a Specials de área) y anula los efectos que dan carga de Special +X al rival o le quitan carga a la unidad.",
+    "slot": "special",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 5,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "spd",
+        "percent": 100
+      }
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40
+          },
+          {
+            "type": "neutralize-special-charge",
+            "what": "bonus",
+            "of": "foe"
+          },
+          {
+            "type": "neutralize-special-charge",
+            "what": "penalty",
+            "of": "unit"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "obstruct",
+            "range1": 1,
+            "range2": 2
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-phase"
+        ],
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "stats": {
+              "atk": 7,
+              "spd": 7,
+              "def": 7,
+              "res": 7
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "fire-emblem"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "spd-liberate"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "null-panic"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "archrival",
+    "name": "Archrival",
+    "wikiPage": "Archrival",
+    "description": "Al activarse, suma al daño el X % del mayor Atk entre la unidad y el rival (X = 80 con ventaja de triángulo; si no, 70). En combate, el primer ataque del rival hace un 40 % menos de daño y el rival tiene carga de Special −1 por ataque (solo cuenta el valor más alto). Con ventaja de triángulo, además, antes del primer ataque de la unidad su contador de Special baja 2 y el del rival sube 2 (sin pasar de su máximo).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger"
+    ],
+    "cooldown": 5,
+    "special": {
+      "trigger": "offensive",
+      "damage": [
+        {
+          "from": "greatest-of-both",
+          "stat": "atk",
+          "percent": 70
+        },
+        {
+          "from": "greatest-of-both",
+          "stat": "atk",
+          "percent": 10,
+          "if": {
+            "type": "weapon-triangle",
+            "is": "advantage"
+          }
+        }
+      ]
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40,
+            "on": "first-attack"
+          },
+          {
+            "type": "special-charge",
+            "target": "foe",
+            "amount": -1,
+            "on": "all-attacks"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "weapon-triangle",
+          "is": "advantage"
+        },
+        "then": [
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -2,
+            "before": "unit-first-attack"
+          },
+          {
+            "type": "special-count",
+            "target": "foe",
+            "change": 2,
+            "before": "unit-first-attack"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "logic",
+    "name": "Logic",
+    "wikiPage": "Logic",
+    "description": "Al activarse, suma al daño el X % del Atk de la unidad (X = 80 si el rival tiene algún efecto Penalty; si no, 70). Si la unidad inicia el combate, reduce un 40 % el daño de los ataques del rival (no aplica a Specials de área) y, si el rival tiene algún efecto Penalty, su contador de Special baja 1 antes de su primer ataque.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome"
+    ],
+    "cooldown": 5,
+    "special": {
+      "trigger": "offensive",
+      "damage": [
+        {
+          "from": "unit-stat",
+          "stat": "atk",
+          "percent": 70
+        },
+        {
+          "from": "unit-stat",
+          "stat": "atk",
+          "percent": 10,
+          "if": {
+            "type": "has-status",
+            "who": "foe",
+            "kind": "penalty"
+          }
+        }
+      ]
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "has-status",
+              "who": "foe",
+              "kind": "penalty"
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -1,
+            "before": "unit-first-attack"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gust",
+    "name": "Gust",
+    "wikiPage": "Gust",
+    "description": "Al activarse, suma al daño el 50 % de la Spd de la unidad. Si el Special de la unidad o del rival está listo o ya se activó antes o durante este combate, y la Spd de la unidad es al menos la del rival − 4, el siguiente ataque del rival hace un 40 % menos de daño (una vez por combate; no aplica a Specials de área).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe"
+    ],
+    "canUseMove": [
+      "infantry"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "spd",
+        "percent": 50
+      }
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "stat-compare",
+          "stat": "spd",
+          "op": ">=",
+          "plus": -4
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40,
+            "on": "either-special-ready",
+            "once": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shatter-slash",
+    "name": "Shatter Slash",
+    "wikiPage": "Shatter Slash",
+    "description": "Al activarse, suma al daño el 80 % de la mayor entre la Spd y la Def de la unidad. En combate, el rival tiene en Atk y en Def una penalización igual a la mayor penalización de ese stat entre él y los rivales a 2 casillas o menos (cada stat por separado), y su primer ataque hace un 40 % menos de daño.",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe"
+    ],
+    "cooldown": 4,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "greatest-unit-stat",
+        "stats": [
+          "spd",
+          "def"
+        ],
+        "percent": 80
+      }
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "foe-stat-penalty",
+            "stats": {
+              "atk": {
+                "terms": [
+                  {
+                    "penalty": "atk",
+                    "who": "foe",
+                    "among": {
+                      "within": 2
+                    }
+                  }
+                ]
+              },
+              "def": {
+                "terms": [
+                  {
+                    "penalty": "def",
+                    "who": "foe",
+                    "among": {
+                      "within": 2
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "damage-reduction",
+            "percent": 40,
+            "on": "first-attack"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nimble-beast",
+    "name": "Nimble Beast",
+    "wikiPage": "Nimble Beast",
+    "description": "Al activarse, suma al daño el X % de la Spd de la unidad (X = 50 si está transformada; si no, 40). Si el Special de la unidad o del rival está listo o ya se activó antes o durante este combate, y además la unidad está transformada o su Spd es al menos la del rival − 4, el siguiente ataque del rival hace un 40 % menos de daño (una vez por combate; no aplica a Specials de área).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "offensive",
+      "damage": [
+        {
+          "from": "unit-stat",
+          "stat": "spd",
+          "percent": 40
+        },
+        {
+          "from": "unit-stat",
+          "stat": "spd",
+          "percent": 10,
+          "if": {
+            "type": "flag",
+            "flag": "transformed"
+          }
+        }
+      ]
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "flag",
+              "flag": "transformed"
+            },
+            {
+              "type": "stat-compare",
+              "stat": "spd",
+              "op": ">=",
+              "plus": -4
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40,
+            "on": "either-special-ready",
+            "once": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sturdy-beast",
+    "name": "Sturdy Beast",
+    "wikiPage": "Sturdy Beast",
+    "description": "Al activarse, suma al daño el X % de la Def de la unidad (X = 50 si está transformada; si no, 40). Si el Special de la unidad o del rival está listo o ya se activó antes o durante este combate, y además la unidad está transformada o su Def es al menos la del rival − 4, el siguiente ataque del rival hace un 40 % menos de daño (una vez por combate; no aplica a Specials de área).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "offensive",
+      "damage": [
+        {
+          "from": "unit-stat",
+          "stat": "def",
+          "percent": 40
+        },
+        {
+          "from": "unit-stat",
+          "stat": "def",
+          "percent": 10,
+          "if": {
+            "type": "flag",
+            "flag": "transformed"
+          }
+        }
+      ]
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "flag",
+              "flag": "transformed"
+            },
+            {
+              "type": "stat-compare",
+              "stat": "def",
+              "op": ">=",
+              "plus": -4
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40,
+            "on": "either-special-ready",
+            "once": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dragons-roar",
+    "name": "Dragon's Roar",
+    "wikiPage": "Dragon's Roar",
+    "description": "Al activarse, suma al daño el 40 % de la Res de la unidad. Si el Special de la unidad o del rival está listo o ya se activó antes o durante este combate, y la Res de la unidad en combate es al menos la del rival − 4, el siguiente ataque del rival hace un 40 % menos de daño (una vez por combate; no aplica a Specials de área).",
+    "slot": "special",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath"
+    ],
+    "cooldown": 3,
+    "special": {
+      "trigger": "offensive",
+      "damage": {
+        "from": "unit-stat",
+        "stat": "res",
+        "percent": 40
+      }
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "stat-compare",
+          "stat": "res",
+          "op": ">=",
+          "plus": -4
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40,
+            "on": "either-special-ready",
+            "once": true
+          }
+        ]
+      }
+    ]
+  }
+]

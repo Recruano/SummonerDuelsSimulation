@@ -1,0 +1,13 @@
+{
+  // Solo para el editor: abarca todo el proyecto.
+  // Los scripts de npm usan los tsconfig específicos (ver tsconfig.base.json),
+  // que son los que aplican la regla "el motor no usa APIs del navegador".
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "node"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
+  },
+  "include": ["src/**/*", "tests/**/*", "vite.config.ts"]
+}

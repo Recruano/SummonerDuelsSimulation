@@ -1,0 +1,885 @@
+[
+  {
+    "id": "emblem-byleth",
+    "name": "Emblem Byleth",
+    "wikiPage": "Engage",
+    "description": "Cuando se activa su Special (salvo los de área), hace 4 de daño más por cada punto de su cooldown máximo.",
+    "slot": "emblem",
+    "exclusive": false,
+    "emblemUnit": "byleth-of-the-academy",
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 400
+                }
+              ]
+            },
+            "on": "special"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "as": "used",
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "if": {
+          "type": "not",
+          "condition": {
+            "type": "has-exclusive-assist"
+          }
+        },
+        "then": [
+          {
+            "type": "another-action",
+            "target": "ally"
+          },
+          {
+            "type": "renew-canto",
+            "target": "ally"
+          }
+        ],
+        "limit": {
+          "times": 1,
+          "per": "turn"
+        }
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "refresher"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "emblem-celica",
+    "name": "Emblem Celica",
+    "wikiPage": "Engage",
+    "description": "Cuando se activa su Special (salvo los de área), hace 4 de daño más por cada punto de su cooldown máximo.",
+    "slot": "emblem",
+    "exclusive": false,
+    "emblemUnit": "celica-of-echoes",
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 400
+                }
+              ]
+            },
+            "on": "special"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "approach",
+            "foesWithin": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "emblem-corrin",
+    "name": "Emblem Corrin",
+    "wikiPage": "Engage",
+    "description": "Cuando se activa su Special (salvo los de área), hace 4 de daño más por cada punto de su cooldown máximo. Al empezar la fase pone Divine Vein (Icicle) en las casillas a exactamente 2 (sin rivales, y solo si su equipo no tiene ya ninguna) y Divine Vein (Vert) en su casilla y en las que estén a 3 o menos, durante 1 turno.",
+    "slot": "emblem",
+    "exclusive": false,
+    "emblemUnit": "corrin-of-fates",
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 400
+                }
+              ]
+            },
+            "on": "special"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-phase"
+        ],
+        "then": [
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-vert",
+            "area": {
+              "within": 3
+            },
+            "turns": 1
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-phase"
+        ],
+        "if": {
+          "type": "not",
+          "condition": {
+            "type": "flag",
+            "flag": "team-icicle"
+          }
+        },
+        "then": [
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-icicle",
+            "area": {
+              "from": 2,
+              "within": 2
+            },
+            "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "emblem-edelgard",
+    "name": "Emblem Edelgard",
+    "wikiPage": "Engage",
+    "description": "Cuando se activa su Special (salvo los de área), hace 4 de daño más por cada punto de su cooldown máximo. Con alcance 1, si inicia el combate puede actuar otra vez al terminar (una vez por turno); a cambio, no actúan sus demás skills que dan otra acción después del combate o de actuar (sí las de su Special, los estados y las asistencias).",
+    "slot": "emblem",
+    "exclusive": false,
+    "emblemUnit": "edelgard-of-rivals",
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 400
+                }
+              ]
+            },
+            "on": "special"
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "unit-weapon",
+              "range": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "only-this-again"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "emblem-eirika",
+    "name": "Emblem Eirika",
+    "wikiPage": "Engage",
+    "description": "Cuando se activa su Special (salvo los de área), hace 4 de daño más por cada punto de su cooldown máximo. En su primer combate de cada fase, con arma de alcance 1 y sin Special de área, pierde Atk −4 y ataca dos veces.",
+    "slot": "emblem",
+    "exclusive": false,
+    "emblemUnit": "eirika-of-the-sacred",
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 400
+                }
+              ]
+            },
+            "on": "special"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "first-combat"
+            },
+            {
+              "type": "unit-weapon",
+              "range": 1
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "special-trigger",
+                "trigger": "before-combat"
+              }
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "unit-stat-penalty",
+            "stats": {
+              "atk": 4
+            }
+          },
+          {
+            "type": "attacks-twice"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "emblem-hector",
+    "name": "Emblem Hector",
+    "wikiPage": "Engage",
+    "description": "Cuando se activa su Special (salvo los de área), hace 4 de daño más por cada punto de su cooldown máximo. Si inicia el rival, activa Potent Follow 100 % (50 % si hace doble o ataca dos veces) y, el doble del rival hace 1 de daño como mucho: siempre si está a 4 casillas o más, y una vez por turno si está más cerca.",
+    "slot": "emblem",
+    "exclusive": false,
+    "emblemUnit": "hector-of-strength",
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 400
+                }
+              ]
+            },
+            "on": "special"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-initiates"
+        },
+        "then": [
+          {
+            "type": "potent-follow",
+            "percent": 50,
+            "percentNoFollowUp": 100
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "foe-initiates"
+            },
+            {
+              "type": "combat-distance",
+              "op": ">=",
+              "value": 4
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-cap",
+            "max": 1,
+            "on": "follow-up"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "foe-initiates"
+            },
+            {
+              "type": "combat-distance",
+              "op": "<=",
+              "value": 3
+            }
+          ]
+        },
+        "limit": "turn",
+        "then": [
+          {
+            "type": "damage-cap",
+            "max": 1,
+            "on": "follow-up"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "emblem-ike",
+    "name": "Emblem Ike",
+    "wikiPage": "Engage",
+    "description": "Contra rivales de alcance 2, si el Special de cualquiera de los dos está listo o ya se activó, reduce un 40 % el siguiente ataque del rival (una vez por combate).",
+    "slot": "emblem",
+    "exclusive": false,
+    "emblemUnit": "ike-of-radiance",
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-weapon",
+          "range": 2
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40,
+            "on": "either-special-ready",
+            "once": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "emblem-leif",
+    "name": "Emblem Leif",
+    "wikiPage": "Engage",
+    "description": "Cuando se activa su Special (salvo los de área), hace 4 de daño más por cada punto de su cooldown máximo. Si inicia el rival (siempre si está a 4 casillas o más, y una vez por turno si está más cerca), la unidad cuenta como si tuviera ventaja de color y se anulan las afinidades.",
+    "slot": "emblem",
+    "exclusive": false,
+    "emblemUnit": "leif-of-genealogy",
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 400
+                }
+              ]
+            },
+            "on": "special"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "foe-initiates"
+            },
+            {
+              "type": "combat-distance",
+              "op": ">=",
+              "value": 4
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "triangle-advantage"
+          },
+          {
+            "type": "neutralize-affinity"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "foe-initiates"
+            },
+            {
+              "type": "combat-distance",
+              "op": "<=",
+              "value": 3
+            }
+          ]
+        },
+        "limit": "turn",
+        "then": [
+          {
+            "type": "triangle-advantage"
+          },
+          {
+            "type": "neutralize-affinity"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "emblem-lucina",
+    "name": "Emblem Lucina",
+    "wikiPage": "Engage",
+    "description": "Cuando se activa su Special (salvo los de área), hace 4 de daño más por cada punto de su cooldown máximo. Una vez por turno, si un rival ataca a su pareja de apoyo a 3 casillas o menos (o a cualquier aliado, si la pareja no está en el equipo), ese aliado reduce un 40 % el primer ataque.",
+    "slot": "emblem",
+    "exclusive": false,
+    "emblemUnit": "lucina-of-awakening",
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 400
+                }
+              ]
+            },
+            "on": "special"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "allies",
+          "within": 3
+        },
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "foe-initiates"
+            },
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "owner-relation",
+                  "is": "partner"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "flag",
+                    "flag": "partner-in-team",
+                    "who": "owner"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "limit": "turn",
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 40,
+            "on": "first-attack"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "emblem-lyn",
+    "name": "Emblem Lyn",
+    "wikiPage": "Engage",
+    "description": "Cuando se activa su Special (salvo los de área), hace 4 de daño más por cada punto de su cooldown máximo.",
+    "slot": "emblem",
+    "exclusive": false,
+    "emblemUnit": "lyn-of-blazing",
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 400
+                }
+              ]
+            },
+            "on": "special"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "if": {
+          "type": "unit-weapon",
+          "range": 2
+        },
+        "then": [
+          {
+            "type": "style",
+            "name": "Emblem Lyn",
+            "from": 1,
+            "to": 5,
+            "rowsColumns": 3,
+            "still": true,
+            "fromTurn": 2,
+            "rest": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "emblem-marth",
+    "name": "Emblem Marth",
+    "wikiPage": "Engage",
+    "description": "Acelera el Special (cooldown −1). Si la unidad ataca dos veces, su Special hace 8 de daño menos.",
+    "slot": "emblem",
+    "exclusive": false,
+    "emblemUnit": "marth-of-beginnings",
+    "specialCooldownChange": -1,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "attacks-twice"
+        },
+        "then": [
+          {
+            "type": "weaken-special",
+            "amount": 8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "emblem-micaiah",
+    "name": "Emblem Micaiah",
+    "wikiPage": "Engage",
+    "description": "Cuando se activa su Special (salvo los de área), hace 4 de daño más por cada punto de su cooldown máximo.",
+    "slot": "emblem",
+    "exclusive": false,
+    "emblemUnit": "micaiah-of-dawn",
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 400
+                }
+              ]
+            },
+            "on": "special"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "as": "used",
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit",
+            "alsoSpent": true
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "isolation"
+          }
+        ],
+        "limit": {
+          "times": 1,
+          "per": "turn"
+        }
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "as": "used",
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "if": {
+          "type": "unit-weapon",
+          "range": 2
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "gravity"
+          }
+        ],
+        "limit": {
+          "times": 1,
+          "per": "turn"
+        }
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "as": "used",
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "then": [
+          {
+            "type": "heal",
+            "target": "ally",
+            "amount": 20
+          },
+          {
+            "type": "neutralize-effects",
+            "target": "ally",
+            "kind": "penalty"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "emblem-roy",
+    "name": "Emblem Roy",
+    "wikiPage": "Engage",
+    "description": "Cuando se activa su Special (salvo los de área), hace 4 de daño más por cada punto de su cooldown máximo. Suma 3 a todos los stats. Si inicia el rival y a la unidad le queda más de 1 HP, sobrevive con 1 HP a un golpe mortal (una vez por turno).",
+    "slot": "emblem",
+    "exclusive": false,
+    "emblemUnit": "roy-of-binding",
+    "statModifiers": {
+      "hp": 3,
+      "atk": 3,
+      "spd": 3,
+      "def": 3,
+      "res": 3
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 400
+                }
+              ]
+            },
+            "on": "special"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-initiates"
+        },
+        "limit": "turn",
+        "then": [
+          {
+            "type": "survive-lethal"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "emblem-sigurd",
+    "name": "Emblem Sigurd",
+    "wikiPage": "Engage",
+    "description": "Cuando se activa su Special (también los de área), hace 2 de daño más por cada casilla que se movió quien inició el combate (máximo 8).",
+    "slot": "emblem",
+    "exclusive": false,
+    "emblemUnit": "sigurd-of-the-holy-war",
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "of": {
+                    "terms": [
+                      {
+                        "spacesMoved": true
+                      }
+                    ],
+                    "max": 4
+                  },
+                  "percent": 200
+                }
+              ]
+            },
+            "on": "special",
+            "aoe": true
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "if": {
+          "type": "unit-weapon",
+          "range": 1
+        },
+        "then": [
+          {
+            "type": "canto",
+            "spaces": 3
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "if": {
+          "type": "unit-weapon",
+          "range": 2
+        },
+        "then": [
+          {
+            "type": "canto",
+            "spaces": 2
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "not",
+          "condition": {
+            "type": "all",
+            "of": [
+              {
+                "type": "move-type",
+                "types": [
+                  "cavalry"
+                ]
+              },
+              {
+                "type": "unit-weapon",
+                "range": 2
+              }
+            ]
+          }
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "mobility-increased"
+          }
+        ]
+      }
+    ]
+  }
+]

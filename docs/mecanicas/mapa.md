@@ -1,0 +1,392 @@
+# El mapa: tablero, terreno, movimiento y alcance
+
+Reglas del tablero de Summoner Duels. Lo que no está
+confirmado se marca `TODO(verificar)`.
+
+**Fuentes** (wiki, consultadas el 2026-12-23): páginas "Terrain", "Infantry",
+"Armored", "Cavalry", "Flying", "Pass", "Mobility increased", "Gallop", "Stall",
+"Gravity (status effect)", "Traverse Terrain", `Module:MapLayout`, las de los 21
+mapas (ZR001 a ZR021) y dos avisos oficiales del juego: "What's in Store for the
+2.1.0 Update" (trincheras) y "Regarding an Issue with Canto 3" (Gravity).
+**Lo que se ve en el juego manda sobre la wiki**: se comparó con 24 movimientos y 4 zonas de
+peligro de partidas reales.
+
+En el código: `src/engine/map/` (`board.ts`, `movement.ts`, `range.ts`, `area.ts`,
+`savior.ts`, `situation.ts`, `aftermath.ts`, y para §7 a §11 `format.ts`, `effects.ts`,
+`moments.ts`, `mobility.ts` y `match.ts`).
+
+## 1. Tablero
+
+- **8 columnas × 10 filas**. Las casillas se nombran como en la wiki: columna `a`
+  a `h` de izquierda a derecha y fila `1` a `10` **de abajo arriba**.
+- **Dos esquinas de 2 × 2 no se juegan**: a9, b9, a10 y b10 (marcador) y g1, h1, g2
+  y h2 (tiempo). En el juego, la zona de peligro las deja fuera.
+- **Zona de captura**: 6 × 4 casillas, de b4 a g7. La wiki la dibuja en el mismo
+  sitio en todos los mapas del modo; en Underwater, vista en el juego.
+- **Salidas**: 5 casillas por equipo, numeradas del 1 al 5 en los mapas de la wiki. El héroe
+  número *i* del menú sale en la casilla *i*. **Antes del primer turno** cada jugador puede
+  cambiar de sitio a sus héroes entre esas 5 casillas (confirmado jugando); del rival
+  solo se ven sus casillas de salida.
+- **El capitán es el primero del menú, no quien esté en la casilla 1**: sigue siéndolo aunque
+  cambie de sitio (visto en el juego).
+
+## 2. Los 21 mapas
+
+- Los 21 son **iguales para los dos equipos** (girados 180°), con muros, terreno y
+  salidas incluidos. Hay una prueba que lo comprueba.
+- La wiki guarda aparte las versiones antiguas de Bridges (ZR004) y Open Plain
+  (ZR011): no están.
+- Los muros y las salidas vienen de los datos de la wiki. **El terreno solo está en
+  la imagen de fondo**: se pasó a letras mirándola. Las imágenes no se guardan.
+- `TODO(verificar)`: el nombre de ZR016 aparece como "Towering Walls" y como
+  "Towering Wall".
+
+## 3. Movimiento
+
+| | Infantería | Acorazado | Jinete | Volador |
+|---|---|---|---|---|
+| Casillas que mueve | 2 | 1 | 3 | 2 |
+| Llano y puente | 1 | 1 | 1 | 1 |
+| Bosque | 2 | 1 | no entra | 1 |
+| Trinchera (escalones con postes) | 1 | 1 | **3** | 1 |
+| Agua y montaña | no entra | no entra | no entra | 1 |
+| Muro | no entra | no entra | no entra | **no entra** |
+
+- **Trinchera y jinetes**: la página "Cavalry" dice 2, pero el aviso oficial dice
+  que solo pueden moverse una casilla en ellas, y el juego lo confirma (un
+  jinete con 4 de movimiento no llega a g5 pasando antes por dos casillas).
+- **El coste nunca supera el movimiento de la unidad**: con 1 de movimiento, una
+  infantería entra en el bosque de al lado.
+- **Mobility Increased** da +1 y **Gallop** +2. No se suman: vale el mayor.
+- **Gravity**: 1 casilla, aunque tenga movimiento de más o el terreno frene.
+- **Stall**: el +1 de Mobility Increased se convierte en "solo 1 casilla" (§9).
+- **Traverse Terrain**: el terreno que frena cuesta 1; lo que no puede pisar, sigue
+  sin poder (`unslowed`).
+- Se **pasa por encima de los aliados**, pero no de los rivales. Con **Pass**,
+  también de los rivales. No se puede acabar en una casilla ocupada.
+- **Muros**: hay tres (confirmado con los dibujos del juego). El **entero** no se
+  puede romper y no lo pisa nadie; el **un poco roto** se rompe con 2 golpes, y el **medio
+  derruido**, con 1. El último es el habitual: de los 21 mapas, 7 tienen de 1 golpe y solo
+  On Slopes (ZR007), de 2. La pantalla los dibuja distintos, con el número en los que se rompen.
+- Los **bosques no se rompen** nunca (confirmado jugando).
+- Golpear un muro **gasta la acción** de la unidad, y roto queda como llano. También **activa Canto**, y
+  con él lo que se haga al acabar (Reposition a un aliado). Visto en un video público con un muro de 1
+  golpe (`tests/golden/web.json`, torneo, 2:28:03 a 2:28:13).
+- El juego pinta de rojo los muros que se rompen y el hielo del rival; los enteros, nunca.
+- No hay **terreno defensivo** (−30 % de daño) en ninguno de los 21 mapas.
+- **Bosque**: a la infantería le cuesta 1 casilla más, la caballería no puede entrar, y a voladores y
+  acorazados no les afecta. Confirmado jugando; la wiki dice lo mismo, y en
+  videos públicos se ve con infantería, caballería y voladores.
+
+## 4. Alcance y zona de peligro
+
+- El alcance es **exacto**: 1 para espada, lanza, hacha, aliento y bestia; 2 para
+  tomo, arco, daga y bastón. Un arco no ataca a la casilla de al lado.
+- Se puede atacar desde cualquier casilla en la que la unidad pueda acabar, y desde
+  la suya.
+- **Nada corta el ataque a distancia**, ni el agua (visto en el juego) ni un **muro entero**: en Yawning
+  Gulf, un volador con tomo tiene a tiro g5, a la que solo llega desde e5 por encima del muro de f5
+  (`web.json`, `golfo-3`). A ese mismo volador el muro sí le corta el paso.
+- **Zona de peligro**: todo lo que puede atacar alguna unidad de un equipo, contando
+  dónde están ahora las demás. **También cuenta a las que ya actuaron**
+  (visto en el juego).
+- El juego no pinta de rojo las casillas de los aliados.
+
+## 5. Zona de los Specials de área
+
+Fuente: página de cada Special en la wiki (2026-12-23). El dibujo es un dato del
+Special (`special.area`): `t` es el rival atacado y `x`, las demás casillas.
+
+| Zona | Specials |
+|---|---|
+| `xxtxx` en horizontal | Rising y Blazing Flame |
+| La misma, más las 4 esquinas de alrededor | Growing Flame |
+| Las 4 esquinas de alrededor | Rising y Blazing Light |
+| Rombo a 2 casillas, sin las de al lado | Growing Light |
+| 5 en vertical | Rising y Blazing Thunder |
+| 7 en vertical y las 2 de los lados | Growing Thunder |
+| Cruz: las 4 de al lado | Rising y Blazing Wind, Gift for Magic, Gifted Magic y Gifted Magic II |
+| Las 8 de alrededor | Growing Wind y Nine-Sky Strike |
+| Según desde dónde se ataca: 3 filas de 3 hacia delante | Crusader's Heir, Holy Knight Glow y Override |
+
+- Las del último grupo **giran** con el ataque y tienen otro dibujo para el ataque en
+  diagonal (`straight` y `diagonal`). Las demás son siempre iguales.
+- Alcanza a los rivales, nunca a los aliados. El daño: `combate.md` §8.
+- **Holy-Knight Glow** deja además Frozen, después del combate, al objetivo y a los rivales que alcanzó la zona. Con Savior lo recibe
+  quien protege, que combate en la casilla del objetivo, y no el protegido (página "Savior": no le afecta lo de después del
+  combate).
+- Comprobado en el juego: el área deja a 1 HP a los que alcanza y no toca a quien protege desde fuera.
+
+## 6. Qué calcula solo el tablero para cada combate
+
+`prepareBattle` (`situation.ts`) monta la situación de `estados.md` §2 y llama a
+`runBattle`:
+
+- **Aliados y rivales**: distancia, filas y columnas y separación, vistos por cada uno de
+  los dos que combaten. Quien ataca ya está en la casilla desde la que ataca.
+- **Lo que llevan**: skills que alcanzan a otros, estados, bonus, penalizaciones, HP, stats,
+  Great Talent, si ya actuaron o combatieron, su juego de origen y si llevan anillo.
+- **Ally Support**: pareja, rango y ramo (`combate.md` §10).
+- **Lo que ya pasó** en el turno y en los anteriores: combates propios y del equipo, y
+  aliados caídos.
+- **El terreno**: Divine Vein de la casilla y terreno especial a 2 casillas o menos.
+  `TODO(verificar)`: los muros no cuentan como "intransitable para quien no vuela".
+- **"Ya actuó"**: basta con haber actuado una vez en el turno, aunque la unidad recupere su acción, sea
+  por un efecto propio o porque se la devuelva otro (texto oficial; visto en el juego con Jam Session).
+- **"Su aliado objetivo"**: la pareja de apoyo o, si no está en el equipo, el que más tiene del
+  stat que diga la skill al empezar la batalla. `TODO(verificar)`: si empatan, cuentan todos.
+- **Savior**: `combate.md` §11. **Temporada**: `stats.md` §6c.
+
+En los ajustes a mano se pueden corregir además las dos marcas de `HAND_FLAGS`: si una bestia está
+transformada (el mapa lo calcula al empezar el turno, §8) y si gastó su efecto de "una vez por mapa".
+
+**Comprobado**: en 43 combates reales, quién rodea a cada uno, a qué distancia y
+con qué arma sale igual que en el juego.
+
+## 7. Divine Veins
+
+Fuentes: página "Divine Vein" de la wiki y The Summoning Stone (§8).
+
+- Son de la casilla. **Stone** ayuda al equipo que la puso; las demás perjudican al
+  rival. Una nueva sustituye a la que hubiera; si los dos equipos ponen una en la
+  misma casilla a la vez, no queda ninguna.
+- **Cuánto duran**: el número de turnos que dice la skill, contando el actual. "1 turno" =
+  hasta que empieza el siguiente; "2 turnos" = ese y el siguiente, también las de un botón Duo o
+  Harmonized (confirmado jugando).
+- **Dónde no se ponen**: en un muro que no se rompe ni fuera del tablero (página "Divine Vein").
+- **"5 casillas en línea centradas en el rival"** (y "las 5 de detrás"): la fila es perpendicular al ataque. Si el ataque es en
+  diagonal, la fila también va en diagonal, y la segunda, una casilla más allá en esa diagonal (dibujos de "Flared Mirror", "Fell War
+  Tome" y "Blazing Lion"). **Confirmado** en el juego: Roy ataca de `e4` a `f3` y el fuego queda
+  en `d1`, `e2`, `f3`, `g4` y `h5`, y detrás en `f1`, `g2` y `h3`; lo demás cae fuera del tablero. Las que tienen una sola fila ponen solo la
+  primera. Se pone también en agua, debajo de otras unidades y aunque el rival caiga. **Todo ataque que no sea recto** las pone así, en
+  esquina y mirando hacia donde se atacó, aunque no sea una diagonal exacta (de `e8` a `d6`, lo mismo que de `e7`): es una
+  lectura, sin ningún caso del juego.
+- **Blazing Lion**: si su Special se activó, la pone aunque la unidad caiga en ese combate. Sin activarlo, solo si sobrevive.
+- **En el combate**: `estados.md` §1.
+- **En el movimiento**, solo a los rivales de quien la puso:
+
+| Divine Vein | Qué hace en el mapa |
+|---|---|
+| Flame | Entrar cuesta 1 más a los de alcance 2. Al empezar el turno, 7 de daño a quien esté encima, aunque la casilla la pierda entonces |
+| Water | Entrar cuesta 1 más a los de alcance 2 |
+| Hell | Entrar cuesta 1 más a todos. Al empezar el turno, 10 de daño |
+| Green, Vert | No se pueden teletransportar desde ella ni hacia ella |
+| Vert | Además, quien activa Canto en ella recibe Canto Control |
+
+- **Ice e Icicle** (hielo) no hacen nada en el combate. Los **rivales** de quien las puso no pasan, no se
+  paran en ellas ni se teletransportan a ellas, y las rompen con un golpe desde su alcance, que gasta la
+  acción como romper un muro. Los aliados pasan y se quedan encima.
+  - No se ponen donde hay un rival ni sobre un muro. Si el mismo equipo ya tiene hielo en la casilla, otra
+    Divine Vein suya puesta a la vez no lo tapa.
+  - Al romper una **Icicle** queda una Divine Vein (Vert) del mismo equipo; al romper una Ice, nada.
+
+## 8. Efectos de mapa: momentos y orden
+
+Fuentes de §8 a §11: las páginas "Skill interaction", "Galeforce", "Canto", "Cadenza", "Style",
+"Assists", "Beast" y la de cada estado, en la wiki; los avisos oficiales del modo; **The Summoning
+Stone** (https://thesummoningstone.wordpress.com/the-effects-dictionary/), una guía de la
+comunidad, no oficial, y lo visto en el juego. El formato, en `skills.md` §Efectos de mapa.
+
+### Al empezar el turno
+
+En Summoner Duels las dos fases son una, así que lo de "al empezar la fase del jugador", "la fase
+enemiga" y "el turno" pasa **todo a la vez, en los dos equipos**, también en el turno 1 (visto en
+el juego). Los pasos son:
+
+1. Se van los bonus y los estados positivos, y las Divine Veins que ya cumplieron sus turnos.
+2. Se recargan los botones que tocan y se transforman las bestias: quien no tiene aliados al
+   lado, o solo bestias y dragones.
+3. **Todos los bonus, penalizaciones, estados, curaciones y daños** de los dos equipos. Cada
+   condición mira cómo estaba todo **antes** de este paso: nadie ve lo que da otra skill.
+4. Lo que dice "después de los efectos de inicio de turno", que ya ve lo anterior.
+5. **Todas las Divine Veins** de los dos equipos (confirmado jugando).
+
+- De cada stat cuenta el bonus mayor y la penalización mayor; no se suman. Los cambios del contador de
+  Special sí se suman. Si hay empate en "el rival con más Atk" o "los más cercanos", valen todos.
+- **False Start** calla lo de "al empezar el turno", pero no lo de "al empezar la fase", ni la
+  transformación, ni la recarga de los botones. Si le llega **en ese mismo momento**, solo frena su daño, su
+  curación y sus Divine Veins. Si se lo quitan entonces (Odd Recovery), después actúan su daño y su
+  curación, y nada más (página "False Start").
+- **El daño y la curación van después de los estados** al empezar el turno y con los botones: Odd Recovery cura a
+  quien le quita Deep Wounds. Con una asistencia (Restore+), no (página "Deep Wounds"). `TODO(verificar)`: que cuenten
+  también Deep Wounds y En Garde si llegan en ese momento.
+- **En Garde** anula el daño de las skills del mapa, el de Divine Vein Flame y el de después de los combates de otros.
+- **Grand Strategy**: mientras la unidad lo tenga, sus penalizaciones no se van al actuar. Se van con él (al empezar el
+  turno siguiente, o cuando se lo quiten), menos las que le llegaron después de actuar (páginas "Grand Strategy" y "Penalties").
+- **Quitar N efectos** ("los dos primeros Bonus") sigue el **orden fijo** de la lista del juego, no el
+  de llegada: `estados.md` §6. No quita los que llegan a la vez.
+- **Great Talent** no es un efecto Bonus: no se neutraliza ni se comparte. Cada skill tiene su
+  tope, y no baja lo que ya hubiera. Sacaen Hunter tiene dos: +24 para quien la lleva y +12 para los demás, derrote quien derrote.
+- **Bonus protegidos** (Awakening Voice): a la unidad y a sus aliados a 3 casillas, los rivales no les pueden neutralizar los
+  Bonus con lo que actúa al empezar el turno, justo después o con un botón (Divine Deceit, Thief, los de Freyja y Thórr).
+  Copiarlos sí se puede, y también lo que pasa en el combate o después. `TODO(verificar)`: que Sun Sword, que los convierte en
+  penalizaciones, siga valiendo.
+
+### Los demás momentos
+
+- **Asistencia**: cuando los dos ya están en su sitio. Las cantidades ("50 % del Atk") cuentan las
+  penalizaciones que aún tiene quien asiste; después se le quitan.
+- **Después de actuar**: al terminar la acción y tras Canto, desde la casilla donde acabó.
+- **Después del combate** que inicia la unidad: cuando ya se movió quien tenía que moverse. Así,
+  Raging Storm II cuenta a los aliados desde la casilla nueva.
+- **Al caer un aliado**: en cuanto cae. **Al pulsar un botón**: §11.
+- **Después del combate o de la asistencia de un aliado**: con todos ya en su sitio. A quién vale se mira
+  donde estaba ese aliado al combatir o asistir. `TODO(verificar)`: que valga también con Cadenza.
+- **Después de la acción de un aliado** (Philanderer): al terminar del todo la acción de otro, con Canto incluido y lo que venga
+  después. `TODO(verificar)`: que "a 3 casillas o menos" se mida donde acabó, y que cuente también si ese aliado puede volver a actuar.
+- **Se cambian los HP** (Reciprocal Aid): cada uno, sin pasar de su máximo.
+- **Rehabilitate** cura 7 + (HP máximos del aliado − 2 × sus HP actuales), y nunca menos de 7. **Rehabilitate+**, el
+  50 % del Atk − 10 (mínimo 7) más esa misma resta si sale positiva (páginas "Rehabilitate" y "Rehabilitate+",
+  2026-12-23).
+
+### Cuántas veces
+- **Una vez por turno** y **una vez por mapa**: por unidad o por equipo, según el texto.
+- **"No se activa durante 2 turnos"**: el turno en que se usa ya cuenta. Usado en el turno 1, no está en el 2 y vuelve
+  en el 3. **Confirmado** en el juego (Style de Vengeful Desire), que enseña entre los
+  estados de la unidad los turnos que faltan, 2 al usarlo y 1 en el turno siguiente. `TODO(verificar)` en las skills que
+  se activan solas, como la otra acción de Quietus Gullveig: la guía de Game8 dice "cada tres turnos".
+- **"Una vez por turno" en el combate** (confirmado jugando): el efecto puede actuar en cualquier combate del turno,
+  ataque o defienda, mientras no lo haya hecho ya; si en uno no se cumple lo que pide, no se gasta. El de Supreme Astra
+  se gasta cuando se activa el Special. Solo es "el primer combate del turno" si el texto lo dice así (Fallen Star).
+  **Para todo el equipo**: el tope de 1 del estado Goddess of Fate protege a uno solo por turno, y no se gasta si el rival no llega a atacar.
+  Hirsute Lance e Invincible Sister dicen "en la fase del jugador y en la enemiga": también es una vez en todo el turno, porque
+  aquí las dos fases son una (confirmado jugando).
+- **Una vez por mapa**: Sacrifice Staff (Maria: Ritual Sacrifice), como dice su texto (confirmado jugando).
+- **Dentro del combate** (Emblem Roy, All for One, Hirsute Lance): el mapa le dice a `runBattle` lo que
+  cada unidad ya gastó, y `runBattle` devuelve lo que se usó. Sobrevivir con 1 HP solo se gasta si hizo
+  falta. Si el efecto alcanza a los aliados, la cuenta es de quien lleva la skill. `TODO(verificar)` esto último.
+- El botón de Fir reactiva los límites de su Special; el de Baldr (Eternal Shimmer), los de su arma, y el de
+  Kurt, el Style de su arma.
+
+- **Sobrevivir con 1 HP para los aliados** (Godly Infusions): "una vez por mapa" en total, contada en quien lleva la skill.
+- **"Una vez por turno" y las dos opciones de un texto**: cada efecto lleva su cuenta. Philanderer da "otra acción" por dos sitios
+  (tras su Canto y tras la acción de un aliado con Bonded), y se cuentan aparte.
+- **Dos veces por turno**: Share Spoils+, si alguien del equipo lleva Fight and Flight.
+- **Sin otra acción, tampoco lo que va con ella**: si a una skill ya no le quedan usos, no reactiva Canto ni da lo demás de ese mismo
+  efecto. Perform no tiene límite por turno: se quita al usarlo y, si se lo vuelven a dar, vale otra vez (página "Perform").
+
+### Foresight Snare
+- Si el equipo aún no ha iniciado ningún combate en el turno y ataca a quien tiene este estado, **no hay
+  combate**: la unidad pierde su acción en la casilla desde la que atacaba y se queda con Isolation y
+  Counterattacks Disrupted. El estado se quita de todo el equipo atacado.
+- Se mira a quien se ataca, antes que Savior. **Null Foresight Snare** lo evita.
+- `TODO(verificar)`: que la unidad pierda las penalizaciones que traía, como al acabar cualquier acción.
+
+### Robar los Bonus (Essence Drain)
+- Después de un combate que inicia la unidad, el rival y los que estén a 2 casillas de él pierden sus
+  efectos Bonus, y los reciben la unidad y sus aliados con Essence Drain. Los bonus que Panic tiene invertidos no
+  se dan.
+- Si el rival tiene **Dosage** o **Drain Cancel**, no se roba nada y la unidad pierde los suyos.
+
+## 9. Lo que cambia el movimiento
+
+- **Casillas de más** (Movilidad +1, Gallop +2): vale la mayor, no se suman. **Gravity** manda sobre
+  ellas y deja 1. **Stall** deja 1 solo si la unidad tenía "1 casilla de más";
+  con Gallop (2 de más) no hace nada: lo dice la wiki y se ve en el juego.
+- **Bulwark**: se puede entrar en sus casillas, pero no seguir. Cuentan las que están a tantas de
+  distancia como **el alcance de quien se mueve**: a Chrom (alcance 2) lo para a 2 casillas; a Sigurd y
+  Dimitri (alcance 1), a 1. Visto en el juego. Las skills que solo frenan en
+  las casillas de al lado (Obstruct) usan la misma pieza.
+- **Teletransportes**: junto a un aliado (Air Orders, Wings of Mercy), junto a quien guía a los demás
+  (Time's Gate) o en línea recta (Charge). Llegan aunque haya rivales en medio.
+  - **Warp Bubble** los impide a 4 casillas o menos. Las Divine Veins Green y Vert, en sus casillas.
+  - **Pass** se salta lo que frena el paso y lo que impide teletransportarse; True Charge, también.
+  - El juego pinta en celeste las casillas a las que solo se llega así.
+- **Emblem Celica**: por cada rival a 5 casillas o menos, puede ir a la casilla más cercana desde la que lo
+  alcanza. `TODO(verificar)`: si está ocupada, aquí no se busca otra más lejos.
+- **Junto a cada rival** (`approach`): igual que Emblem Celica; hay skills que solo miran a los rivales que ya combatieron en el
+  turno. **Junto al terreno** (`warp-terrain`): a una casilla con un aliado, una Divine Vein o que frene, o cerca de
+  ella. `TODO(verificar)`: que "frena" sea bosque y trinchera, también para quien vuela.
+- **Guiar "al activarse Canto"**: solo entonces, y sin límite de distancia.
+- **Pathfinder**: los aliados pasan por la casilla de quien lo tiene sin gastar movimiento. **Schism** lo anula.
+- **Leap** (Brio y Black Eagle Claw; página "Leap"): la unidad pasa por encima de una casilla que solo pisan los voladores (agua,
+  montaña), sin quedarse en ella y sin cruzar dos seguidas. No vale con muros ni con hielo. `TODO(verificar)`: que cueste 1, como a un
+  volador, y que la caballería cruce así un bosque.
+- **Comprobado**: 24 movimientos reales salen iguales, 4 de ellos con Bulwark o Air Orders.
+
+## 10. Canto, otra acción, Cadenza y Styles
+
+### Canto
+- Se activa después de atacar, asistir o romper un muro, no por solo moverse. **Una vez por turno**, y
+  si hay varios vale **el que da más casillas**.
+- "Rem." = las casillas que no gastó; "Dist." = las que se movió. Con Gravity valen 1, y con Stall también si la unidad tenía Movilidad +1.
+- **Sin moverse antes** (confirmado jugando): el de casillas fijas y el "Rem." sirven igual, con el tope que diga la skill. El
+  "Dist." sin "+1" se queda en 0, y **la acción acaba ahí**. Lo mismo pasa con Canto Control a alcance 2 o si no hay a dónde
+  teletransportarse.
+- **Canto Control**: con alcance 1 deja 1 casilla; con alcance 2, ninguna. Con Salvage, una más.
+- Un teletransporte en Canto no llega más lejos que las casillas de Canto. `TODO(verificar)`: que
+  tampoco pase del movimiento normal de la unidad.
+- Si algo da otra acción a la unidad, Canto espera a esa otra acción.
+- **Canto que teletransporta**: junto a un aliado, a la casilla de la que salió la unidad o dentro de un cuadro
+  a su alrededor. No gasta casillas y lo frena lo mismo que a un teletransporte. `TODO(verificar)`: con un Canto de
+  cada clase, aquí valen los dos.
+- **Asistencias con Canto**: al llegar a su casilla, la unidad puede mover a un aliado (Reposition, Swap, Smite…). No
+  cuenta como usar una asistencia.
+- **Sing/Dance con Canto** (Icy Fimbulvetr refinada, y Requiem Prayer con el Canto de otra skill): lo mismo, pero da otra acción a un aliado, una vez por turno. `TODO(verificar)`: que
+  valgan las reglas de Sing (que ya haya actuado y no lleve Sing ni Dance); el texto no lo dice.
+- **Canto Curb**: deja Canto Control a los rivales que activan Canto cerca.
+
+### Otra acción
+- La unidad vuelve a poder actuar, pero gasta otra de las 6 del equipo y primero juega el rival.
+- **Emblem Edelgard** anula las demás skills que dan otra acción a quien lleva el anillo; no los estados
+  (Perform) ni lo que le den otros.
+- Si se activan varias a la vez **solo cuenta una**, en este orden (plantilla "Galeforce notes"): Cadenza → Style → Share Spoils →
+  Share Spoils+ → las que tienen prioridad → las de skills → la del Special (Galeforce) → las de "después
+  de Canto" (Light Eternal, Perform). Las que no se usaron siguen disponibles, salvo las que dicen que
+  se gastan igual.
+- **Perform**: después de actuar, si ningún otro efecto le dio ya otra acción. Se quita de todo su
+  equipo.
+
+- **Que un rival acabe la acción de alguien** (Time's Grip): solo a quien aún no ha actuado. **Firm Canto Curb** lo impide a
+  la unidad y a sus aliados a 3 casillas, y tampoco les llega el estado que la acaba en su próximo turno.
+
+### Cadenza
+- Otro combate dentro de la misma acción, **una vez por turno y equipo**. Va después de los efectos de
+  después del combate y de quitar las penalizaciones, y antes de Canto.
+- Sin Special de área, sin Style y sin movimientos de después del combate.
+
+### Styles
+- Se elige al atacar. Cada uno dice a qué distancia ataca, desde qué turno sirve y cuántos turnos
+  descansa. Sin movimientos de después del combate ni Specials de área.
+- **Emblem Lyn**: solo con alcance 2 y desde el turno 2; a 5 casillas o menos, en sus 3 filas o 3 columnas, sin
+  moverse antes, y descansa 2 turnos (el del uso cuenta: del 2 al 4). A su Canto (Rem.) no le queda movimiento. `TODO(verificar)`: si también
+  deja sin movimiento los demás Canto.
+- **Styles de asistencia**: se eligen al asistir, no al atacar.
+  - **Yours to Climb**: su asistencia llega a 5 casillas, dentro de sus 3 filas o 3 columnas, si la unidad no se mueve. Una vez por turno, sin
+    descanso. A su Canto (Rem.) no le queda movimiento.
+  - **Song of Angels** (Improviso): además de lo normal, el aliado de al lado con más HP que ya actuó recibe otra acción. No vale
+    para quien lleva Sing o Dance, y si empatan a HP no la recibe nadie. Si la dio, el Style descansa 2 turnos, y mientras descansa la
+    unidad no recupera su propia acción con Improviso; en la acción en que lo usa, sí.
+- **Alcance 2** (estado): lo usan los de alcance 1, no sirve contra quien está al lado ni si la unidad
+  tiene otro Style, y se pierde al usarlo.
+
+## 11. Asistencias y botones
+
+### Asistencias
+- **Movimientos**: Swap, Reposition, Draw Back, Pivot, Shove y Smite. Solo se pueden usar si los dos
+  acaban en casillas libres que puedan pisar. Smite empuja 1 si la segunda está ocupada.
+- **Isolation** impide darlas y recibirlas.
+- **Sing, Dance y parecidas**: solo sobre un aliado que ya actuó y que no lleve otra igual. El anillo de
+  Byleth cuenta como llevarla. **Sobre quien aún puede actuar no sale ni la opción**, salvo en las que dicen qué le
+  hacen: Yours to Climb e Improviso le dan Perform (confirmado jugando).
+- **Conquering Fate** es un Reposition que además intercambia los efectos Bonus de los dos, también los de
+  stats que Panic no tenga invertidos.
+- **Bastones**: curar baja 1 el contador del Special. Si estaba listo y es de los que actúan al curar (Balm),
+  se activa y vuelve al máximo. Lo primero se ha visto en el juego. `TODO(verificar)`: que esa misma
+  curación no lo cargue ya otra vez.
+
+### Botones Duo y Harmonized (`data/buttons.json`)
+- Gastan una de las 6 acciones, y cada equipo usa **uno por turno** (aviso oficial). La unidad puede
+  actuar después.
+- Se usan una vez por partida, salvo los que se recargan: en los turnos impares o cada tres turnos
+  (1 y 4).
+- Mientras la unidad pueda usar un Style y no haya actuado, el botón no sale.
+- **Están los 104** (61 Duo y 43 Harmonized; textos de las tablas `DuoHero` y `HarmonizedHero`, consultadas
+  el 2026-12-23). Con el juego solo están comprobados unos pocos.
+- **Algunos piden algo** para usarse, casi siempre que la unidad ya haya combatido en el turno. La pantalla
+  dice por qué no se puede.
+- **"El aliado con más HP de los que ya actuaron"**: si empatan, nadie. Si no hay ninguno, la unidad misma
+  cuando el texto lo dice.
+- **Sigurd (Destined Duo)**: los aliados de al lado pasan todos a la vez al lado contrario. Quien no cabe
+  se queda: con un aliado a cada lado no se mueve ninguno. Si nadie puede moverse, el botón no se puede usar
+  (confirmado jugando).

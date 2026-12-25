@@ -1,0 +1,169 @@
+[
+  {
+    "id": "favor-echo",
+    "name": "Favor Echo",
+    "wikiPage": "Favor Echo",
+    "description": "Si la unidad usa un Assist de Rally o de movimiento, o es objetivo de uno, ella y el otro aliado reciben durante 1 turno Empathy y reducción a la mitad del porcentaje de las reducciones de daño en % del rival que no vienen de un Special; además, una vez por turno, los dos bajan 1 su contador de Special. Los aliados del mapa con Empathy activo hacen +5 de daño en combate. Si la unidad o algún aliado del mapa tiene Empathy activo, la unidad hace +10 de daño en combate. (El daño extra no aplica a Specials de área.)",
+    "slot": "x",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "allies"
+        },
+        "if": {
+          "type": "has-status",
+          "status": "empathy"
+        },
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "has-status",
+              "status": "empathy"
+            },
+            {
+              "type": "allies-within",
+              "status": "empathy",
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "empathy"
+          },
+          {
+            "type": "inflict-status",
+            "target": "ally",
+            "status": "empathy"
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "halves-non-special-damage-reduction"
+          },
+          {
+            "type": "inflict-status",
+            "target": "ally",
+            "status": "halves-non-special-damage-reduction"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "then": [
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -1
+          },
+          {
+            "type": "special-count",
+            "target": "ally",
+            "change": -1
+          }
+        ],
+        "limit": {
+          "times": 1,
+          "per": "turn"
+        }
+      }
+    ]
+  },
+  {
+    "id": "soaring-echo",
+    "name": "Soaring Echo",
+    "wikiPage": "Soaring Echo",
+    "description": "Los aliados de infantería y voladores a 2 casillas o menos pueden moverse a cualquier casilla a 2 o menos de la unidad.",
+    "slot": "x",
+    "exclusive": false,
+    "canUseMove": [
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "guide",
+            "who": {
+              "who": "allies",
+              "within": 2,
+              "moveTypes": [
+                "infantry",
+                "flying"
+              ]
+            },
+            "within": 2
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "id": "bridges",
+  "wikiId": "ZR004",
+  "name": "Bridges",
+  "theme": "desert",
+  "rows": [
+    "xxMW.MWM",
+    "xx11...M",
+    "1..F....",
+    "....T...",
+    "HW...F..",
+    "..F...WH",
+    "...T....",
+    "....F..1",
+    "M...11xx",
+    "MWM.WMxx"
+  ],
+  "blue": ["b2", "c2", "a4", "a3", "d1"],
+  "red": ["g9", "f9", "h7", "h8", "e10"]
+}

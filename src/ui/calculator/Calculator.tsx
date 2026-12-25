@@ -1,0 +1,183 @@
+/** Calculadora 1 contra 1: dos paneles, reglas y resultado. El estado se guarda en el navegador. */
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { NumberField } from '../components/NumberField';
+import { unitSearchOptions } from '../components/unitOptions';
+import { readStorage, writeStorage } from '../storage';
+import type { HeroPlace } from '../teams/HeroTools';
+import { withoutLost } from '../teams/Lost';
+import { SavedHeroesCard } from '../teams/SavedHeroesCard';
+import type { NamedHero } from '../teams/savedHeroes';
+import { useSavedHeroes } from '../teams/useShelf';
+import { ComparePanel } from './ComparePanel';
+import { emptyObserved, parseObserved, swapObserved, type Observed } from './compare';
+import { ResultView } from './ResultView';
+import { EmptySide, SidePanel } from './SidePanel';
+import {
+  CALC_ROLES,
+  MAX_COMBAT_DISTANCE,
+  MAX_SPACES_MOVED,
+  ROLE_NAME,
+  computeBattle,
+  emptyCalc,
+  isReadyCalc,
+  parseState,
+  putBuild,
+  resolveSide,
+  withRules,
+  type CalcContext,
+  type CalcRole,
+  type CalcState,
+  type ResolvedSide,
+  type SideState,
+} from './model';
+import { errorText } from '../engineText';
+import { t } from '../i18n';
+
+const STORAGE_KEY = 'feh-pvp-sim:calculadora';
+const OBSERVED_KEY = 'feh-pvp-sim:comparar';
+
+function loadSaved(ctx: CalcContext): CalcState {
+  return parseState(readStorage(STORAGE_KEY), ctx);
+}
+
+function tryResolve(side: SideState | null, noSupport: boolean, ctx: CalcContext): ResolvedSide | string {
+  try {
+    return side ? resolveSide(withRules(side, { noSupport }), ctx) : '';
+  } catch (e) {
+    return errorText(e);
+  }
+}
+
+/** Un héroe que llega de otra pantalla (un enlace) para ponerlo en un lado. */
+export interface SentHero {
+  readonly role: CalcRole;
+  readonly hero: NamedHero;
+}
+
+/** Lo que había en un lado antes de poner un héroe guardado. */
+type Previous = { readonly side: SideState | null; readonly text: string } | null;
+const NO_UNDO: Readonly<Record<CalcRole, Previous>> = { attacker: null, defender: null };
+
+interface Props {
+  readonly ctx: CalcContext;
+  readonly sent: SentHero | null;
+  /** Ya está puesto. */
+  readonly onTaken: () => void;
+}
+
+export function Calculator({ ctx, sent, onTaken }: Props) {
+  const [state, setState] = useState<CalcState>(() => loadSaved(ctx));
+  const [observed, setObserved] = useState<Observed>(() => parseObserved(readStorage(OBSERVED_KEY)));
+
+  useEffect(() => void writeStorage(STORAGE_KEY, state), [state]);
+  useEffect(() => void writeStorage(OBSERVED_KEY, observed), [observed]);
+
+  const heroes = useSavedHeroes(ctx);
+  const [undo, setUndo] = useState(NO_UNDO);
+  /** El de antes queda a mano, así que deshacer también se puede deshacer. */
+  const putSide = (role: CalcRole, side: SideState | null, text: string) => {
+    setUndo({ ...undo, [role]: { side: state[role], text } });
+    setState({ ...state, [role]: side });
+  };
+  const placeOf = (role: CalcRole): HeroPlace => ({
+    onPut: ({ name, build, lost }) => putSide(role, putBuild(state[role], build), t(`Placed “${name}”${withoutLost(lost)}.`, `Has puesto «${name}»${withoutLost(lost)}.`)),
+    undo: undo[role],
+    onUndo: () => undo[role] && putSide(role, undo[role].side, t('Restored what was there before.', 'Ha vuelto lo de antes.')),
+  });
+  useEffect(() => {
+    if (!sent) return;
+    placeOf(sent.role).onPut(sent.hero);
+    onTaken();
+  }, [sent]);
+
+  const unitOptions = useMemo(() => unitSearchOptions(ctx.game.units), [ctx]);
+
+  const ready = isReadyCalc(state) ? state : null;
+  const outcome = useMemo(() => ready && computeBattle(ready, ctx), [ready, ctx]);
+  const { noSupport } = state;
+  const resolved = {
+    attacker: useMemo(() => tryResolve(state.attacker, noSupport, ctx), [state.attacker, noSupport, ctx]),
+    defender: useMemo(() => tryResolve(state.defender, noSupport, ctx), [state.defender, noSupport, ctx]),
+  };
+
+  return (
+    <div class="calculator">
+      <div class="toolbar">
+        <label class="check" title={t('Summoner Duels rules: Def/Res +7 for the Range 1 unit against a Range 2 unit', 'Reglas de Summoner Duels: Def/Res +7 para la unidad de rango 1 contra una de rango 2')}>
+          <input
+            type="checkbox"
+            checked={state.summonerDuels}
+            onChange={(e) => setState({ ...state, summonerDuels: (e.target as HTMLInputElement).checked })}
+          />
+          Summoner Duels +7 Def/Res range 2
+        </label>
+        <label class="check" title={t('No merges, no Summoner Support and no flaws', 'Sin merges, sin Summoner Support y sin desventajas')}>
+          <input type="checkbox" checked={noSupport} onChange={() => setState({ ...state, noSupport: !noSupport })} />
+          Lv.40, No Support
+        </label>
+        <NumberField id="turn" label={t('Turn', 'Turno')} value={state.turn} min={1} max={99} onChange={(v) => setState({ ...state, turn: v ?? 1 })} />
+        <NumberField
+          id="spaces"
+          label={t('Spaces the attacker moved', 'Casillas que se movió el atacante')}
+          value={state.spacesMoved}
+          min={0}
+          max={MAX_SPACES_MOVED}
+          onChange={(v) => setState({ ...state, spacesMoved: v ?? 0 })}
+        />
+        <NumberField
+          id="distance"
+          label={t('Distance, if it is not the weapon’s (Style, Cadenza)', 'Distancia, si no es la del arma (Style, Cadenza)')}
+          value={state.distance}
+          min={1}
+          max={MAX_COMBAT_DISTANCE}
+          onChange={(v) => setState({ ...state, distance: v })}
+        />
+        <button
+          type="button"
+          onClick={() => {
+            setState({ ...state, attacker: state.defender, defender: state.attacker });
+            setObserved(swapObserved(observed));
+            setUndo({ attacker: undo.defender, defender: undo.attacker });
+          }}
+        >
+          {t('⇄ Swap attacker and defender', '⇄ Intercambiar atacante y defensor')}
+        </button>
+        <button
+          type="button"
+          class="secondary"
+          onClick={() => {
+            setState(emptyCalc());
+            setObserved(emptyObserved());
+            setUndo(NO_UNDO);
+          }}
+        >
+          {t('Start over', 'Empezar de nuevo')}
+        </button>
+      </div>
+
+      <div class="sides">
+        {CALC_ROLES.map((role) => {
+          const side = state[role];
+          const onChange = (next: SideState) => setState({ ...state, [role]: next });
+          const common = { role, onChange, ctx, unitOptions, heroes, place: placeOf(role) };
+          return side ? <SidePanel key={role} {...common} side={side} resolved={resolved[role]} /> : <EmptySide key={role} {...common} />;
+        })}
+      </div>
+
+      {ready && outcome ? (
+        <>
+          <ResultView
+            outcome={outcome}
+            statusName={(id) => ctx.game.statusesById.get(id)?.name ?? id}
+            skillName={(id) => ctx.game.skillsById.get(id)?.name ?? id}
+          />
+          <ComparePanel state={ready} outcome={outcome} observed={observed} onChange={setObserved} />
+        </>
+      ) : (
+        <p class="muted">{t('Choose both units to see the combat.', 'Elige las dos unidades para ver el combate.')}</p>
+      )}
+
+      <SavedHeroesCard ctx={ctx} library={heroes} targets={CALC_ROLES.map((role) => ({ ...placeOf(role), name: ROLE_NAME[role].toLowerCase() }))} />
+    </div>
+  );
+}

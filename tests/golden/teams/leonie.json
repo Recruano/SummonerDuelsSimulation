@@ -1,0 +1,106 @@
+{
+  "id": "leonie",
+  "name": "Equipo de Leonie",
+  "units": [
+    {
+      "unitId": "leonie-relentless-rays",
+      "asset": "spd",
+      "flaw": "res",
+      "merges": 4,
+      "dragonflowers": 20,
+      "resplendent": false,
+      "summonerSupport": "A",
+      "ascended": "atk",
+      "vignettes": 2,
+      "aidesEssence": true,
+      "skills": {
+        "weapon": "sunflower-bow-plus#spd",
+        "assist": "reposition",
+        "special": "moonbow",
+        "emblem": "emblem-marth",
+        "a": "atk-spd-push-3",
+        "b": "spd-def-link-3",
+        "seal": "atk-spd-solo-3",
+        "captain": "eminence"
+      }
+    },
+    {
+      "unitId": "edelgard-sharpest-claws",
+      "asset": "atk",
+      "flaw": "res",
+      "merges": 0,
+      "dragonflowers": 0,
+      "resplendent": false,
+      "summonerSupport": "none",
+      "skills": {
+        "weapon": "black-eagle-claw",
+        "assist": "swap",
+        "special": "slashing-earth",
+        "a": "world-changer",
+        "b": "patience",
+        "c": "dark-a-d-rival"
+      }
+    },
+    {
+      "unitId": "tsubasa-summoned-girl",
+      "asset": null,
+      "flaw": null,
+      "merges": 0,
+      "dragonflowers": 0,
+      "resplendent": false,
+      "summonerSupport": "none",
+      "skills": {
+        "weapon": "mirage-excalibur",
+        "assist": "reposition",
+        "special": "logic",
+        "a": "jam-session",
+        "b": "demonic-shackle",
+        "c": "ill-soar-higher"
+      }
+    },
+    {
+      "unitId": "louis-petal-knight",
+      "asset": null,
+      "flaw": null,
+      "merges": 1,
+      "dragonflowers": 0,
+      "resplendent": false,
+      "summonerSupport": "none",
+      "skills": {
+        "weapon": "bow-of-love-plus",
+        "assist": "swap",
+        "special": "ignis",
+        "b": "slick-fighter-4",
+        "c": "d-r-far-save-3"
+      }
+    },
+    {
+      "unitId": "eir-until-death",
+      "asset": null,
+      "flaw": null,
+      "merges": 0,
+      "dragonflowers": 0,
+      "resplendent": false,
+      "summonerSupport": "none",
+      "skills": {
+        "weapon": "bride-of-life",
+        "assist": "reposition",
+        "b": "s-d-detect-aerial",
+        "c": "exuberant-boost"
+      }
+    }
+  ],
+  "supports": [
+    {
+      "heroes": [
+        0,
+        1
+      ],
+      "rank": "S+",
+      "bouquet": [
+        "atk",
+        "spd"
+      ]
+    }
+  ]
+}

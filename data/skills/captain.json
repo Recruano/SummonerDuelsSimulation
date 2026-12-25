@@ -1,0 +1,1107 @@
+[
+  {
+    "id": "adroit-captain",
+    "name": "Adroit Captain",
+    "wikiPage": "Adroit Captain",
+    "description": "El capitán tiene Spd +5 en combate. El capitán y los aliados a 2 casillas o menos de él reciben este efecto: si su Spd supera la del rival, se anulan los efectos que garantizan el ataque doble del rival y los que impiden el suyo.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "spd": 5
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "within": 2
+        },
+        "if": {
+          "type": "stat-compare",
+          "stat": "spd",
+          "op": ">"
+        },
+        "then": [
+          {
+            "type": "neutralize",
+            "what": "guarantee-follow-up",
+            "of": "foe"
+          },
+          {
+            "type": "neutralize",
+            "what": "prevent-follow-up",
+            "of": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "betterment",
+    "name": "Betterment",
+    "wikiPage": "Betterment",
+    "description": "Al inicio de los turnos 2 a 5, el capitán recibe durante 1 turno el estilo Range: 2 Style y deja de ser frenado por el terreno (salvo el terreno intransitable). Range: 2 Style (solo para unidades de alcance 1): permite atacar a rivales a exactamente 2 casillas, pero no a los adyacentes; no deja pasar por casillas a 2 o menos de un rival con Bulwark activo (salvo con skills de Pass); la unidad recibe contraataque si el rival es acorazado de alcance 1, si puede contraatacar a cualquier distancia o si su alcance es igual a la distancia; no hay movimientos después del combate y el alcance de los efectos de skills cuenta como 1. No funciona si la unidad ya tiene otro estilo y se pierde tras el combate en que se usa. El estilo se elige con el botón de estilos y solo está activo mientras la unidad actúa.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "turn",
+          "op": ">=",
+          "value": 2
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "range-2-style"
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "traverse-terrain"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dauntless",
+    "name": "Dauntless",
+    "wikiPage": "Dauntless",
+    "description": "Al inicio de los turnos 2 a 5, el capitán y los aliados a 2 casillas o menos reciben durante 1 turno carga de Special +1 por ataque, y los rivales en línea recta (arriba, abajo, izquierda o derecha) del capitán reciben Guard hasta su próxima acción. Guard: carga de Special −1 por ataque en combate (solo cuenta el valor más alto; no se acumula).",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "turn",
+          "op": ">=",
+          "value": 2
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "special-cooldown-charge-plus-1"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 1
+            },
+            "status": "guard"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "decisive",
+    "name": "Decisive",
+    "wikiPage": "Decisive",
+    "description": "Si reducir en 30 la diferencia de Spd necesaria para el ataque doble permitiera al capitán hacer el ataque doble, el capitán activa Potent Follow X% en combate: X = 100 si no puede hacer ataque doble ni atacar dos veces; si puede, X = 50.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "potent-follow",
+            "percent": 50,
+            "percentNoFollowUp": 100,
+            "spdMargin": 30
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "earth-rendering",
+    "name": "Earth Rendering",
+    "wikiPage": "Earth Rendering",
+    "description": "Al inicio de los turnos 2 a 4, si el capitán está dentro de la zona de captura, la zona se mueve una casilla hacia su equipo (si es el equipo rojo, hacia arriba; si es el azul, hacia abajo).",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "turn",
+              "op": ">=",
+              "value": 2
+            },
+            {
+              "type": "turn",
+              "op": "<=",
+              "value": 4
+            },
+            {
+              "type": "flag",
+              "flag": "in-zone"
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "shift-zone"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "effulgence",
+    "name": "Effulgence",
+    "wikiPage": "Effulgence",
+    "description": "El capitán y los aliados a 2 casillas o menos de él tienen Atk/Spd +4 en combate y se anulan sus penalizaciones.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "within": 2
+        },
+        "then": [
+          {
+            "type": "neutralize-penalties"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "within": 2
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 4,
+              "spd": 4
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "eminence",
+    "name": "Eminence",
+    "wikiPage": "Eminence",
+    "description": "El capitán tiene Pathfinder: cuando un aliado pasa por su casilla, esa casilla cuenta como 0 de movimiento (si el tipo de movimiento del aliado permite pasar por ella). Además, los rivales a 3 casillas o menos del capitán tienen Def/Res −3 en combate.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "foes",
+          "within": 3
+        },
+        "then": [
+          {
+            "type": "foe-stat-penalty",
+            "stats": {
+              "def": 3,
+              "res": 3
+            }
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "pathfinder"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "enterprising",
+    "name": "Enterprising",
+    "wikiPage": "Enterprising",
+    "description": "Si el capitán inicia el combate, tiene Atk/Spd/Def/Res + (número de efectos Bonus activos en el rival × 3) durante el combate, sin contar los bonus de stats.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "terms": [
+                  {
+                    "count": "bonus-effects",
+                    "who": "foe",
+                    "percent": 300
+                  }
+                ]
+              },
+              "spd": {
+                "terms": [
+                  {
+                    "count": "bonus-effects",
+                    "who": "foe",
+                    "percent": 300
+                  }
+                ]
+              },
+              "def": {
+                "terms": [
+                  {
+                    "count": "bonus-effects",
+                    "who": "foe",
+                    "percent": 300
+                  }
+                ]
+              },
+              "res": {
+                "terms": [
+                  {
+                    "count": "bonus-effects",
+                    "who": "foe",
+                    "percent": 300
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "erosion",
+    "name": "Erosion",
+    "wikiPage": "Erosion",
+    "description": "Mientras el capitán está en combate, los efectos Savior de los rivales no se activan. Cuando se activa el Savior de un rival, ese rival tiene Def/Res −4 en ese combate y no puede contraatacar.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "foes"
+        },
+        "if": {
+          "type": "flag",
+          "flag": "savior",
+          "who": "foe"
+        },
+        "then": [
+          {
+            "type": "foe-stat-penalty",
+            "stats": {
+              "def": 4,
+              "res": 4
+            }
+          },
+          {
+            "type": "prevent-counter",
+            "target": "foe"
+          }
+        ]
+      }
+    ],
+    "savior": {
+      "prevents": {
+        "who": "foes"
+      }
+    }
+  },
+  {
+    "id": "fault",
+    "name": "Fault",
+    "wikiPage": "Fault",
+    "description": "En combate, el capitán hace X de daño extra y los aliados a 3 casillas o menos hacen el 50 % de X. X = la mayor suma de penalizaciones entre el rival del combate y los rivales a 2 casillas o menos de él (no se aplica a los Specials de área).",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "penalty": "total",
+                  "who": "foe",
+                  "among": {
+                    "within": 2
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "allies",
+          "within": 3
+        },
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "penalty": "total",
+                  "who": "foe",
+                  "among": {
+                    "within": 2
+                  },
+                  "percent": 50
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "flash-of-steel",
+    "name": "Flash of Steel",
+    "wikiPage": "Flash of Steel",
+    "description": "Si el capitán inicia el combate, hace su ataque doble antes del contraataque del rival. El capitán y los aliados a 2 casillas o menos reciben en combate: se anulan los efectos que dan carga de Special +X al rival o le quitan carga a la unidad (−X).",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "desperation"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "within": 2
+        },
+        "then": [
+          {
+            "type": "neutralize-special-charge",
+            "what": "bonus",
+            "of": "foe"
+          },
+          {
+            "type": "neutralize-special-charge",
+            "what": "penalty",
+            "of": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "flyting-talent",
+    "name": "Flyting Talent",
+    "wikiPage": "Flyting Talent",
+    "description": "Al inicio de los turnos 2 a 5, el capitán recibe Rally Spectrum durante 1 turno: Atk/Spd/Def/Res +5 en combate y, si su ataque puede activar su Special, su contador de Special baja X antes de su primer ataque (X = 1 si puede atacar dos veces o si tiene el Special acelerado; si no, X = 2).",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "turn",
+          "op": ">=",
+          "value": 2
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "rally-spectrum"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "headlong-rush",
+    "name": "Headlong Rush",
+    "wikiPage": "Headlong Rush",
+    "description": "Al inicio de los turnos 2 a 5, el capitán recibe Charge y Canto (1) durante 1 turno. Charge: puede moverse hasta 3 casillas en línea recta (no atraviesa rivales, terreno bloqueado ni efectos tipo Obstruct; cuenta como movimiento por teletransporte). Canto (1): tras atacar, usar un Assist o destruir una estructura, puede moverse 1 casilla más (una vez por turno, sin atacar ni asistir; solo cuenta el valor más alto).",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "turn",
+          "op": ">=",
+          "value": 2
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "charge"
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "canto-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "heavy-burden",
+    "name": "Heavy Burden",
+    "wikiPage": "Heavy Burden",
+    "description": "Si el capitán usa un Assist de Rally o de movimiento, o es objetivo de uno, después del movimiento los rivales de alcance 2 que estén en línea recta del capitán o del otro aliado reciben Gravity (solo pueden mover 1 casilla). Una vez por turno.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 1,
+              "range": 2,
+              "around": "both"
+            },
+            "status": "gravity"
+          }
+        ],
+        "limit": {
+          "times": 1,
+          "per": "turn",
+          "ifReached": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "impregnable",
+    "name": "Impregnable",
+    "wikiPage": "Impregnable",
+    "description": "Al inicio de los turnos 2 a 5, el capitán recibe Assign Decoy durante 1 turno: si un rival con su mismo alcance inicia combate contra un aliado a 2 casillas o menos del capitán, el capitán se interpone (Savior). Solo si el capitán no tiene ya una skill de Savior.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "turn",
+          "op": ">=",
+          "value": 2
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "assign-decoy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mass-confusion",
+    "name": "Mass Confusion",
+    "wikiPage": "Mass Confusion",
+    "description": "El capitán tiene Atk +5 en combate. Al inicio de los turnos 2 a 5, cada rival que esté al lado de otro rival recibe Atk/Def/Res −7 hasta su próxima acción.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 5
+            }
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "turn",
+          "op": ">=",
+          "value": 2
+        },
+        "then": [
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "foes",
+              "besideOwn": 1
+            },
+            "stats": {
+              "atk": 7,
+              "def": 7,
+              "res": 7
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "might-of-myriads",
+    "name": "Might of Myriads",
+    "wikiPage": "Might of Myriads",
+    "description": "El capitán tiene Atk/Spd/Def/Res +6 en combate y puede contraatacar a cualquier distancia; ninguna de las dos cosas aplica cuando se activa su propio Savior.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "not",
+          "condition": {
+            "type": "flag",
+            "flag": "savior"
+          }
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 6,
+              "spd": 6,
+              "def": 6,
+              "res": 6
+            }
+          },
+          {
+            "type": "counter-any-range"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "perfect-order",
+    "name": "Perfect Order",
+    "wikiPage": "Perfect Order",
+    "description": "El capitán y los aliados a 2 casillas o menos tienen Atk/Def +5 en combate, y en sus combates se desactivan las skills (suyas y del rival) que cambian el orden de los ataques.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "within": 2
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 5,
+              "def": 5
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "within": 2
+        },
+        "then": [
+          {
+            "type": "disable-priority-changes"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "piercing-cold",
+    "name": "Piercing Cold",
+    "wikiPage": "Piercing Cold",
+    "description": "Al inicio de los turnos 2 a 5, si el capitán está a 6 casillas o menos de algún rival, los rivales más cercanos a él y los que estén a 2 casillas o menos de ellos reciben Spd −7 y Frozen hasta su próxima acción. Frozen: la unidad necesita X más de diferencia de Spd para su ataque doble y su rival X menos (X = 10 + diferencia de Def × 2 si el rival tiene más Def; si no, X = 10). Se acumula con efectos parecidos.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "turn",
+              "op": ">=",
+              "value": 2
+            },
+            {
+              "type": "foes-within",
+              "distance": 6,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "stats": {
+              "spd": 7
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "frozen"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quick-draw",
+    "name": "Quick Draw",
+    "wikiPage": "Quick Draw",
+    "description": "El equipo del capitán actúa primero en cada turno (salvo que el rival también tenga Quick Draw). Al inicio de los turnos 2 y 4, el rival tiene una acción menos.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "moves-first"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "turn",
+              "op": "=",
+              "value": 2
+            },
+            {
+              "type": "turn",
+              "op": "=",
+              "value": 4
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "fewer-actions",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rallying-cry-captain-skill",
+    "name": "Rallying Cry",
+    "wikiPage": "Rallying Cry (Captain Skill)",
+    "description": "Al inicio de los turnos 2 a 5, el capitán y los aliados a 2 casillas o menos reciben Atk/Spd/Def/Res +6 durante 1 turno.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "turn",
+          "op": ">=",
+          "value": 2
+        },
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "stats": {
+              "atk": 6,
+              "spd": 6,
+              "def": 6,
+              "res": 6
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reversal",
+    "name": "Reversal",
+    "wikiPage": "Reversal",
+    "description": "El capitán tiene Atk +5 en combate. El capitán y los aliados a 2 casillas o menos reciben: el rival tiene en combate una penalización en cada stat igual al doble de su bonus actual en ese stat (cada stat por separado).",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 5
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "within": 2
+        },
+        "then": [
+          {
+            "type": "foe-stat-penalty",
+            "stats": {
+              "atk": {
+                "terms": [
+                  {
+                    "bonus": "atk",
+                    "who": "foe",
+                    "percent": 200
+                  }
+                ]
+              },
+              "spd": {
+                "terms": [
+                  {
+                    "bonus": "spd",
+                    "who": "foe",
+                    "percent": 200
+                  }
+                ]
+              },
+              "def": {
+                "terms": [
+                  {
+                    "bonus": "def",
+                    "who": "foe",
+                    "percent": 200
+                  }
+                ]
+              },
+              "res": {
+                "terms": [
+                  {
+                    "bonus": "res",
+                    "who": "foe",
+                    "percent": 200
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "secret-maneuver",
+    "name": "Secret Maneuver",
+    "wikiPage": "Secret Maneuver",
+    "description": "En los combates del capitán, se desactivan las skills de todos los rivales menos el que está en combate. Al inicio de los turnos 2 a 5, todos los aliados bajan 1 su contador de Special.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "disable-ally-skills"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "turn",
+          "op": ">=",
+          "value": 2
+        },
+        "then": [
+          {
+            "type": "special-count",
+            "target": {
+              "who": "allies",
+              "withUnit": true
+            },
+            "change": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "storm-of-blows",
+    "name": "Storm of Blows",
+    "wikiPage": "Storm of Blows",
+    "description": "En los combates del capitán se anulan los bonus del rival. El capitán y los aliados a 2 casillas o menos tienen ataque doble garantizado.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "neutralize-bonuses"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "within": 2
+        },
+        "then": [
+          {
+            "type": "guarantee-follow-up"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tandem-form",
+    "name": "Tandem Form",
+    "wikiPage": "Tandem Form",
+    "description": "El capitán tiene Atk/Spd +4 en combate. Al inicio de los turnos 2 a 5, el capitán y los aliados a 2 casillas o menos pueden moverse durante 1 turno a cualquier casilla al lado de un aliado que esté a 2 casillas o menos.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 4,
+              "spd": 4
+            }
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "turn",
+          "op": ">=",
+          "value": 2
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "air-orders"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tenderhearted",
+    "name": "Tenderhearted",
+    "wikiPage": "Tenderhearted",
+    "description": "Al inicio de los turnos 2 a 5, el capitán recibe Perform y Empathy durante 1 turno. Perform: después de actuar (y de usar Canto, si lo usa), la unidad puede actuar otra vez y recupera Canto; no se activa si otro efecto ya le dio otra acción, y al activarse se quita Perform al resto del equipo; no se da a unidades con Sing o Dance. Empathy: Atk/Spd/Def/Res + el número de tipos distintos de efectos Bonus y Penalty (sin contar bonus ni penalizaciones de stats) activos en los dos equipos, hasta 7.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "turn",
+          "op": ">=",
+          "value": 2
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "perform"
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "empathy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "toxic-remedy",
+    "name": "Toxic Remedy",
+    "wikiPage": "Toxic Remedy",
+    "description": "Al inicio de los turnos 2 a 5, el capitán recibe Dosage y Bulwark durante 1 turno. Dosage: Atk/Spd/Def/Res +5 en combate y recupera 10 HP después del combate; si un rival intenta copiar y anular sus efectos Bonus (como hace Essence Drain), se impide y se anulan los Bonus de ese rival. Bulwark: los rivales de alcance 1 no pueden pasar por las casillas adyacentes al capitán, y los de alcance 2 no pueden pasar a 2 casillas o menos de él (salvo con skills de Pass).",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "turn",
+          "op": ">=",
+          "value": 2
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "dosage"
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "bulwark"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "turmoil",
+    "name": "Turmoil",
+    "wikiPage": "Turmoil",
+    "description": "Al inicio de cada turno, el capitán puede moverse 1 casilla más (ese turno; no se acumula). Dentro de la zona de captura, el capitán cuenta como dos héroes para los puntos.",
+    "slot": "captain",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "mobility-increased"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "counts-twice"
+          }
+        ]
+      }
+    ]
+  }
+]

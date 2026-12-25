@@ -1,0 +1,20 @@
+{
+  "id": "mountain-pass",
+  "wikiId": "ZR013",
+  "name": "Mountain Pass",
+  "theme": "grass",
+  "rows": [
+    "xx##M..M",
+    "xx......",
+    "WW......",
+    "....M..M",
+    "MM..T...",
+    "...T..MM",
+    "M..M....",
+    "......WW",
+    "......xx",
+    "M..M##xx"
+  ],
+  "blue": ["b1", "a2", "a3", "b2", "c1"],
+  "red": ["g10", "h9", "h8", "g9", "f10"]
+}

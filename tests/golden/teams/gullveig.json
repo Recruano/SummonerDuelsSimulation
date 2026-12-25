@@ -1,0 +1,95 @@
+{
+  "id": "gullveig",
+  "name": "Equipo de Gullveig",
+  "units": [
+    {
+      "unitId": "gullveig-seer-reborn",
+      "asset": "atk",
+      "flaw": "def",
+      "merges": 0,
+      "dragonflowers": 0,
+      "resplendent": false,
+      "summonerSupport": "none",
+      "engageMerges": 3,
+      "skills": {
+        "weapon": "reforged-seer",
+        "assist": "reposition",
+        "special": "light-eternal",
+        "emblem": "emblem-corrin",
+        "a": "atk-spd-verse",
+        "b": "demonic-shackle",
+        "c": "shadow-shift-x",
+        "captain": "toxic-remedy"
+      }
+    },
+    {
+      "unitId": "elincia-serene-heart",
+      "asset": "spd",
+      "flaw": "res",
+      "merges": 0,
+      "dragonflowers": 0,
+      "resplendent": false,
+      "summonerSupport": "none",
+      "skills": {
+        "weapon": "royal-frost-bow",
+        "assist": "swap",
+        "special": "waning-shot",
+        "a": "certain-blow",
+        "b": "a-s-taker-quell",
+        "c": "spirit-of-crimea"
+      }
+    },
+    {
+      "unitId": "rhea-the-final-child",
+      "asset": null,
+      "flaw": null,
+      "merges": 0,
+      "dragonflowers": 0,
+      "resplendent": false,
+      "summonerSupport": "none",
+      "skills": {
+        "weapon": "solitary-breath",
+        "assist": "swap",
+        "special": "rite-of-rising",
+        "a": "a-d-r-slam",
+        "b": "distant-breath",
+        "c": "d-r-tenet-imbue"
+      }
+    },
+    {
+      "unitId": "alfred-joyous-snowdrop",
+      "asset": null,
+      "flaw": null,
+      "merges": 0,
+      "dragonflowers": 4,
+      "resplendent": false,
+      "summonerSupport": "none",
+      "skills": {
+        "weapon": "snow-fit-lance",
+        "assist": "swap",
+        "special": "flame-wall",
+        "emblem": "emblem-ike",
+        "a": "self-mastery",
+        "b": "pair-up-4",
+        "c": "s-d-twin-p-save"
+      }
+    },
+    {
+      "unitId": "ivy-icy-insight",
+      "asset": null,
+      "flaw": null,
+      "merges": 0,
+      "dragonflowers": 0,
+      "resplendent": false,
+      "summonerSupport": "none",
+      "skills": {
+        "weapon": "full-bloom-scroll",
+        "assist": "reposition",
+        "special": "logic",
+        "a": "pure-obsession",
+        "b": "s-r-detect-aerial",
+        "c": "s-r-crux-con"
+      }
+    }
+  ]
+}

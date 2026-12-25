@@ -1,0 +1,11 @@
+{
+  // Motor de batalla: solo la librería estándar de JavaScript.
+  // Sin "DOM" ni tipos de Node: si el motor usa window, document,
+  // localStorage, fs, etc., la verificación de tipos falla.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["src/engine/**/*"]
+}

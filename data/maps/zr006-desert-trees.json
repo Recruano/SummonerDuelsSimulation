@@ -1,0 +1,20 @@
+{
+  "id": "desert-trees",
+  "wikiId": "ZR006",
+  "name": "Desert Trees",
+  "theme": "desert",
+  "rows": [
+    "xxF...FW",
+    "xx.....F",
+    "F..F#...",
+    ".....W..",
+    ".T.F....",
+    "....F.T.",
+    "..W.....",
+    "...#F..F",
+    "F.....xx",
+    "WF...Fxx"
+  ],
+  "blue": ["a4", "a3", "b2", "c1", "d1"],
+  "red": ["h7", "h8", "g9", "f10", "e10"]
+}

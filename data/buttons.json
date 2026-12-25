@@ -1,0 +1,3974 @@
+[
+  {
+    "unitId": "alear-gifted-dragons",
+    "description": "Quita todos los efectos Penalty de la unidad y los aliados a 3 casillas o menos y les da durante 1 turno dos efectos en combate: neutralizar los bonus del rival y bajar a la mitad sus reducciones de daño en % que no vengan de un Special. Se recarga cada tres turnos.",
+    "recharge": "every-third-turn",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "neutralize-effects",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "kind": "penalty"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "neutralize-bonuses"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "halves-non-special-damage-reduction"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "alexandra-sterling-silver",
+    "description": "Baja 4 el contador de Special de la unidad, que puede actuar otra vez y, si ya había activado Canto, volver a activarlo.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -4
+          },
+          {
+            "type": "another-action",
+            "target": "unit"
+          },
+          {
+            "type": "renew-canto",
+            "target": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "alfonse-askran-duo",
+    "description": "Baja 2 el contador de Special de la unidad y de los aliados de infantería que estén en las 3 filas y las 3 columnas centradas en ella.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -2
+          },
+          {
+            "type": "special-count",
+            "target": {
+              "who": "allies",
+              "area": [
+                3,
+                3
+              ],
+              "moveTypes": [
+                "infantry"
+              ]
+            },
+            "change": -2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "alm-for-others-sake",
+    "description": "Da Resonance: Blades a la unidad y los aliados de sus mismos juegos. Además, puede actuar otra vez, y volver a activar Canto si ya lo había hecho, el aliado de sus mismos juegos con más HP de los que ya hayan actuado, esté donde esté (si no hay ninguno, la unidad; si hay empate, nadie).",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true,
+              "orUnit": true
+            }
+          },
+          {
+            "type": "renew-canto",
+            "target": {
+              "who": "allies",
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true,
+              "orUnit": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "alm-lovebird-duo",
+    "description": "Quita todos los efectos Penalty, cura 30 HP y da Atk/Spd +6 durante 1 turno a la unidad y a los aliados que estén en las 5 filas y las 5 columnas centradas en ella.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "neutralize-effects",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "area": [
+                5,
+                5
+              ]
+            },
+            "kind": "penalty"
+          },
+          {
+            "type": "heal",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "area": [
+                5,
+                5
+              ]
+            },
+            "amount": 30
+          },
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "area": [
+                5,
+                5
+              ]
+            },
+            "stats": {
+              "atk": 6,
+              "spd": 6
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "altina-cross-time-duo",
+    "description": "Da Resonance: Blades a la unidad y los aliados de sus mismos juegos, y Vantage a la unidad.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "vantage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "anna-twice-the-anna",
+    "description": "Da Resonance: Blades y Resonance: Shields a la unidad y los aliados de sus mismos juegos y les cura 99 HP. Baja 5 el contador de Special de la unidad.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-shields"
+          },
+          {
+            "type": "heal",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "amount": 99
+          },
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "ash-divergent-brides",
+    "description": "Da Reflex durante 1 turno a la unidad y los aliados a 2 casillas o menos y pone Divine Vein (Stone) durante 2 turnos en su casilla y en las que estén a 2 o menos.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "reflex"
+          },
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-stone",
+            "area": {
+              "within": 2
+            },
+            "turns": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "askr-renewed-gods",
+    "description": "Da Atk/Spd/Def/Res +6 durante 1 turno a la unidad y los aliados a 2 casillas o menos y les baja 1 el contador de Special. Se recarga cada tres turnos.",
+    "recharge": "every-third-turn",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "stats": {
+              "atk": 6,
+              "spd": 6,
+              "def": 6,
+              "res": 6
+            }
+          },
+          {
+            "type": "special-count",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "change": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "ayra-together-in-tea",
+    "description": "Quita todos los efectos Penalty de la unidad y los aliados de sus mismos juegos y les da durante 1 turno Atk/Spd +6, Resonance: Blades y 1 casilla más de movimiento.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "neutralize-effects",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "kind": "penalty"
+          },
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "stats": {
+              "atk": 6,
+              "spd": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "mobility-increased"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "azura-hatari-duet",
+    "description": "Da Resonance: Blades a la unidad y los aliados de sus mismos juegos. Puede actuar otra vez el aliado de sus mismos juegos con más HP de los que estén a 2 casillas o menos y ya hayan actuado (si hay empate, nadie).",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "baldr-eternal-shimmer",
+    "description": "Da Drain Cancel y Cancel Affinity durante 1 turno a la unidad y los aliados a 3 casillas o menos. Si lleva su arma exclusiva, vuelven a estar disponibles los efectos de esa arma que descansan 2 turnos o que su equipo solo puede usar una vez por partida.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "drain-cancel"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "cancel-affinity"
+          },
+          {
+            "type": "renew-uses",
+            "target": "unit",
+            "of": "weapon"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "baldr-new-years-elite",
+    "description": "Quita todos los efectos Penalty de la unidad y los aliados a 3 casillas o menos y les da durante 1 turno Atk/Spd/Def/Res +6, Fringe Bonus y Cancel Affinity.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "neutralize-effects",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "kind": "penalty"
+          },
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "stats": {
+              "atk": 6,
+              "spd": 6,
+              "def": 6,
+              "res": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "fringe-bonus"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "cancel-affinity"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "byleth-cheer-power",
+    "description": "Da Resonance: Blades y Resonance: Shields a la unidad y los aliados de sus mismos juegos, y pone Divine Vein (Vert) durante 2 turnos en su casilla y en las que estén a 3 o menos.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-shields"
+          },
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-vert",
+            "area": {
+              "within": 3
+            },
+            "turns": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "byleth-fell-stars-duo",
+    "description": "Da Desperation a la unidad y los aliados a 2 casillas o menos. Se recarga cada tres turnos.",
+    "recharge": "every-third-turn",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "desperation"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "byleth-frosty-professors",
+    "description": "Da durante 1 turno a la unidad y los aliados a 2 casillas o menos Def/Res +6, Hexblade y un 80 % menos de daño de los Specials de área. La unidad anula además la efectividad contra acorazados.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "stats": {
+              "def": 6,
+              "res": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "reduce-aoe-damage"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "hexblade"
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "neutralize-effective-against-armored"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "caeda-sea-blossom-pair",
+    "description": "Da Resonance: Blades a la unidad y los aliados de sus mismos juegos. Puede actuar otra vez el aliado de sus mismos juegos con más HP de los que estén a 2 casillas o menos y ya hayan actuado (si hay empate, nadie).",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "catria-azure-wing-pair",
+    "description": "Da durante 1 turno a la unidad y los aliados de sus mismos juegos Resonance: Blades, Desperation y el ataque doble garantizado si inician el combate.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "desperation"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "guaranteed-follow-ups"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "celica-sunlit-priestesses",
+    "description": "Quita todos los efectos Penalty de la unidad y los aliados de sus mismos juegos, les cura 40 HP y les da Resonance: Blades durante 1 turno. Se recarga cada tres turnos.",
+    "recharge": "every-third-turn",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "neutralize-effects",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "kind": "penalty"
+          },
+          {
+            "type": "heal",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "amount": 40
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "celica-with-grace",
+    "description": "Da Resonance: Blades a la unidad y los aliados de sus mismos juegos. Además, puede actuar otra vez, y volver a activar Canto si ya lo había hecho, el aliado de sus mismos juegos con más HP de los que ya hayan actuado, esté donde esté (si no hay ninguno, la unidad; si hay empate, nadie).",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true,
+              "orUnit": true
+            }
+          },
+          {
+            "type": "renew-canto",
+            "target": {
+              "who": "allies",
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true,
+              "orUnit": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "chloe-spring-wings",
+    "description": "Baja 2 el contador de Special de la unidad y los aliados de sus mismos juegos y les da Resonance: Blades e Incited.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "special-count",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "change": -2
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "incited"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "chrom-fate-defying-duo",
+    "description": "Deja Atk/Spd/Def/Res −5 hasta su próxima acción en la unidad y los aliados a 2 casillas o menos y les da Grand Strategy. Además, durante 1 turno el rival de la unidad no puede hacer el ataque doble.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "stats": {
+              "atk": 5,
+              "spd": 5,
+              "def": 5,
+              "res": 5
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "grand-strategy"
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "foe-cannot-follow-up"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "cordelia-unyielding-snow",
+    "description": "Da durante 1 turno Atk/Spd +6, Resonance: Blades y Treachery a la unidad y los aliados de sus mismos juegos.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "stats": {
+              "atk": 6,
+              "spd": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "treachery"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "corrin-nightfall-ninja-act",
+    "description": "La unidad puede actuar otra vez. Solo se puede usar si la unidad ya combatió este turno.",
+    "if": {
+      "type": "flag",
+      "flag": "fought"
+    },
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "corrin-young-kinship",
+    "description": "Durante 1 turno, los rivales de la unidad y los aliados a 3 casillas o menos necesitan 10 más de diferencia de Spd para hacer el ataque doble. Pone Divine Vein (Water) durante 2 turnos en su casilla y en las que estén a 3 o menos.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "spd-difference-foe-follow-up-plus-10"
+          },
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-water",
+            "area": {
+              "within": 3
+            },
+            "turns": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "dagr-new-year-jotnar",
+    "description": "Da Atk/Spd/Def/Res +6 y Pathfinder durante 1 turno a la unidad y a los aliados que estén en las 5 filas y las 5 columnas centradas en ella.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "area": [
+                5,
+                5
+              ]
+            },
+            "stats": {
+              "atk": 6,
+              "spd": 6,
+              "def": 6,
+              "res": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "area": [
+                5,
+                5
+              ]
+            },
+            "status": "pathfinder"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "dimitri-dual-idealists",
+    "description": "Da Resonance: Blades durante 1 turno a la unidad y los aliados a 2 casillas o menos. Además, puede actuar otra vez, y volver a activar Canto si ya lo había hecho, el aliado con más HP de los que estén a 2 casillas o menos y ya hayan actuado (si no hay ninguno, la unidad; si hay empate, nadie).",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true,
+              "orUnit": true
+            }
+          },
+          {
+            "type": "renew-canto",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true,
+              "orUnit": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "dorothea-twilit-harmony",
+    "description": "Da Resonance: Shields a la unidad y los aliados de sus mismos juegos. Puede actuar otra vez el aliado de sus mismos juegos con más HP de los que estén a 2 casillas o menos y ya hayan actuado (si hay empate, nadie).",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-shields"
+          },
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "duma-strength-and-love",
+    "description": "Quita todos los efectos Penalty, cura 30 HP y permite neutralizar en combate los bonus del rival durante 1 turno a la unidad y a los aliados que estén en las 5 filas y las 5 columnas centradas en ella.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "neutralize-effects",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "area": [
+                5,
+                5
+              ]
+            },
+            "kind": "penalty"
+          },
+          {
+            "type": "heal",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "area": [
+                5,
+                5
+              ]
+            },
+            "amount": 30
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "area": [
+                5,
+                5
+              ]
+            },
+            "status": "neutralize-bonuses"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "edelgard-beyond-bounds",
+    "description": "Da Resonance: Shields durante 1 turno a la unidad y los aliados a 2 casillas o menos. Además, puede actuar otra vez, y volver a activar Canto si ya lo había hecho, el aliado con más HP de los que estén a 2 casillas o menos y ya hayan actuado (si no hay ninguno, la unidad; si hay empate, nadie).",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "resonance-shields"
+          },
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true,
+              "orUnit": true
+            }
+          },
+          {
+            "type": "renew-canto",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true,
+              "orUnit": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "edelgard-promising-path",
+    "description": "La unidad puede actuar otra vez y, si ya había activado Canto, puede volver a activarlo. Solo se puede usar si la unidad ya combatió este turno.",
+    "if": {
+      "type": "flag",
+      "flag": "fought"
+    },
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          },
+          {
+            "type": "renew-canto",
+            "target": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "edelgard-sun-empresses",
+    "description": "Da durante 1 turno Atk +6, Resonance: Shields y Bonus Doubler a la unidad y los aliados de sus mismos juegos.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "stats": {
+              "atk": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-shields"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "bonus-doubler"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "eirika-spring-company",
+    "description": "Da Resonance: Blades a la unidad y los aliados de sus mismos juegos. A los rivales más cercanos y a los que estén a 2 casillas o menos de ellos les deja Atk/Spd/Def/Res −7, Sabotage y Share Spoils+ hasta su próxima acción.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "stats": {
+              "atk": 7,
+              "spd": 7,
+              "def": 7,
+              "res": 7
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "sabotage"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "share-spoils-plus"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "eirika-twin-refulgence",
+    "description": "Da Dodge a la unidad y a los aliados que estén en las 3 filas y las 3 columnas centradas en ella. Se recarga en los turnos impares.",
+    "recharge": "odd-turns",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "area": [
+                3,
+                3
+              ]
+            },
+            "status": "dodge"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "elincia-hearts-of-purity",
+    "description": "Da Bulwark durante 1 turno a la unidad y los aliados a 2 casillas o menos y pone Divine Vein (Stone) durante 2 turnos en su casilla y en las que estén a 2 o menos.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "bulwark"
+          },
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-stone",
+            "area": {
+              "within": 2
+            },
+            "turns": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "elise-sweetheart-royals",
+    "description": "Da Dominance a la unidad y los aliados a 2 casillas o menos y deja Def/Res −7 hasta su próxima acción en los rivales que estén en las 3 filas o las 3 columnas centradas en ella.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "dominance"
+          },
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 3
+            },
+            "stats": {
+              "def": 7,
+              "res": 7
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "ephraim-dynastic-duo",
+    "description": "La unidad y los aliados de infantería o acorazados a 2 casillas o menos pueden moverse 1 casilla más este turno.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2,
+              "moveTypes": [
+                "infantry",
+                "armored"
+              ]
+            },
+            "status": "mobility-increased"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "fir-dual-warriors",
+    "description": "Da Resonance: Blades durante 1 turno a la unidad y los aliados de sus mismos juegos y les baja 2 el contador de Special. Los efectos del Special de la unidad que solo se activan una vez por turno vuelven a estar disponibles (los de su anillo, no).",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "special-count",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "change": -2
+          },
+          {
+            "type": "renew-uses",
+            "target": "unit",
+            "of": "special"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "fjorm-gleaming-ice-pair",
+    "description": "Pone Divine Vein (Ice) durante 2 turnos en su casilla y en las que estén a 2 o menos, salvo donde haya un rival o un muro.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-ice",
+            "area": {
+              "within": 2
+            },
+            "turns": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "fortuna-snowy-feathers",
+    "description": "Si hay un único aliado con más HP que los demás entre los que estén a 2 casillas o menos y ya hayan actuado, puede actuar otra vez, volver a activar Canto si ya lo había hecho, y recibe Goddess of Fate, Atk Liberate y Spd Liberate durante 1 turno.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true
+            }
+          },
+          {
+            "type": "renew-canto",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true
+            },
+            "status": "goddess-of-fate"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true
+            },
+            "status": "atk-liberate"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true
+            },
+            "status": "spd-liberate"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "freyja-parallel-hearts",
+    "description": "A los rivales que estén en las 5 filas o las 5 columnas centradas en ella les quita dos efectos Bonus (los primeros de su lista; no los bonus de stats) y les deja Frozen y Discord.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "neutralize-effects",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 5
+            },
+            "kind": "bonus",
+            "count": 2
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 5
+            },
+            "status": "frozen"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 5
+            },
+            "status": "discord"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "goldmary-coy-beach-divas",
+    "description": "Da durante 1 turno Def/Res +6, Resonance: Shields, Bonus Doubler y Bulwark a la unidad y los aliados de sus mismos juegos.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "stats": {
+              "def": 6,
+              "res": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-shields"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "bonus-doubler"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "bulwark"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "gullveig-glittering-sunlight",
+    "description": "La unidad puede actuar otra vez. Solo se puede usar si la unidad ya combatió este turno.",
+    "if": {
+      "type": "flag",
+      "flag": "fought"
+    },
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "gullveig-hidden-in-time",
+    "description": "La unidad puede actuar otra vez y recupera 40 HP. Solo se puede usar si la unidad ya combatió este turno.",
+    "if": {
+      "type": "flag",
+      "flag": "fought"
+    },
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          },
+          {
+            "type": "heal",
+            "target": "unit",
+            "amount": 40
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "hapi-eternal-sunlit-pair",
+    "description": "Baja 1 el contador de Special de la unidad, que recibe Incited durante 1 turno y puede moverse 1 casilla más este turno. Se recarga cada tres turnos.",
+    "recharge": "every-third-turn",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -1
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "mobility-increased"
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "incited"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "hector-dressed-up-duo",
+    "description": "Quita 20 HP a los rivales que estén en las 3 columnas centradas en la unidad.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "damage",
+            "target": {
+              "who": "foes",
+              "area": [
+                19,
+                3
+              ]
+            },
+            "amount": 20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "hector-into-the-fray",
+    "description": "Da Resonance: Shields a la unidad y los aliados de sus mismos juegos. Además, puede actuar otra vez, y volver a activar Canto si ya lo había hecho, el aliado de sus mismos juegos con más HP de los que ya hayan actuado, esté donde esté (si no hay ninguno, la unidad; si hay empate, nadie).",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-shields"
+          },
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true,
+              "orUnit": true
+            }
+          },
+          {
+            "type": "renew-canto",
+            "target": {
+              "who": "allies",
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true,
+              "orUnit": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "heidrun-sisters-of-healing",
+    "description": "Baja 1 el contador de Special de la unidad y de los aliados que estén en las 3 filas o las 3 columnas centradas en ella, y pone en todas esas casillas Divine Vein (Green) durante 2 turnos.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "special-count",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "rowsColumns": 3
+            },
+            "change": -1
+          },
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-green",
+            "area": {
+              "rowsColumns": 3
+            },
+            "turns": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "hilda-deers-two-piece",
+    "description": "Deja Atk −7 e Isolation hasta su próxima acción en los rivales que estén en las 3 filas o las 3 columnas centradas en la unidad. Se recarga cada tres turnos.",
+    "recharge": "every-third-turn",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 3
+            },
+            "stats": {
+              "atk": 7
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 3
+            },
+            "status": "isolation"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "hilda-skyward-wings",
+    "description": "Da Resonance: Blades a la unidad y a los aliados de sus mismos juegos, y deja Frozen y Share Spoils+ en los rivales más cercanos y en los que estén a 2 casillas o menos de ellos hasta su próxima acción.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "frozen"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "share-spoils-plus"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "hinoka-fair-pirate-pair",
+    "description": "La unidad y los aliados voladores que estén en las 3 filas o las 3 columnas centradas en ella reciben Atk/Spd +6 y pueden moverse 1 casilla más este turno. Deja Gravity en los rivales de esa zona que ataquen a distancia, salvo los voladores.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "rowsColumns": 3,
+              "moveTypes": [
+                "flying"
+              ]
+            },
+            "stats": {
+              "atk": 6,
+              "spd": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "rowsColumns": 3,
+              "moveTypes": [
+                "flying"
+              ]
+            },
+            "status": "mobility-increased"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 3,
+              "moveTypes": [
+                "infantry",
+                "armored",
+                "cavalry"
+              ],
+              "families": [
+                "bow",
+                "dagger",
+                "tome",
+                "staff"
+              ]
+            },
+            "status": "gravity"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "idunn-dragonkin-duo",
+    "description": "Da durante 1 turno Def/Res +6 a la unidad y a los aliados que estén en las 5 filas y las 5 columnas centradas en ella, y anula la efectividad contra dragones y contra acorazados que les afecte.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "area": [
+                5,
+                5
+              ]
+            },
+            "stats": {
+              "def": 6,
+              "res": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "area": [
+                5,
+                5
+              ]
+            },
+            "status": "neutralize-effective-against-dragons"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "area": [
+                5,
+                5
+              ]
+            },
+            "status": "neutralize-effective-against-armored"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "igrene-sworn-protectors",
+    "description": "Da Resonance: Blades, Treachery y Desperation a la unidad y los aliados de sus mismos juegos.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "treachery"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "desperation"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "ike-close-knit-siblings",
+    "description": "A los rivales que estén en las 5 filas o las 5 columnas centradas en la unidad les deja Atk/Spd −7 y Guard hasta su próxima acción y les sube 2 el contador de Special.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 5
+            },
+            "stats": {
+              "atk": 7,
+              "spd": 7
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 5
+            },
+            "status": "guard"
+          },
+          {
+            "type": "special-count",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 5
+            },
+            "change": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "ike-zealous-inheritors",
+    "description": "Da Resonance: Shields a la unidad y los aliados de sus mismos juegos. Además, puede actuar otra vez, y volver a activar Canto si ya lo había hecho, el aliado de sus mismos juegos con más HP de los que ya hayan actuado, esté donde esté (si no hay ninguno, la unidad; si hay empate, nadie).",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-shields"
+          },
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true,
+              "orUnit": true
+            }
+          },
+          {
+            "type": "renew-canto",
+            "target": {
+              "who": "allies",
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true,
+              "orUnit": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "ingrid-cordial-teatime",
+    "description": "La unidad puede moverse 1 casilla más este turno, y ella y los aliados de sus mismos juegos reciben Resonance: Blades y Empathy durante 1 turno. Se recarga cada tres turnos.",
+    "recharge": "every-third-turn",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "mobility-increased"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "empathy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "ivy-flurry-embrace",
+    "description": "Da Resonance: Blades y Resonance: Shields a la unidad y los aliados de sus mismos juegos, y pone Divine Vein (Haze) durante 2 turnos en las casillas de los rivales más cercanos y en las que estén a 2 o menos de ellas.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-shields"
+          },
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-haze",
+            "area": {
+              "closestFoes": 2
+            },
+            "turns": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "julia-brides-of-light",
+    "description": "Da Empathy durante 1 turno a la unidad y los aliados a 2 casillas o menos y les baja 1 el contador de Special. Se recarga cada tres turnos.",
+    "recharge": "every-third-turn",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "empathy"
+          },
+          {
+            "type": "special-count",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "change": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "kagero-bond-unwavering",
+    "description": "Baja 1 el contador de Special de la unidad, que durante 1 turno neutraliza en combate los bonus del rival y puede moverse 1 casilla más. Se recarga cada tres turnos.",
+    "recharge": "every-third-turn",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -1
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "mobility-increased"
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "neutralize-bonuses"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "karla-spring-reveries",
+    "description": "Baja 2 el contador de Special de la unidad y los aliados de sus mismos juegos y les da durante 1 turno Atk +6 y Resonance: Blades.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "special-count",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "change": -2
+          },
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "stats": {
+              "atk": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "kurt-light-seekers",
+    "description": "La unidad puede actuar otra vez y, si ya había activado Canto, puede volver a activarlo. Si lleva su arma exclusiva, puede volver a usar el Style de esa arma. Solo se puede usar si la unidad ya combatió este turno.",
+    "if": {
+      "type": "flag",
+      "flag": "fought"
+    },
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          },
+          {
+            "type": "renew-canto",
+            "target": "unit"
+          },
+          {
+            "type": "renew-uses",
+            "target": "unit",
+            "of": "style"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "laegjarn-flame-and-frost",
+    "description": "La unidad puede actuar otra vez. Solo se puede usar si la unidad ya combatió este turno.",
+    "if": {
+      "type": "flag",
+      "flag": "fought"
+    },
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "leif-destined-scions",
+    "description": "Da durante 1 turno a la unidad y los aliados de sus mismos juegos Resonance: Blades, Desperation y el ataque doble garantizado si inician el combate.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "desperation"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "guaranteed-follow-ups"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "lif-undying-ties-duo",
+    "description": "Quita a los rivales a 3 casillas o menos 10 HP más la mitad de los HP que les falten a los aliados a 3 casillas o menos (máximo 40), y les deja Atk/Spd −7 hasta su próxima acción.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "damage",
+            "target": {
+              "who": "foes",
+              "within": 3
+            },
+            "amount": {
+              "base": 10,
+              "terms": [
+                {
+                  "missingHp": "allies",
+                  "among": {
+                    "within": 3
+                  },
+                  "percent": 50
+                }
+              ],
+              "max": 40
+            }
+          },
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "foes",
+              "within": 3
+            },
+            "stats": {
+              "atk": 7,
+              "spd": 7
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "linde-bound-by-fate",
+    "description": "Da durante 1 turno Resonance: Blades, Dodge y carga de Special +1 por golpe a la unidad y los aliados de sus mismos juegos.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "dodge"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "special-cooldown-charge-plus-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "lucina-shadows-of-fate",
+    "description": "La unidad puede actuar otra vez y, si ya había activado Canto, puede volver a activarlo. Solo se puede usar si la unidad ya combatió este turno.",
+    "if": {
+      "type": "flag",
+      "flag": "fought"
+    },
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          },
+          {
+            "type": "renew-canto",
+            "target": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "lyn-earth-and-sky",
+    "description": "Da Resonance: Blades a la unidad y los aliados de sus mismos juegos o con Laws of Sacae. Puede actuar otra vez, y volver a activar Canto si ya lo había hecho, el que más HP tenga de esos aliados y ya haya actuado (si hay empate, nadie).",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true,
+              "orStatus": [
+                "laws-of-sacae"
+              ]
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true,
+              "orStatus": [
+                "laws-of-sacae"
+              ]
+            }
+          },
+          {
+            "type": "renew-canto",
+            "target": {
+              "who": "allies",
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true,
+              "orStatus": [
+                "laws-of-sacae"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "lyn-glitters-of-hope",
+    "description": "Da Resonance: Blades a la unidad y los aliados de sus mismos juegos. Además, puede actuar otra vez, y volver a activar Canto si ya lo había hecho, el aliado de sus mismos juegos con más HP de los que ya hayan actuado, esté donde esté (si no hay ninguno, la unidad; si hay empate, nadie).",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true,
+              "orUnit": true
+            }
+          },
+          {
+            "type": "renew-canto",
+            "target": {
+              "who": "allies",
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true,
+              "orUnit": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "lyn-ninja-friend-duo",
+    "description": "La unidad puede actuar otra vez. Solo se puede usar si la unidad ya combatió este turno.",
+    "if": {
+      "type": "flag",
+      "flag": "fought"
+    },
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "lyon-esteemed-royals",
+    "description": "Termina la acción de los rivales en su misma fila o columna que aún no hayan actuado. Los que ya hayan actuado la perderán en su próximo turno, después de sus efectos de inicio de turno.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "end-action",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 1,
+              "acted": false
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 1,
+              "spent": true
+            },
+            "status": "action-ends-after-start-of-turn"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "lysithea-gifted-students",
+    "description": "Da durante 1 turno Atk +6, Resonance: Blades y Bonus Doubler a la unidad y los aliados de sus mismos juegos.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "stats": {
+              "atk": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "bonus-doubler"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "marisa-willful-blades",
+    "description": "La unidad puede moverse 1 casilla más este turno. Da Resonance: Blades durante 1 turno a la unidad y los aliados de sus mismos juegos, a quienes el terreno deja de frenar. Se recarga cada tres turnos.",
+    "recharge": "every-third-turn",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "mobility-increased"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "traverse-terrain"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "mark-winds-of-hope",
+    "description": "A los rivales que estén en las 3 filas o las 3 columnas centradas en la unidad les deja Isolation y Guard y les sube 2 el contador de Special.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 3
+            },
+            "status": "isolation"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 3
+            },
+            "status": "guard"
+          },
+          {
+            "type": "special-count",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 3
+            },
+            "change": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "marth-love-and-courage",
+    "description": "Puede actuar otra vez el aliado con más HP de los que estén a 2 casillas o menos y ya hayan actuado (si hay empate, nadie). Durante 1 turno recibe Potent Follow y neutraliza en combate los bonus del rival.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true
+            },
+            "status": "potent-follow"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true
+            },
+            "status": "neutralize-bonuses"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "marth-royal-altean-duo",
+    "description": "Da Atk/Spd/Def/Res +3 y Bonus Doubler durante este turno a los aliados acorazados y voladores que estén en las 3 filas centradas en la unidad.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "area": [
+                3,
+                19
+              ],
+              "moveTypes": [
+                "armored",
+                "flying"
+              ]
+            },
+            "stats": {
+              "atk": 3,
+              "spd": 3,
+              "def": 3,
+              "res": 3
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "area": [
+                3,
+                19
+              ],
+              "moveTypes": [
+                "armored",
+                "flying"
+              ]
+            },
+            "status": "bonus-doubler"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "marth-timeless-warmth",
+    "description": "Da Resonance: Blades, Fringe Bonus y Atk Liberate a la unidad y a los aliados de sus mismos juegos durante 1 turno. Se recarga cada tres turnos.",
+    "recharge": "every-third-turn",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "fringe-bonus"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "atk-liberate"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "mia-harmonic-blades",
+    "description": "Da Resonance: Blades a la unidad y los aliados de sus mismos juegos. Se recarga cada tres turnos.",
+    "recharge": "every-third-turn",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "micaiah-beyond-conflict",
+    "description": "Da Resonance: Blades a la unidad y los aliados de sus mismos juegos. Además, puede actuar otra vez, y volver a activar Canto si ya lo había hecho, el aliado de sus mismos juegos con más HP de los que ya hayan actuado, esté donde esté (si no hay ninguno, la unidad; si hay empate, nadie).",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true,
+              "orUnit": true
+            }
+          },
+          {
+            "type": "renew-canto",
+            "target": {
+              "who": "allies",
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true,
+              "orUnit": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "micaiah-dawn-winds-duo",
+    "description": "Da Dominance a la unidad y a los aliados que estén en las 3 columnas centradas en ella, y deja Def/Res −7 hasta su próxima acción en los rivales de esas columnas.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "area": [
+                19,
+                3
+              ]
+            },
+            "status": "dominance"
+          },
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "foes",
+              "area": [
+                19,
+                3
+              ]
+            },
+            "stats": {
+              "def": 7,
+              "res": 7
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "myrrh-spring-harmony",
+    "description": "Da Resonance: Blades durante 1 turno a la unidad y los aliados de sus mismos juegos, cuyos rivales no pueden hacer el ataque doble. La unidad anula además la efectividad contra voladores.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "foe-cannot-follow-up"
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "neutralize-effective-against-flying"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "nagi-hopeful-eternity",
+    "description": "Quita todos los efectos Penalty de la unidad y los aliados de sus mismos juegos, les cura 30 HP y les da durante 1 turno Atk/Res +6, Resonance: Shields, Warp Bubble y la anulación de la efectividad contra dragones.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "neutralize-effects",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "kind": "penalty"
+          },
+          {
+            "type": "heal",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "amount": 30
+          },
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "stats": {
+              "atk": 6,
+              "res": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-shields"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "neutralize-effective-against-dragons"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "warp-bubble"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "nephenee-festival-harmony",
+    "description": "Quita todos los efectos Penalty de la unidad y los aliados de sus mismos juegos y les da durante 1 turno Atk/Spd +6, Resonance: Blades y 1 casilla más de movimiento.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "neutralize-effects",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "kind": "penalty"
+          },
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "stats": {
+              "atk": 6,
+              "spd": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "mobility-increased"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "nina-shadowy-figures",
+    "description": "La unidad puede moverse 1 casilla más este turno. Deja Atk/Spd/Def/Res −7 y Panic hasta su próxima acción en los rivales que estén en su misma fila o columna o que tengan algún efecto Penalty. Se recarga cada tres turnos.",
+    "recharge": "every-third-turn",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "mobility-increased"
+          },
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 1
+            },
+            "stats": {
+              "atk": 7,
+              "spd": 7,
+              "def": 7,
+              "res": 7
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 1
+            },
+            "status": "panic"
+          },
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "foes",
+              "hasPenalty": true
+            },
+            "stats": {
+              "atk": 7,
+              "spd": 7,
+              "def": 7,
+              "res": 7
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "hasPenalty": true
+            },
+            "status": "panic"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "palla-sisterly-trio",
+    "description": "La unidad y los aliados voladores que tenga al lado pueden moverse 1 casilla más este turno. Se recarga en los turnos impares.",
+    "recharge": "odd-turns",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "mobility-increased"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "within": 1,
+              "moveTypes": [
+                "flying"
+              ]
+            },
+            "status": "mobility-increased"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "peony-alfar-dream-duo",
+    "description": "El aliado con más HP de los que tenga al lado puede actuar otra vez (si hay empate, nadie). Durante 1 turno recibe Atk/Spd/Def/Res +3 y puede moverse junto a cualquier aliado a 2 casillas o menos.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "within": 1,
+              "mostHp": true
+            }
+          },
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "within": 1,
+              "mostHp": true
+            },
+            "stats": {
+              "atk": 3,
+              "spd": 3,
+              "def": 3,
+              "res": 3
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "within": 1,
+              "mostHp": true
+            },
+            "status": "air-orders"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "plumeria-spring-dance",
+    "description": "Da Resonance: Blades durante 1 turno a la unidad y los aliados de sus mismos juegos. Si la unidad no ha combatido este turno, puede actuar otra vez y volver a activar Canto si ya lo había hecho.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "if": {
+          "type": "not",
+          "condition": {
+            "type": "flag",
+            "flag": "fought"
+          }
+        },
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          },
+          {
+            "type": "renew-canto",
+            "target": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "rhea-aura-of-love",
+    "description": "Durante 1 turno, la unidad y los aliados a 2 casillas o menos neutralizan en combate los bonus del rival. Pone Divine Vein (Stone) durante 2 turnos en su casilla y en las que estén a 2 o menos.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "neutralize-bonuses"
+          },
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-stone",
+            "area": {
+              "within": 2
+            },
+            "turns": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "robin-vessels-of-fate",
+    "description": "Da Rally Spectrum y Dual Strike a la unidad y a los aliados que estén en las 7 filas y las 7 columnas centradas en ella.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "area": [
+                7,
+                7
+              ]
+            },
+            "status": "rally-spectrum"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "area": [
+                7,
+                7
+              ]
+            },
+            "status": "dual-strike"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "roy-blazing-bachelors",
+    "description": "Da durante 1 turno Def/Res +6, Resonance: Shields y Treachery a la unidad y los aliados de sus mismos juegos.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "stats": {
+              "def": 6,
+              "res": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-shields"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "treachery"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "sanaki-dawnsworn-ninja",
+    "description": "La unidad puede actuar otra vez. Solo se puede usar si la unidad ya combatió este turno.",
+    "if": {
+      "type": "flag",
+      "flag": "fought"
+    },
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "seidr-times-goddesses",
+    "description": "Da durante 1 turno Time's Gate y carga de Special +1 por golpe a la unidad y a los aliados a 4 casillas o menos.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 4
+            },
+            "status": "times-gate"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 4
+            },
+            "status": "special-cooldown-charge-plus-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "shamir-heartbeats-united",
+    "description": "Deja Gravity en los rivales de su misma fila o columna y Feud en los que estén en las 5 filas o las 5 columnas centradas en la unidad.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 1
+            },
+            "status": "gravity"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 5
+            },
+            "status": "feud"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "sharena-pillars-of-peace",
+    "description": "La unidad puede actuar otra vez y, si ya había activado Canto, volver a activarlo. Solo se puede usar si ya actuó y algún aliado a 3 casillas o menos combatió este turno.",
+    "if": {
+      "type": "all",
+      "of": [
+        {
+          "type": "flag",
+          "flag": "acted"
+        },
+        {
+          "type": "allies-within",
+          "distance": 3,
+          "fought": true,
+          "op": ">=",
+          "count": 1
+        }
+      ]
+    },
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          },
+          {
+            "type": "renew-canto",
+            "target": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "sigurd-destined-duo",
+    "description": "Los aliados que tenga al lado pasan todos a la vez a la casilla del lado contrario de la unidad. Quien no quepa se queda donde está. Se recarga en los turnos impares.",
+    "recharge": "odd-turns",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "across",
+            "target": {
+              "who": "allies",
+              "within": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "sigurd-honorable-nobles",
+    "description": "Baja 2 el contador de Special de la unidad y los aliados a 2 casillas o menos y les da Gallop.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "special-count",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "change": -2
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "gallop"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "sonya-dazzling-rabbits",
+    "description": "Baja 2 el contador de Special de la unidad y los aliados de sus mismos juegos y les da durante 1 turno Atk +6 y Resonance: Blades.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "special-count",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "change": -2
+          },
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "stats": {
+              "atk": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "sothis-bound-spirit-duo",
+    "description": "Da Null Follow-Up a la unidad y los aliados a 2 casillas o menos, y baja 1 el contador de Special de los que lo tengan en su máximo. Se recarga en los turnos impares.",
+    "recharge": "odd-turns",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "null-follow-up"
+          },
+          {
+            "type": "special-count",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2,
+              "specialAtMax": true
+            },
+            "change": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "tana-soothing-warmth",
+    "description": "Da Resonance: Blades a la unidad y los aliados de sus mismos juegos. Puede actuar otra vez el aliado de sus mismos juegos con más HP de los que estén a 2 casillas o menos y ya hayan actuado (si hay empate, nadie).",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "thorr-sun-kissed-gods",
+    "description": "Deja Gravity en los rivales que estén en su misma fila o columna y quita todos los efectos Bonus de los rivales que estén en las 5 filas o las 5 columnas centradas en ella (con Panic, los bonus de stats no se quitan).",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 1
+            },
+            "status": "gravity"
+          },
+          {
+            "type": "neutralize-effects",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 5
+            },
+            "kind": "bonus"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "tiki-bridal-reflections",
+    "description": "Da durante 1 turno Resonance: Shields a la unidad y los aliados de sus mismos juegos, que en combate neutralizan los bonus del rival y sus propias penalizaciones. Se recarga cada tres turnos.",
+    "recharge": "every-third-turn",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-shields"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "neutralize-bonuses"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "neutralize-penalties"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "tiki-harmonic-hope",
+    "description": "Da Resonance: Blades a la unidad y los aliados de sus mismos juegos. Puede actuar otra vez el aliado de sus mismos juegos con más HP de los que estén a 2 casillas o menos y ya hayan actuado (si hay empate, nadie).",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-blades"
+          },
+          {
+            "type": "another-action",
+            "target": {
+              "who": "allies",
+              "within": 2,
+              "spent": true,
+              "mostHp": true,
+              "sameTitles": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "veronica-harmonic-pirates",
+    "description": "Da Resonance: Shields a la unidad y los aliados de sus mismos juegos. Se recarga cada tres turnos.",
+    "recharge": "every-third-turn",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "sameTitles": true
+            },
+            "status": "resonance-shields"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "veyle-sister-dragons",
+    "description": "Da durante 1 turno a la unidad y los aliados a 3 casillas o menos Divinely Inspiring, Reflex y el ataque doble garantizado en combate.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "divinely-inspiring"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "reflex"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "guaranteed-follow-ups-during-combat"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unitId": "ymir-seasons-of-life",
+    "description": "Quita todos los efectos Penalty de la unidad y los aliados a 2 casillas o menos y les cura 20 HP. Se recarga en los turnos impares.",
+    "recharge": "odd-turns",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "neutralize-effects",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "kind": "penalty"
+          },
+          {
+            "type": "heal",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "amount": 20
+          }
+        ]
+      }
+    ]
+  }
+]

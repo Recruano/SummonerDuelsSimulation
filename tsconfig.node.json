@@ -1,0 +1,10 @@
+{
+  // Pruebas y configuración de Vite (se ejecutan en Node).
+  // Sin "DOM": el motor que importan las pruebas tampoco puede usarlo.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": ["vite.config.ts", "tests/**/*"]
+}

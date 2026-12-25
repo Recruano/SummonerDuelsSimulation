@@ -1,0 +1,20 @@
+{
+  // Opciones comunes. Cada parte del proyecto tiene su propio tsconfig:
+  //   tsconfig.engine.json -> motor (sin DOM: no puede usar APIs del navegador)
+  //   tsconfig.app.json    -> interfaz (con DOM y Preact)
+  //   tsconfig.node.json   -> pruebas y configuración de Vite (con Node)
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  }
+}

@@ -1,0 +1,505 @@
+[
+  {
+    "id": "swap",
+    "name": "Swap",
+    "wikiPage": "Swap",
+    "description": "La unidad y el aliado objetivo intercambian sus casillas.",
+    "slot": "assist",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "assistKind": "movement",
+    "effects": [
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "assist-move",
+            "move": "swap"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "swap-gait",
+    "name": "Swap Gait",
+    "wikiPage": "Swap Gait",
+    "description": "La unidad y el aliado objetivo intercambian sus casillas. Si la unidad usó un Assist en este turno, activa Canto (1).",
+    "slot": "assist",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "infantry",
+      "armored"
+    ],
+    "assistKind": "movement",
+    "effects": [
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "assist-move",
+            "move": "swap"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "if": {
+          "type": "flag",
+          "flag": "used-assist"
+        },
+        "then": [
+          {
+            "type": "canto",
+            "spaces": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reposition",
+    "name": "Reposition",
+    "wikiPage": "Reposition",
+    "description": "El aliado objetivo se mueve al lado opuesto de la unidad.",
+    "slot": "assist",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "assistKind": "movement",
+    "effects": [
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "assist-move",
+            "move": "reposition"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rally-speed",
+    "name": "Rally Speed",
+    "wikiPage": "Rally Speed",
+    "description": "El aliado objetivo recibe Spd +4 durante 1 turno.",
+    "slot": "assist",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "assistKind": "rally",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "as": "used"
+        },
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": "ally",
+            "stats": {
+              "spd": 4
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "harsh-command-plus",
+    "name": "Harsh Command+",
+    "wikiPage": "Harsh Command+",
+    "description": "Anula los efectos Penalty del aliado objetivo (penalizaciones y estados negativos que duran hasta su próxima acción) y convierte en bonus sus penalizaciones de stats.",
+    "slot": "assist",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "assistKind": "other",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "as": "used"
+        },
+        "then": [
+          {
+            "type": "penalties-to-bonuses",
+            "target": "ally"
+          },
+          {
+            "type": "neutralize-effects",
+            "target": "ally",
+            "kind": "penalty"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "conquering-fate",
+    "name": "Conquering Fate",
+    "wikiPage": "Conquering Fate",
+    "description": "Mueve al aliado objetivo al lado opuesto de la unidad. La unidad puede actuar otra vez y queda (con su compañero de Pair Up) con Isolation; la unidad y el objetivo reciben Change of Fate durante 1 turno, bajan 1 su contador de Special e intercambian sus efectos Bonus (cada uno recibe los del otro). Una vez por turno. No copia los bonus de stats invertidos por Panic.",
+    "slot": "assist",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "assistKind": "movement",
+    "effects": [
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "assist-move",
+            "move": "reposition"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "as": "used"
+        },
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "isolation"
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "change-of-fate"
+          },
+          {
+            "type": "inflict-status",
+            "target": "ally",
+            "status": "change-of-fate"
+          },
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -1
+          },
+          {
+            "type": "special-count",
+            "target": "ally",
+            "change": -1
+          },
+          {
+            "type": "share-bonuses",
+            "from": "unit",
+            "to": "ally",
+            "stats": true
+          },
+          {
+            "type": "share-bonuses",
+            "from": "ally",
+            "to": "unit",
+            "stats": true
+          }
+        ],
+        "limit": {
+          "times": 1,
+          "per": "turn"
+        }
+      }
+    ]
+  },
+  {
+    "id": "yours-to-climb",
+    "name": "Yours to Climb",
+    "wikiPage": "Yours to Climb",
+    "description": "Si el aliado objetivo ya actuó, puede actuar otra vez y recupera Canto; si todavía puede actuar, recibe Perform durante 1 turno. Además recibe Draconic Hex y 1 casilla más de movimiento durante 1 turno (no se acumula). Después de su Canto, si la unidad usó un Assist en este turno, puede actuar otra vez y recupera Canto (una vez por turno). Puede usar el estilo Yours to Climb Style: puede usar Assists sobre aliados a 5 casillas o menos y sobre los que estén dentro de las 3 filas o 3 columnas centradas en ella sin importar la distancia; con este estilo no puede moverse, su Canto restante cuenta como 0 y solo se puede usar una vez por turno. No sirve sobre aliados con Sing o Dance; cuenta como Sing o Dance.",
+    "slot": "assist",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "assistKind": "refresh",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "as": "used"
+        },
+        "then": [
+          {
+            "type": "another-action",
+            "target": "ally"
+          },
+          {
+            "type": "renew-canto",
+            "target": "ally"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "as": "used"
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "isAlly": true,
+              "canAct": true
+            },
+            "status": "perform"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "as": "used"
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "ally",
+            "status": "draconic-hex"
+          },
+          {
+            "type": "inflict-status",
+            "target": "ally",
+            "status": "mobility-increased"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "after-acting"
+        ],
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "flag",
+              "flag": "canto"
+            },
+            {
+              "type": "flag",
+              "flag": "used-assist"
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          },
+          {
+            "type": "renew-canto",
+            "target": "unit"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "style",
+            "name": "Yours to Climb",
+            "assist": true,
+            "from": 1,
+            "to": 5,
+            "rowsColumns": 3,
+            "still": true,
+            "rest": 0
+          }
+        ]
+      }
+    ]
+  }
+]

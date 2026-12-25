@@ -1,0 +1,95 @@
+{
+  "id": "sigurd",
+  "name": "Equipo de Sigurd",
+  "units": [
+    {
+      "unitId": "sigurd-legacy-of-justice",
+      "asset": "atk",
+      "flaw": "res",
+      "merges": 0,
+      "dragonflowers": 3,
+      "resplendent": false,
+      "summonerSupport": "none",
+      "skills": {
+        "weapon": "sacred-ambition",
+        "assist": "swap",
+        "special": "crusaders-heir",
+        "a": "a-d-rival-break",
+        "b": "no-risk",
+        "c": "shadow-shift-x",
+        "seal": "atk-spd-solo-3",
+        "captain": "betterment"
+      }
+    },
+    {
+      "unitId": "elise-sincere-sister",
+      "asset": null,
+      "flaw": null,
+      "merges": 0,
+      "dragonflowers": 0,
+      "resplendent": false,
+      "summonerSupport": "none",
+      "skills": {
+        "weapon": "budding-staff",
+        "assist": "ice-lock-plus",
+        "special": "windfire-charm",
+        "emblem": "emblem-micaiah",
+        "a": "atk-spd-aria",
+        "b": "spd-res-shackle",
+        "c": "budding-flower"
+      }
+    },
+    {
+      "unitId": "baldr-eternal-shimmer",
+      "asset": "spd",
+      "flaw": "def",
+      "merges": 0,
+      "dragonflowers": 0,
+      "resplendent": false,
+      "summonerSupport": "none",
+      "skills": {
+        "weapon": "godly-infusions",
+        "assist": "reposition",
+        "special": "wind-edge",
+        "a": "heavens-ethos",
+        "b": "demonic-force",
+        "c": "strat-assault-4"
+      }
+    },
+    {
+      "unitId": "jormungandr-dormant-god",
+      "asset": null,
+      "flaw": null,
+      "merges": 0,
+      "dragonflowers": 0,
+      "resplendent": false,
+      "summonerSupport": "none",
+      "skills": {
+        "weapon": "serpents-fang",
+        "assist": "swap",
+        "special": "armored-flare",
+        "emblem": "emblem-ike",
+        "a": "relax",
+        "b": "iron-fighter",
+        "c": "d-r-briar-f-save"
+      }
+    },
+    {
+      "unitId": "corrin-of-fates",
+      "asset": null,
+      "flaw": null,
+      "merges": 2,
+      "dragonflowers": 0,
+      "resplendent": false,
+      "summonerSupport": "none",
+      "skills": {
+        "weapon": "sword-of-fate",
+        "assist": "swap",
+        "special": "torrential-roar",
+        "a": "torrential-boost",
+        "b": "pair-up-4",
+        "c": "s-r-briar-m-save"
+      }
+    }
+  ]
+}

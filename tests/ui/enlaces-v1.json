@@ -1,0 +1,417 @@
+{
+  "leonie": {
+    "code": "1.eJxdkr1u3TAMhV8lYMeKwM3PC3To1q2j4YG2aJs1LbmkfJ28fSD5AgECDZIIivzOoTooEOD3_0P2_BT56Q_nJAyh60DbEY2VU1F2R6MPh9CBH2nSfLLhkE_c9fAfvkcIYLxnlyI5QYAt5zTkEwLwNihvuJGVBQJQWdH3iPvhC75CgHqJPKFKWmvg9pXjWfMjxJskTiNDH97Cyy3Ar-tp6-tX3Zr4Ep770AFH1pksoi9kO3vBUels_IPSuCLTrNyCtc5Je92UfJE0I1-stwBnNo04LpRmNgiwU5GGESCSrUgY0eROCn24tXWBNKgKUvwYyAn92LacOOIsphVjE6OZkd9HUhkO-26g5lnGxvCPNnR2v-KRt5xkrMLGVSuIqKJnMlxkXtigr301H-K4cyHFNcm8lKY9n5gn1HznNrkv7TIncbgUuMq44lQfseFbbYqGExk63RlfoX-YLIZHKqIYmaphHQwmkVsLmfibpIc_jnXehceCxCak9Y-8HwMbpYJDzl6grxq6W3gO8PdnrXuZWufd933_CeUX5RE",
+    "share": {
+      "kind": "team",
+      "team": {
+        "name": "Equipo de Leonie",
+        "units": [
+          {
+            "unitId": "leonie-relentless-rays",
+            "asset": "spd",
+            "flaw": "res",
+            "merges": 4,
+            "dragonflowers": 20,
+            "resplendent": false,
+            "summonerSupport": "A",
+            "ascended": "atk",
+            "vignettes": 2,
+            "aidesEssence": true,
+            "skills": {
+              "weapon": "sunflower-bow-plus#spd",
+              "assist": "reposition",
+              "special": "moonbow",
+              "emblem": "emblem-marth",
+              "a": "atk-spd-push-3",
+              "b": "spd-def-link-3",
+              "seal": "atk-spd-solo-3",
+              "captain": "eminence"
+            }
+          },
+          {
+            "unitId": "edelgard-sharpest-claws",
+            "asset": "atk",
+            "flaw": "res",
+            "merges": 0,
+            "dragonflowers": 0,
+            "resplendent": false,
+            "summonerSupport": "none",
+            "skills": {
+              "weapon": "black-eagle-claw",
+              "assist": "swap",
+              "special": "slashing-earth",
+              "a": "world-changer",
+              "b": "patience",
+              "c": "dark-a-d-rival"
+            }
+          },
+          {
+            "unitId": "tsubasa-summoned-girl",
+            "asset": null,
+            "flaw": null,
+            "merges": 0,
+            "dragonflowers": 0,
+            "resplendent": false,
+            "summonerSupport": "none",
+            "skills": {
+              "weapon": "mirage-excalibur",
+              "assist": "reposition",
+              "special": "logic",
+              "a": "jam-session",
+              "b": "demonic-shackle",
+              "c": "ill-soar-higher"
+            }
+          },
+          {
+            "unitId": "louis-petal-knight",
+            "asset": null,
+            "flaw": null,
+            "merges": 1,
+            "dragonflowers": 0,
+            "resplendent": false,
+            "summonerSupport": "none",
+            "skills": {
+              "weapon": "bow-of-love-plus",
+              "assist": "swap",
+              "special": "ignis",
+              "b": "slick-fighter-4",
+              "c": "d-r-far-save-3"
+            }
+          },
+          {
+            "unitId": "eir-until-death",
+            "asset": null,
+            "flaw": null,
+            "merges": 0,
+            "dragonflowers": 0,
+            "resplendent": false,
+            "summonerSupport": "none",
+            "skills": {
+              "weapon": "bride-of-life",
+              "assist": "reposition",
+              "b": "s-d-detect-aerial",
+              "c": "exuberant-boost"
+            }
+          }
+        ],
+        "supports": [
+          {
+            "heroes": [
+              0,
+              1
+            ],
+            "rank": "S+",
+            "bouquet": [
+              "atk",
+              "spd"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "todo": {
+    "code": "1.eJxFj81NAzEQhVtZPY7MSM4SxJkacrR8cOIJsdZrr2xHq1SBEAVQABXwc0pq4U4JaDcBNKcZPc37Po0KwunJRnd6b74-n5vvl8e35vjqpKnJpeMHSGvY0HOxPlbufHwAadi8sVHY2dyt0whS88CGLNYd2Il1MLRQdEtYgWBrB0KWAkIZHGhBLS3ojvSSFLXGkCKNICl64SxBYg1SCmd7KFNf2cdtSKNkXqeRh7AvV_MbZBlS8dWnCEKfUpxxIP06SM-9zXV3rucyOB72Zcc3ZwZ2suXgYzcd1H-mpJAuJ-l9lLgRGFpSqwj3v_gXlVlLTSqTgDKk9bRhdT1D_yWNMeYHpI509g",
+    "share": {
+      "kind": "team",
+      "team": {
+        "name": "Ñandú 弓 🏹 «de todo»",
+        "units": [
+          {
+            "unitId": "alm-saint-king",
+            "asset": "atk",
+            "flaw": "res",
+            "merges": 10,
+            "dragonflowers": 5,
+            "resplendent": true,
+            "summonerSupport": "S",
+            "ascended": "spd",
+            "vignettes": 2,
+            "aidesEssence": true,
+            "pairUp": {
+              "atk": 4,
+              "def": 2
+            },
+            "engageMerges": 7,
+            "skills": {
+              "weapon": "arcane-darkbow",
+              "a": "already-dead"
+            }
+          },
+          null,
+          {
+            "unitId": "leonie-relentless-rays",
+            "asset": "spd",
+            "flaw": "res",
+            "merges": 4,
+            "dragonflowers": 20,
+            "resplendent": false,
+            "summonerSupport": "A",
+            "ascended": "atk",
+            "vignettes": 2,
+            "aidesEssence": true,
+            "skills": {
+              "weapon": "sunflower-bow-plus#spd",
+              "assist": "reposition",
+              "special": "moonbow",
+              "emblem": "emblem-marth",
+              "a": "atk-spd-push-3",
+              "b": "spd-def-link-3",
+              "seal": "atk-spd-solo-3",
+              "captain": "eminence"
+            }
+          },
+          null,
+          null
+        ],
+        "supports": [
+          {
+            "heroes": [
+              0,
+              2
+            ],
+            "rank": "S+",
+            "bouquet": [
+              "spd",
+              "res"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "duelo": {
+    "code": "1.eJxllMGS4ygMhl-lizOqykz3K-wT7DGVgwzCVgeQR8Jx5-2nIEkn21s-2CUDv6T_E0cXnXdJNgUVKeb80e3YSJ13hNoWd_K__NH982fjVd4ivf3L86bR-ePR2fiETDOGK0iCz80aB-qHGAalCFgmbizVeWc7rs67oJthJDVYiNX5g3cIEZQvmGFSwrPzrgooW_-yBaPsYAunBl_OO2xnsDWCSRZ4H_snao20UG3u5A_-fZzZ-m4lcyd_dJTZCIxrIO1vGxUe3bTFyHUGa5iS844DQZZwhjVv5rzbucbEShAW1NJ7UqZMBQoHZFxe0kFl7OmuEZQMbMFwzuT8t0TKspO6U09nwhwVqJFWzL22Um75zBLzFbimzViqjQpWsUcLezpAcaZR9kJ4oWpAbZG-NFKRygGSaPfAWVNsgGa45QYfozf96UmO5Wn05lO0bHXGGhWiaMHaYJY4TCRdqTaDhHV-WohapJubMio9m8JnGgln7D6xSoXE83KDKYLCpIwKCQwvdGtEEFWuHZ2EjQZ9tovGR-Sp2USVamPMoII3bl5ik4g1592KrLCt8NF3fkuWu6T_3VWH8gB43nK-EM9gRApKk2jtOSgl0ZniiP80IfeaHuY9q7-V8kLEhdToxZYnEj-ZPtyK-eIASoXi9WnVDeNu1T1y8O93oGtgBCOlSrD0WR2ZyxUzJBVrMMn-7N-OdYC-SBu9C6QNucKUxyoEg4ZnUvizUc6DZFZu3YigXAh_4vMYLV0IoS0EiTvMYeF8Y0cyN9TrmOm2PDNRbtSPVTbuVD0uALCMfcQiW-sMfu_r_xpVasBl2u7kYE4dwU-5ymZgVfaosg7hKjskbpCxhheCUsZCsGPOP5E1ygkK9kvh-j-GIrSdK6wPhA7-o-vz5Qoc-qxa56ELpy3n3k8pYEFl6PyXHJk5jILXTQlkMjK7X46gEKlRaICkPMDqsaDbFwSp7nQj9_QXCxPpjw",
+    "share": {
+      "kind": "duel",
+      "mapId": "four-rooms",
+      "season": [
+        "water",
+        "earth"
+      ],
+      "noSupport": true,
+      "teams": {
+        "blue": {
+          "name": "Equipo de Sigurd",
+          "units": [
+            {
+              "unitId": "sigurd-legacy-of-justice",
+              "asset": "atk",
+              "flaw": "res",
+              "merges": 0,
+              "dragonflowers": 3,
+              "resplendent": false,
+              "summonerSupport": "none",
+              "skills": {
+                "weapon": "sacred-ambition",
+                "assist": "swap",
+                "special": "crusaders-heir",
+                "a": "a-d-rival-break",
+                "b": "no-risk",
+                "c": "shadow-shift-x",
+                "seal": "atk-spd-solo-3",
+                "captain": "betterment"
+              }
+            },
+            {
+              "unitId": "elise-sincere-sister",
+              "asset": null,
+              "flaw": null,
+              "merges": 0,
+              "dragonflowers": 0,
+              "resplendent": false,
+              "summonerSupport": "none",
+              "skills": {
+                "weapon": "budding-staff",
+                "assist": "ice-lock-plus",
+                "special": "windfire-charm",
+                "emblem": "emblem-micaiah",
+                "a": "atk-spd-aria",
+                "b": "spd-res-shackle",
+                "c": "budding-flower"
+              }
+            },
+            {
+              "unitId": "baldr-eternal-shimmer",
+              "asset": "spd",
+              "flaw": "def",
+              "merges": 0,
+              "dragonflowers": 0,
+              "resplendent": false,
+              "summonerSupport": "none",
+              "skills": {
+                "weapon": "godly-infusions",
+                "assist": "reposition",
+                "special": "wind-edge",
+                "a": "heavens-ethos",
+                "b": "demonic-force",
+                "c": "strat-assault-4"
+              }
+            },
+            {
+              "unitId": "jormungandr-dormant-god",
+              "asset": null,
+              "flaw": null,
+              "merges": 0,
+              "dragonflowers": 0,
+              "resplendent": false,
+              "summonerSupport": "none",
+              "skills": {
+                "weapon": "serpents-fang",
+                "assist": "swap",
+                "special": "armored-flare",
+                "emblem": "emblem-ike",
+                "a": "relax",
+                "b": "iron-fighter",
+                "c": "d-r-briar-f-save"
+              }
+            },
+            {
+              "unitId": "corrin-of-fates",
+              "asset": null,
+              "flaw": null,
+              "merges": 2,
+              "dragonflowers": 0,
+              "resplendent": false,
+              "summonerSupport": "none",
+              "skills": {
+                "weapon": "sword-of-fate",
+                "assist": "swap",
+                "special": "torrential-roar",
+                "a": "torrential-boost",
+                "b": "pair-up-4",
+                "c": "s-r-briar-m-save"
+              }
+            }
+          ],
+          "supports": []
+        },
+        "red": {
+          "name": "",
+          "units": [
+            {
+              "unitId": "gullveig-seer-reborn",
+              "asset": "atk",
+              "flaw": "def",
+              "merges": 0,
+              "dragonflowers": 0,
+              "resplendent": false,
+              "summonerSupport": "none",
+              "engageMerges": 3,
+              "skills": {
+                "weapon": "reforged-seer",
+                "assist": "reposition",
+                "special": "light-eternal",
+                "emblem": "emblem-corrin",
+                "a": "atk-spd-verse",
+                "b": "demonic-shackle",
+                "c": "shadow-shift-x",
+                "captain": "toxic-remedy"
+              }
+            },
+            {
+              "unitId": "elincia-serene-heart",
+              "asset": "spd",
+              "flaw": "res",
+              "merges": 0,
+              "dragonflowers": 0,
+              "resplendent": false,
+              "summonerSupport": "none",
+              "skills": {
+                "weapon": "royal-frost-bow",
+                "assist": "swap",
+                "special": "waning-shot",
+                "a": "certain-blow",
+                "b": "a-s-taker-quell",
+                "c": "spirit-of-crimea"
+              }
+            },
+            {
+              "unitId": "rhea-the-final-child",
+              "asset": null,
+              "flaw": null,
+              "merges": 0,
+              "dragonflowers": 0,
+              "resplendent": false,
+              "summonerSupport": "none",
+              "skills": {
+                "weapon": "solitary-breath",
+                "assist": "swap",
+                "special": "rite-of-rising",
+                "a": "a-d-r-slam",
+                "b": "distant-breath",
+                "c": "d-r-tenet-imbue"
+              }
+            },
+            {
+              "unitId": "alfred-joyous-snowdrop",
+              "asset": null,
+              "flaw": null,
+              "merges": 0,
+              "dragonflowers": 4,
+              "resplendent": false,
+              "summonerSupport": "none",
+              "skills": {
+                "weapon": "snow-fit-lance",
+                "assist": "swap",
+                "special": "flame-wall",
+                "emblem": "emblem-ike",
+                "a": "self-mastery",
+                "b": "pair-up-4",
+                "c": "s-d-twin-p-save"
+              }
+            },
+            {
+              "unitId": "ivy-icy-insight",
+              "asset": null,
+              "flaw": null,
+              "merges": 0,
+              "dragonflowers": 0,
+              "resplendent": false,
+              "summonerSupport": "none",
+              "skills": {
+                "weapon": "full-bloom-scroll",
+                "assist": "reposition",
+                "special": "logic",
+                "a": "pure-obsession",
+                "b": "s-r-detect-aerial",
+                "c": "s-r-crux-con"
+              }
+            }
+          ],
+          "supports": []
+        }
+      }
+    }
+  },
+  "heroe": {
+    "code": "1.eJwdyEEKgzAQBdCryF__QCKWHsAjdBmyGJ3QSjSRJCDeviBv9zx-IOaSh160gB6yH6bJlrtJW_4-U1fJ0ajUtJQLtA_IXqPobTSKItBZvogPCOkJRI0NRDsVdBzp-KafaDmGEP5mFyI4",
+    "share": {
+      "kind": "hero",
+      "hero": {
+        "name": "Con todo",
+        "build": {
+          "unitId": "alm-saint-king",
+          "asset": "atk",
+          "flaw": "res",
+          "merges": 10,
+          "dragonflowers": 5,
+          "resplendent": true,
+          "summonerSupport": "S",
+          "ascended": "spd",
+          "vignettes": 2,
+          "aidesEssence": true,
+          "pairUp": {
+            "atk": 4,
+            "def": 2
+          },
+          "engageMerges": 7,
+          "skills": {
+            "weapon": "arcane-darkbow",
+            "a": "already-dead"
+          }
+        }
+      }
+    }
+  }
+}

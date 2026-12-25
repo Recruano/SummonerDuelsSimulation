@@ -1,0 +1,20 @@
+{
+  "id": "tight-passage",
+  "wikiId": "ZR019",
+  "name": "Tight Passage",
+  "theme": "stone",
+  "rows": [
+    "xx#W..##",
+    "xx.=...#",
+    "WWHW....",
+    "T.......",
+    "..1T1...",
+    "...1T1..",
+    ".......T",
+    "....WHWW",
+    "#...=.xx",
+    "##..W#xx"
+  ],
+  "blue": ["a4", "a3", "b2", "c1", "d1"],
+  "red": ["h7", "h8", "g9", "f10", "e10"]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "narrow-detour",
+  "wikiId": "ZR009",
+  "name": "Narrow Detour",
+  "theme": "grass",
+  "rows": [
+    "xxWWM..F",
+    "xxWM...F",
+    "W.=.....",
+    "WHW.....",
+    "M.T1....",
+    "....1T.M",
+    ".....WHW",
+    ".....=.W",
+    "F...MWxx",
+    "F..MWWxx"
+  ],
+  "blue": ["a3", "b3", "b2", "c2", "c1"],
+  "red": ["h8", "g8", "g9", "f9", "f10"]
+}

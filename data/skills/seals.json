@@ -1,0 +1,156 @@
+[
+  {
+    "id": "deflect-magic-3",
+    "name": "Deflect Magic 3",
+    "wikiPage": "Deflect Magic",
+    "description": "Si la unidad recibe ataques seguidos de un rival mágico, el segundo ataque y los siguientes hacen un 80 % menos de daño.",
+    "slot": "seal",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-weapon",
+          "families": [
+            "tome"
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 80,
+            "on": "consecutive"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "deflect-melee-3",
+    "name": "Deflect Melee 3",
+    "wikiPage": "Deflect Melee",
+    "description": "Si la unidad recibe ataques seguidos de un rival con espada, lanza o hacha, el segundo ataque y los siguientes hacen un 80 % menos de daño.",
+    "slot": "seal",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-weapon",
+          "families": [
+            "sword",
+            "lance",
+            "axe"
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 80,
+            "on": "consecutive"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "deflect-missile-3",
+    "name": "Deflect Missile 3",
+    "wikiPage": "Deflect Missile",
+    "description": "Si la unidad recibe ataques seguidos de un rival con arco o daga, el segundo ataque y los siguientes hacen un 80 % menos de daño.",
+    "slot": "seal",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-weapon",
+          "families": [
+            "bow",
+            "dagger"
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 80,
+            "on": "consecutive"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hardy-bearing-3",
+    "name": "Hardy Bearing 3",
+    "wikiPage": "Hardy Bearing",
+    "description": "Desactiva las skills de la unidad y del rival que cambian el orden de los ataques.",
+    "slot": "seal",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "disable-priority-changes"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "squad-ace-db-3",
+    "name": "Squad Ace DB 3",
+    "wikiPage": "Squad Ace DB",
+    "description": "Sube los stats de la unidad: HP +6, Def/Res +4.",
+    "slot": "seal",
+    "exclusive": false,
+    "statModifiers": {
+      "hp": 6,
+      "def": 4,
+      "res": 4
+    },
+    "effects": []
+  },
+  {
+    "id": "squad-ace-dc-3",
+    "name": "Squad Ace DC 3",
+    "wikiPage": "Squad Ace DC",
+    "description": "Sube los stats de la unidad: Atk/Spd/Def +4.",
+    "slot": "seal",
+    "exclusive": false,
+    "statModifiers": {
+      "atk": 4,
+      "spd": 4,
+      "def": 4
+    },
+    "effects": []
+  },
+  {
+    "id": "squad-ace-dh-3",
+    "name": "Squad Ace DH 3",
+    "wikiPage": "Squad Ace DH",
+    "description": "Sube los stats de la unidad: HP +6, Atk/Def +4.",
+    "slot": "seal",
+    "exclusive": false,
+    "statModifiers": {
+      "hp": 6,
+      "atk": 4,
+      "def": 4
+    },
+    "effects": []
+  }
+]

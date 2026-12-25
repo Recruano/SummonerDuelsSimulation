@@ -1,0 +1,2104 @@
+[
+  {
+    "id": "twofold-pulse",
+    "name": "Twofold Pulse",
+    "wikiPage": "Twofold Pulse",
+    "description": "En combate, la unidad tiene Atk/Spd + (cooldown máximo del Special + 2), hace +5 de daño (salvo Specials de área), el primer ataque del rival le hace 5 menos de daño, y su contador de Special baja 1 antes de su primer ataque y 2 antes de su primer ataque doble.",
+    "slot": "c",
+    "exclusive": false,
+    "canUseMove": [
+      "infantry"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "base": 2,
+                "terms": [
+                  {
+                    "specialCooldown": "max",
+                    "who": "unit"
+                  }
+                ]
+              },
+              "spd": {
+                "base": 2,
+                "terms": [
+                  {
+                    "specialCooldown": "max",
+                    "who": "unit"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": 5
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 5,
+            "on": "first-attack"
+          },
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -1,
+            "before": "unit-first-attack"
+          },
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -2,
+            "before": "unit-first-follow-up"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fatal-smoke-4",
+    "name": "Fatal Smoke 4",
+    "wikiPage": "Fatal Smoke",
+    "description": "El rival no puede recuperar HP durante ni después del combate, y en combate se anulan sus efectos de \"si un ataque lo dejaría en 0 HP, sobrevive con 1 HP\" que no vienen de un Special. Después del combate, el objetivo y los rivales a 2 casillas o menos de él reciben Deep Wounds y una penalización que anula esos mismos efectos de sobrevivir con 1 HP, hasta su próxima acción.",
+    "slot": "c",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "prevent-healing",
+            "target": "foe",
+            "when": "both"
+          },
+          {
+            "type": "neutralize-survive",
+            "of": "foe"
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "foe",
+            "status": "deep-wounds"
+          },
+          {
+            "type": "inflict-status",
+            "target": "foe",
+            "status": "neutralize-survive-1-hp"
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "around": "foe",
+              "within": 2
+            },
+            "status": "deep-wounds"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "around": "foe",
+              "within": 2
+            },
+            "status": "neutralize-survive-1-hp"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "truly-instigated",
+    "name": "Truly Instigated",
+    "wikiPage": "Truly Instigated",
+    "description": "El rival no puede recuperar HP durante ni después del combate. Al inicio de la fase del jugador o de la enemiga, la unidad recibe Truly Incited durante 1 turno. En combate tiene Atk/Spd/Def/Res +4, hace +5 de daño (salvo Specials de área), el primer ataque del rival le hace 5 menos de daño, reduce a la mitad el porcentaje de las reducciones de daño en % del rival que no vienen de un Special (salvo Specials de área) y anula los efectos del rival que no son de Special y le permiten sobrevivir con 1 HP a un golpe letal. Después del combate, el objetivo y los rivales a 2 casillas o menos de él reciben, hasta su próxima acción, Deep Wounds y una penalización que anula esos efectos de sobrevivir con 1 HP que no vienen de un Special, y se les anula Imbue.",
+    "slot": "c",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow",
+      "red-dagger",
+      "blue-dagger",
+      "green-dagger",
+      "colorless-dagger",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "cavalry",
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "prevent-healing",
+            "target": "foe",
+            "when": "both"
+          },
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 4,
+              "spd": 4,
+              "def": 4,
+              "res": 4
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 5
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 5,
+            "on": "first-attack"
+          },
+          {
+            "type": "reduce-damage-reduction",
+            "percent": 50,
+            "of": "foe"
+          },
+          {
+            "type": "neutralize-survive",
+            "of": "foe"
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "foe",
+            "status": "deep-wounds"
+          },
+          {
+            "type": "inflict-status",
+            "target": "foe",
+            "status": "neutralize-survive-1-hp"
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "then": [
+          {
+            "type": "remove-status",
+            "target": "foe",
+            "status": "imbue"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "around": "foe",
+              "within": 2
+            },
+            "status": "deep-wounds"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "around": "foe",
+              "within": 2
+            },
+            "status": "neutralize-survive-1-hp"
+          },
+          {
+            "type": "remove-status",
+            "target": {
+              "who": "foes",
+              "around": "foe",
+              "within": 2
+            },
+            "status": "imbue"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-phase"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "truly-incited"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "strat-assault-4",
+    "name": "Strat Assault 4",
+    "wikiPage": "Strat Assault",
+    "description": "Al inicio del turno, si hay algún rival dentro de las 3 columnas o 3 filas centradas en la unidad o si su HP está al 100 %, ella y los aliados a 2 casillas o menos reciben True Charge durante 1 turno, y la unidad puede moverse 1 casilla más (ese turno; no se acumula). En combate, los rivales en esa zona tienen Atk/Def/Res −4 y reciben +5 de daño (salvo Specials de área).",
+    "slot": "c",
+    "exclusive": false,
+    "canUseMove": [
+      "armored",
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "foes",
+          "rowsColumns": 3
+        },
+        "then": [
+          {
+            "type": "foe-stat-penalty",
+            "stats": {
+              "atk": 4,
+              "def": 4,
+              "res": 4
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "foes-within",
+              "rowsColumns": 3,
+              "op": ">=",
+              "count": 1
+            },
+            {
+              "type": "unit-hp",
+              "op": ">=",
+              "percent": 100
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "true-charge"
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "mobility-increased"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-d-briar-p-save",
+    "name": "A/D Briar P Save",
+    "wikiPage": "A D Briar P Save",
+    "description": "Si un rival de espada, lanza, hacha, arco, daga o bestia inicia combate contra un aliado a 2 casillas o menos, activa Savior en la unidad. Contra rivales que hacen daño de espada, lanza, hacha, arco, daga o bestia, en combate tiene Atk/Def +4, anula sus efectos de calcular el daño con la menor entre Def y Res (también en Specials de área), el primer ataque del rival hace 5 menos de daño y el siguiente ataque de la unidad hace daño extra = 40 % del daño del ataque del rival antes de reducciones (se reinicia al terminar el combate; solo cuenta el valor más alto; no se acumula).",
+    "slot": "c",
+    "exclusive": false,
+    "canUseMove": [
+      "armored"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-weapon",
+          "families": [
+            "sword",
+            "lance",
+            "axe",
+            "bow",
+            "dagger",
+            "beast"
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 4,
+              "def": 4
+            }
+          },
+          {
+            "type": "disable-lower-defense",
+            "aoe": true
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 5,
+            "on": "first-attack"
+          },
+          {
+            "type": "damage-from-reduction",
+            "from": "first-attack",
+            "percent": 40
+          }
+        ]
+      }
+    ],
+    "savior": {
+      "protects": [
+        {
+          "within": 2,
+          "families": [
+            "sword",
+            "lance",
+            "axe",
+            "bow",
+            "dagger",
+            "beast"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "a-r-briar-n-save",
+    "name": "A/R Briar N Save",
+    "wikiPage": "A R Briar N Save",
+    "description": "Si un rival de alcance 1 inicia combate contra un aliado a 2 casillas o menos, activa Savior en la unidad. Contra rivales de alcance 1, en combate tiene Atk/Res +4, el primer ataque del rival hace 5 menos de daño y el siguiente ataque de la unidad hace daño extra = 40 % del daño del ataque del rival antes de reducciones (se reinicia al terminar el combate; solo cuenta el valor más alto; no se acumula).",
+    "slot": "c",
+    "exclusive": false,
+    "canUseMove": [
+      "armored"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-weapon",
+          "range": 1
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 4,
+              "res": 4
+            }
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 5,
+            "on": "first-attack"
+          },
+          {
+            "type": "damage-from-reduction",
+            "from": "first-attack",
+            "percent": 40
+          }
+        ]
+      }
+    ],
+    "savior": {
+      "protects": [
+        {
+          "within": 2,
+          "range": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "covetous-one",
+    "name": "Covetous One",
+    "wikiPage": "Covetous One",
+    "description": "Activa Canto (Rem.; Min 1); al usar Canto, puede usar Smite sobre un aliado (no cuenta como Assist; no se activa si hay efectos similares). Al inicio del turno y después de actuar (o de usar Canto, si se activa), los rivales dentro de las 3 filas o 3 columnas centradas en la unidad con Res menor que la Res de la unidad + 5 reciben Atk/Res −7, Exposure y Discord hasta su próxima acción. Si la unidad usa un Assist de Rally o de movimiento, hace 1 de daño al aliado objetivo y le pasa durante 1 turno sus efectos Bonus (sin contar bonus de stats; una vez por turno). Al empezar el combate, si tiene el 25 % de HP o más, en combate tiene Atk/Res +5, hace +7 de daño y reduce en 7 el daño de los ataques del rival (salvo Specials de área).",
+    "slot": "c",
+    "exclusive": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-hp",
+          "op": ">=",
+          "percent": 25
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 5,
+              "res": 5
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 7
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "canto",
+            "spaces": "remaining",
+            "min": 1
+          },
+          {
+            "type": "canto-assist",
+            "move": "smite"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn",
+          "after-acting"
+        ],
+        "then": [
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 3,
+              "statIs": {
+                "key": "res",
+                "op": "<",
+                "plus": 5
+              }
+            },
+            "stats": {
+              "atk": 7,
+              "res": 7
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 3,
+              "statIs": {
+                "key": "res",
+                "op": "<",
+                "plus": 5
+              }
+            },
+            "status": "exposure"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 3,
+              "statIs": {
+                "key": "res",
+                "op": "<",
+                "plus": 5
+              }
+            },
+            "status": "discord"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "as": "used",
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "then": [
+          {
+            "type": "damage",
+            "target": "ally",
+            "amount": 1
+          },
+          {
+            "type": "share-bonuses",
+            "from": "unit",
+            "to": "ally"
+          }
+        ],
+        "limit": {
+          "times": 1,
+          "per": "turn"
+        }
+      }
+    ]
+  },
+  {
+    "id": "dual-support-4",
+    "name": "Dual Support 4",
+    "wikiPage": "Dual Support",
+    "description": "En combate, la unidad y los aliados dentro de las 3 filas o 3 columnas centradas en ella tienen Atk/Spd +5, hacen +5 de daño (salvo Specials de área), el primer ataque del rival les hace 5 menos de daño y se anulan los efectos de \"carga de Special +X\" del rival y de \"carga de Special −X\" sobre la unidad y sus aliados.",
+    "slot": "c",
+    "exclusive": false,
+    "canUseMove": [
+      "infantry"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "rowsColumns": 3
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 5,
+              "spd": 5
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 5
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 5,
+            "on": "first-attack"
+          },
+          {
+            "type": "neutralize-special-charge",
+            "what": "bonus",
+            "of": "foe"
+          },
+          {
+            "type": "neutralize-special-charge",
+            "what": "penalty",
+            "of": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "distant-guard-3",
+    "name": "Distant Guard 3",
+    "wikiPage": "Distant Guard",
+    "description": "Los aliados a 2 casillas o menos tienen Def/Res +4 en combate contra rivales de arco, daga, magia o bastón.",
+    "slot": "c",
+    "exclusive": false,
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "allies",
+          "within": 2
+        },
+        "if": {
+          "type": "foe-weapon",
+          "families": [
+            "bow",
+            "dagger",
+            "tome",
+            "staff"
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "def": 4,
+              "res": 4
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "close-guard-3",
+    "name": "Close Guard 3",
+    "wikiPage": "Close Guard",
+    "description": "Los aliados a 2 casillas o menos tienen Def/Res +4 en combate contra rivales de espada, lanza, hacha, dragón o bestia.",
+    "slot": "c",
+    "exclusive": false,
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "allies",
+          "within": 2
+        },
+        "if": {
+          "type": "foe-weapon",
+          "families": [
+            "sword",
+            "lance",
+            "axe",
+            "breath",
+            "beast"
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "def": 4,
+              "res": 4
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "silence-ward-l",
+    "name": "Silence Ward L",
+    "wikiPage": "Silence Ward L",
+    "description": "En combate, la unidad y los aliados dentro de las 3 filas o 3 columnas centradas en ella tienen Atk/Spd/Def/Res +4, se anula lo que les impide contraatacar y, si su ataque puede activar su Special, su contador de Special baja 1 antes de su primer ataque. Además, en combate la unidad anula sus penalizaciones, hace +5 de daño (salvo Specials de área) y el primer ataque del rival le hace 5 menos de daño.",
+    "slot": "c",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-tome",
+      "blue-tome",
+      "green-tome",
+      "colorless-tome",
+      "colorless-staff"
+    ],
+    "canUseMove": [
+      "infantry",
+      "armored",
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "rowsColumns": 3
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 4,
+              "spd": 4,
+              "def": 4,
+              "res": 4
+            }
+          },
+          {
+            "type": "neutralize-counter-prevention"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "rowsColumns": 3
+        },
+        "if": {
+          "type": "special-trigger",
+          "trigger": "offensive"
+        },
+        "then": [
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -1,
+            "before": "unit-first-attack"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "neutralize-penalties"
+          },
+          {
+            "type": "damage-boost",
+            "amount": 5
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 5,
+            "on": "first-attack"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shadow-rush-x",
+    "name": "Shadow Rush X",
+    "wikiPage": "Shadow Rush X",
+    "description": "Al usar Canto, la unidad puede usar Smite sobre un aliado (no cuenta como Assist; si hay efectos similares activos, este no se activa). La unidad y los aliados dentro de las 3 filas o 3 columnas centradas en ella tienen Atk/Spd/Def/Res +4 en combate y recuperan 7 HP después del combate. En combate, la unidad hace +5 de daño (salvo Specials de área) y el primer ataque del rival le hace 5 menos de daño.",
+    "slot": "c",
+    "exclusive": false,
+    "canUseMove": [
+      "cavalry",
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "rowsColumns": 3
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 4,
+              "spd": 4,
+              "def": 4,
+              "res": 4
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": 5
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 5,
+            "on": "first-attack"
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "rowsColumns": 3
+        },
+        "then": [
+          {
+            "type": "heal",
+            "target": "unit",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "canto-assist",
+            "move": "smite"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shadow-shift-x",
+    "name": "Shadow Shift X",
+    "wikiPage": "Shadow Shift X",
+    "description": "Al usar Canto, la unidad puede usar Reposition sobre un aliado (no cuenta como Assist; si hay efectos similares activos, este no se activa). La unidad y los aliados dentro de las 3 filas o 3 columnas centradas en ella tienen Atk/Spd/Def/Res +4 en combate y recuperan 7 HP después del combate. En combate, la unidad hace +5 de daño (salvo Specials de área) y el primer ataque del rival le hace 5 menos de daño.",
+    "slot": "c",
+    "exclusive": false,
+    "canUseMove": [
+      "cavalry",
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "rowsColumns": 3
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 4,
+              "spd": 4,
+              "def": 4,
+              "res": 4
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": 5
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 5,
+            "on": "first-attack"
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "rowsColumns": 3
+        },
+        "then": [
+          {
+            "type": "heal",
+            "target": "unit",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "canto-assist",
+            "move": "reposition"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mending-heart",
+    "name": "Mending Heart",
+    "wikiPage": "Mending Heart",
+    "description": "Después de actuar (y, si usa Canto, otra vez después de moverse con él), pone Divine Vein (Green) durante 1 turno en su casilla y en las que estén a 2 casillas o menos. Los aliados a 2 casillas o menos recuperan 7 HP después de su combate. Si la unidad inicia el combate o está a 2 casillas o menos de un aliado, en combate tiene Atk/Spd/Def/Res +4 y el rival tiene carga de Special −1 por ataque (solo cuenta el valor más alto; no se acumula), y la unidad recupera 7 HP después del combate.",
+    "slot": "c",
+    "exclusive": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "allies-within",
+              "distance": 2,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 4,
+              "spd": 4,
+              "def": 4,
+              "res": 4
+            }
+          },
+          {
+            "type": "special-charge",
+            "target": "foe",
+            "amount": -1,
+            "on": "all-attacks"
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "allies-within",
+              "distance": 2,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "heal",
+            "target": "unit",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "aura": {
+          "to": "allies",
+          "within": 2
+        },
+        "then": [
+          {
+            "type": "heal",
+            "target": "unit",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "canto"
+        ],
+        "then": [
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-green",
+            "area": {
+              "within": 2
+            },
+            "turns": 1
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "after-acting"
+        ],
+        "then": [
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-green",
+            "area": {
+              "within": 2
+            },
+            "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "instruct-4",
+    "name": "Instruct 4",
+    "wikiPage": "Instruct",
+    "description": "Al inicio del turno, para cada aliado a 2 casillas o menos y cada stat (Atk, Spd, Def o Res), si el de la unidad es ≥ el del aliado − 10 (sin contar efectos de Phantom), el aliado recibe Great Talent +3 en ese stat. Si la unidad usa un Assist de Rally o de movimiento, aplica lo mismo al aliado objetivo (con Assists de bastón, los stats se miden después de usarlo). En combate, la unidad tiene en cada stat (Atk/Spd/Def/Res) un bonus igual al mayor Great Talent de ese stat entre los aliados del mapa (máximo 9), hace +5 de daño (salvo Specials de área) y el primer ataque del rival le hace 5 menos de daño. Esta skill da como máximo Great Talent +9.",
+    "slot": "c",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "terms": [
+                  {
+                    "allyGreatTalent": "atk"
+                  }
+                ],
+                "max": 9
+              },
+              "spd": {
+                "terms": [
+                  {
+                    "allyGreatTalent": "spd"
+                  }
+                ],
+                "max": 9
+              },
+              "def": {
+                "terms": [
+                  {
+                    "allyGreatTalent": "def"
+                  }
+                ],
+                "max": 9
+              },
+              "res": {
+                "terms": [
+                  {
+                    "allyGreatTalent": "res"
+                  }
+                ],
+                "max": 9
+              }
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 5
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 5,
+            "on": "first-attack"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "then": [
+          {
+            "type": "great-talent",
+            "target": {
+              "who": "allies",
+              "within": 2
+            },
+            "stats": {
+              "atk": 3,
+              "spd": 3,
+              "def": 3,
+              "res": 3
+            },
+            "max": 9,
+            "margin": 10
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "as": "used",
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "then": [
+          {
+            "type": "great-talent",
+            "target": "ally",
+            "stats": {
+              "atk": 3,
+              "spd": 3,
+              "def": 3,
+              "res": 3
+            },
+            "max": 9,
+            "margin": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dark-beast-agility",
+    "name": "Dark Beast Agility",
+    "wikiPage": "Dark Beast Agility",
+    "description": "En combate, el rival tiene Atk/Spd/Def −4, se desactivan las skills de todos los rivales salvo el que está en combate, la unidad hace +5 de daño (salvo Specials de área) y el primer ataque del rival hace 5 menos de daño; además, si la Spd de la unidad supera la del rival, anula lo que garantiza el ataque doble del rival y lo que impide el de la unidad.",
+    "slot": "c",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "disable-ally-skills"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "foe-stat-penalty",
+            "stats": {
+              "atk": 4,
+              "spd": 4,
+              "def": 4
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 5
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 5,
+            "on": "first-attack"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "stat-compare",
+          "stat": "spd",
+          "op": ">"
+        },
+        "then": [
+          {
+            "type": "neutralize",
+            "what": "guarantee-follow-up",
+            "of": "foe"
+          },
+          {
+            "type": "neutralize",
+            "what": "prevent-follow-up",
+            "of": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-s-outcry-dull",
+    "name": "A/S Outcry Dull",
+    "wikiPage": "A S Outcry Dull",
+    "description": "Al inicio del turno, si está a 2 casillas o menos de un aliado, la unidad y los aliados a 2 casillas o menos reciben durante 1 turno Atk/Spd +6 y el efecto de anular los bonus del rival en combate. En combate, la unidad tiene Atk/Spd + 2 + aliados en el mapa con ese efecto, sin contarse (máximo 5), y hace daño extra = casillas entre la posición inicial y final de quien inició el combate × 2 (máximo 8; salvo Specials de área).",
+    "slot": "c",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "cavalry"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "base": 2,
+                "terms": [
+                  {
+                    "count": "allies",
+                    "status": "neutralize-bonuses"
+                  }
+                ],
+                "max": 5
+              },
+              "spd": {
+                "base": 2,
+                "terms": [
+                  {
+                    "count": "allies",
+                    "status": "neutralize-bonuses"
+                  }
+                ],
+                "max": 5
+              }
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "spacesMoved": true,
+                  "percent": 200
+                }
+              ],
+              "max": 8
+            }
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "allies-within",
+          "distance": 2,
+          "op": ">=",
+          "count": 1
+        },
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "stats": {
+              "atk": 6,
+              "spd": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "neutralize-bonuses"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "null-uplift-a-s",
+    "name": "Null Uplift A/S",
+    "wikiPage": "Null Uplift A S",
+    "description": "En combate, la unidad y los aliados dentro de las 3 filas o 3 columnas centradas en ella tienen Atk/Spd +5 y hacen +5 de daño (salvo Specials de área); además, si su Spd supera la del rival, se anula lo que garantiza el ataque doble del rival y lo que impide el suyo.",
+    "slot": "c",
+    "exclusive": false,
+    "canUseMove": [
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "rowsColumns": 3
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 5,
+              "spd": 5
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "unit-and-allies",
+          "rowsColumns": 3
+        },
+        "if": {
+          "type": "stat-compare",
+          "stat": "spd",
+          "op": ">"
+        },
+        "then": [
+          {
+            "type": "neutralize",
+            "what": "guarantee-follow-up",
+            "of": "foe"
+          },
+          {
+            "type": "neutralize",
+            "what": "prevent-follow-up",
+            "of": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "incite-atk-spd",
+    "name": "Incite Atk/Spd",
+    "wikiPage": "Incite Atk Spd",
+    "description": "Al inicio del turno, si la unidad tiene 2 aliados o menos a su lado, recibe Atk/Spd +6 e Incited durante 1 turno. Si tiene 1 aliado o menos a su lado, tiene Atk/Spd +3 en combate.",
+    "slot": "c",
+    "exclusive": false,
+    "canUseMove": [
+      "infantry",
+      "cavalry"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "allies-within",
+          "distance": 1,
+          "op": "<=",
+          "count": 1
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 3,
+              "spd": 3
+            }
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "allies-within",
+          "distance": 1,
+          "op": "<=",
+          "count": 2
+        },
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": "unit",
+            "stats": {
+              "atk": 6,
+              "spd": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "incited"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "firm-canto-curb",
+    "name": "Firm Canto Curb",
+    "wikiPage": "Firm Canto Curb",
+    "description": "Si un rival a 4 casillas o menos usa Canto, recibe Canto Control. La unidad y los aliados a 3 casillas o menos no pueden recibir el estado \"la acción termina en cuanto se activan las skills de inicio de turno\", y se anulan sobre ellos los efectos de skills rivales que terminan su acción de inmediato y ese mismo estado (no se anulan los de estructuras de Aether Raids ni los de la casilla especial).",
+    "slot": "c",
+    "exclusive": false,
+    "canUseMove": [
+      "infantry"
+    ],
+    "effects": [
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "curb-canto",
+            "within": 4
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "keeps-action",
+            "within": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shadow-shove-3",
+    "name": "Shadow Shove 3",
+    "wikiPage": "Shadow Shove",
+    "description": "Si el HP de la unidad es ≥ 25 %, al usar Canto puede usar Shove sobre un aliado (no cuenta como Assist; si hay efectos similares activos, este no se activa).",
+    "slot": "c",
+    "exclusive": false,
+    "canUseMove": [
+      "cavalry",
+      "flying"
+    ],
+    "sacredSeal": true,
+    "effects": [
+      {
+        "when": "always",
+        "if": {
+          "type": "unit-hp",
+          "op": ">=",
+          "percent": 25
+        },
+        "then": [
+          {
+            "type": "canto-assist",
+            "move": "shove"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-d-far-save-3",
+    "name": "A/D Far Save 3",
+    "wikiPage": "A D Far Save",
+    "description": "Si un rival de arco, daga, magia o bastón inicia combate contra un aliado a 2 casillas o menos, activa Savior en la unidad. Si se activa Savior, tiene Atk/Def +4 en combate.",
+    "slot": "c",
+    "exclusive": false,
+    "canUseMove": [
+      "armored"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "flag",
+          "flag": "savior"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 4,
+              "def": 4
+            }
+          }
+        ]
+      }
+    ],
+    "savior": {
+      "protects": [
+        {
+          "within": 2,
+          "families": [
+            "bow",
+            "dagger",
+            "tome",
+            "staff"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "a-d-briar-f-save",
+    "name": "A/D Briar F Save",
+    "wikiPage": "A D Briar F Save",
+    "description": "Si un rival de alcance 2 inicia combate contra un aliado a 2 casillas o menos, activa Savior en la unidad. Contra rivales de alcance 2, en combate tiene Atk/Def +4, el primer ataque del rival hace 5 menos de daño y el siguiente ataque de la unidad hace daño extra = 40 % del daño del ataque del rival antes de reducciones (se reinicia al terminar el combate; solo cuenta el valor más alto; no se acumula).",
+    "slot": "c",
+    "exclusive": false,
+    "canUseMove": [
+      "armored"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "foe-weapon",
+          "range": 2
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 4,
+              "def": 4
+            }
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 5,
+            "on": "first-attack"
+          },
+          {
+            "type": "damage-from-reduction",
+            "from": "first-attack",
+            "percent": 40
+          }
+        ]
+      }
+    ],
+    "savior": {
+      "protects": [
+        {
+          "within": 2,
+          "range": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "pulse-up-ploy",
+    "name": "Pulse Up: Ploy",
+    "wikiPage": "Pulse Up: Ploy",
+    "description": "Al inicio del turno, el contador de Special de la unidad baja 1. Al inicio de cada fase (jugador o enemiga), los rivales dentro de las 3 filas o 3 columnas centradas en la unidad con Res < Res de la unidad + 5 reciben Ploy y Exposure hasta su próxima acción.",
+    "slot": "c",
+    "exclusive": false,
+    "canUseMove": [
+      "infantry"
+    ],
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "then": [
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -1
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-phase"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 3,
+              "statIs": {
+                "key": "res",
+                "op": "<",
+                "plus": 5
+              }
+            },
+            "status": "ploy"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "rowsColumns": 3,
+              "statIs": {
+                "key": "res",
+                "op": "<",
+                "plus": 5
+              }
+            },
+            "status": "exposure"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shadow-shift-4",
+    "name": "Shadow Shift 4",
+    "wikiPage": "Shadow Shift",
+    "description": "Al usar Canto, la unidad puede usar Reposition sobre un aliado (no cuenta como Assist; si hay efectos similares activos, este no se activa). Si está a 3 casillas o menos de un aliado, tiene Atk/Spd/Def/Res +3 en combate y recupera 7 HP después del combate.",
+    "slot": "c",
+    "exclusive": false,
+    "canUseMove": [
+      "cavalry",
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "allies-within",
+          "distance": 3,
+          "op": ">=",
+          "count": 1
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 3,
+              "spd": 3,
+              "def": 3,
+              "res": 3
+            }
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "if": {
+          "type": "allies-within",
+          "distance": 3,
+          "op": ">=",
+          "count": 1
+        },
+        "then": [
+          {
+            "type": "heal",
+            "target": "unit",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "canto-assist",
+            "move": "reposition"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-s-incite-hone",
+    "name": "A/S Incite Hone",
+    "wikiPage": "A S Incite Hone",
+    "description": "Al inicio del turno, si está a 2 casillas o menos de un aliado, la unidad y los aliados a 2 casillas o menos reciben Atk/Spd +6 e Incited durante 1 turno. En combate, la unidad tiene Atk/Spd + 2 + aliados en el mapa con Incited, sin contarse (máximo 5).",
+    "slot": "c",
+    "exclusive": false,
+    "canUseMove": [
+      "cavalry"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "base": 2,
+                "terms": [
+                  {
+                    "count": "allies",
+                    "status": "incited"
+                  }
+                ],
+                "max": 5
+              },
+              "spd": {
+                "base": 2,
+                "terms": [
+                  {
+                    "count": "allies",
+                    "status": "incited"
+                  }
+                ],
+                "max": 5
+              }
+            }
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "allies-within",
+          "distance": 2,
+          "op": ">=",
+          "count": 1
+        },
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "stats": {
+              "atk": 6,
+              "spd": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "incited"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "odd-spd-wave-4",
+    "name": "Odd Spd Wave 4",
+    "wikiPage": "Odd Spd Wave",
+    "description": "Al inicio del turno, la unidad y los aliados a 2 casillas o menos reciben Spd +6 durante 1 turno. Si la Spd de la unidad ≥ Spd del rival − 5, en combate anula lo que garantiza el ataque doble del rival y lo que impide el suyo. En los turnos impares, tiene Spd +6 en combate.",
+    "slot": "c",
+    "exclusive": false,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "turn-parity",
+          "is": "odd"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "spd": 6
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "stat-compare",
+          "stat": "spd",
+          "op": ">=",
+          "plus": -5
+        },
+        "then": [
+          {
+            "type": "neutralize",
+            "what": "guarantee-follow-up",
+            "of": "foe"
+          },
+          {
+            "type": "neutralize",
+            "what": "prevent-follow-up",
+            "of": "unit"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "stats": {
+              "spd": 6
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "thunder-specter",
+    "name": "Thunder Specter",
+    "wikiPage": "Thunder Specter",
+    "description": "Activa Canto (Dist. +1; Max 4). Al inicio del turno, la unidad puede moverse 1 casilla más (ese turno; no se acumula). En combate, Atk/Spd/Def/Res +X (X = 2 × casillas recorridas por quien inició el combate; máximo 6), hace +5 de daño (salvo Specials de área) y el primer ataque del rival le hace 5 menos de daño.",
+    "slot": "c",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword",
+      "blue-lance",
+      "green-axe",
+      "red-breath",
+      "blue-breath",
+      "green-breath",
+      "colorless-breath",
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "infantry",
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "terms": [
+                  {
+                    "spacesMoved": true,
+                    "percent": 200
+                  }
+                ],
+                "max": 6
+              },
+              "spd": {
+                "terms": [
+                  {
+                    "spacesMoved": true,
+                    "percent": 200
+                  }
+                ],
+                "max": 6
+              },
+              "def": {
+                "terms": [
+                  {
+                    "spacesMoved": true,
+                    "percent": 200
+                  }
+                ],
+                "max": 6
+              },
+              "res": {
+                "terms": [
+                  {
+                    "spacesMoved": true,
+                    "percent": 200
+                  }
+                ],
+                "max": 6
+              }
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 5
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 5,
+            "on": "first-attack"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "canto",
+            "spaces": "distance",
+            "plus": 1,
+            "max": 4
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "mobility-increased"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dream-deliverer",
+    "name": "Dream Deliverer",
+    "wikiPage": "Dream Deliverer",
+    "description": "Al inicio de la fase del jugador o enemiga, si la unidad está a 2 casillas o menos de un aliado, anula los efectos Penalty que se apliquen en ese momento a ella o a los aliados a 2 casillas o menos. Al inicio del turno, con esa misma condición, ella y esos aliados reciben Def/Res +6 y Resonance: Shields durante 1 turno. Si está a 3 casillas o menos de un aliado, en combate tiene Def/Res +4 y el rival tiene carga de Special −1 por ataque (solo cuenta el valor más alto; no se acumula).",
+    "slot": "c",
+    "exclusive": true,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "allies-within",
+          "distance": 3,
+          "op": ">=",
+          "count": 1
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "def": 4,
+              "res": 4
+            }
+          },
+          {
+            "type": "special-charge",
+            "target": "foe",
+            "amount": -1,
+            "on": "all-attacks"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-phase"
+        ],
+        "if": {
+          "type": "allies-within",
+          "distance": 2,
+          "op": ">=",
+          "count": 1
+        },
+        "then": [
+          {
+            "type": "resist",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "statuses": [
+              "action-ends-after-start-of-turn",
+              "atk-shackle",
+              "canto-control",
+              "counterattacks-disrupted",
+              "deep-wounds",
+              "def-shackle",
+              "discord",
+              "exposure",
+              "false-start",
+              "feud",
+              "frozen",
+              "gravity",
+              "guard",
+              "hush-spectrum",
+              "inevitable-death",
+              "isolation",
+              "neutralize-survive-1-hp",
+              "panic",
+              "ploy",
+              "res-shackle",
+              "sabotage",
+              "schism",
+              "share-spoils",
+              "share-spoils-plus",
+              "spd-shackle",
+              "stall",
+              "times-grip",
+              "triangle-adept",
+              "undefended"
+            ],
+            "stats": [
+              "atk",
+              "spd",
+              "def",
+              "res"
+            ]
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "allies-within",
+          "distance": 2,
+          "op": ">=",
+          "count": 1
+        },
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "stats": {
+              "def": 6,
+              "res": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "resonance-shields"
+          }
+        ]
+      }
+    ]
+  }
+]

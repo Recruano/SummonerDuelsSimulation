@@ -1,0 +1,3829 @@
+[
+  {
+    "id": "brave-sword-plus",
+    "name": "Brave Sword+",
+    "wikiPage": "Brave Sword+",
+    "description": "Spd −5. Si la unidad inicia el combate, cada ataque suyo son dos golpes.",
+    "slot": "weapon",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword"
+    ],
+    "might": 8,
+    "range": 1,
+    "statModifiers": {
+      "atk": 8,
+      "spd": -5
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "attacks-twice"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "killing-edge-plus",
+    "name": "Killing Edge+",
+    "wikiPage": "Killing Edge+",
+    "description": "El Special se carga un golpe antes (cooldown −1).",
+    "slot": "weapon",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword"
+    ],
+    "might": 11,
+    "range": 1,
+    "statModifiers": {
+      "atk": 11
+    },
+    "specialCooldownChange": -1,
+    "effects": []
+  },
+  {
+    "id": "missiletainn-tome",
+    "name": "Missiletainn",
+    "wikiPage": "Missiletainn (tome)",
+    "description": "El Special se carga un golpe antes (cooldown −1). Al empezar el turno 1, su contador baja 1 por cada unidad de tomo del equipo, contándose a sí misma.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "blue-tome"
+    ],
+    "might": 14,
+    "range": 2,
+    "statModifiers": {
+      "atk": 14
+    },
+    "specialCooldownChange": -1,
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "turn",
+          "op": "=",
+          "value": 1
+        },
+        "then": [
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": {
+              "base": -1,
+              "terms": [
+                {
+                  "count": "allies",
+                  "families": [
+                    "tome"
+                  ],
+                  "percent": -100
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "silver-sword-plus",
+    "name": "Silver Sword+",
+    "wikiPage": "Silver Sword+",
+    "description": "Espada sin efectos extra.",
+    "slot": "weapon",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword"
+    ],
+    "might": 15,
+    "range": 1,
+    "statModifiers": {
+      "atk": 15
+    },
+    "effects": []
+  },
+  {
+    "id": "silver-lance-plus",
+    "name": "Silver Lance+",
+    "wikiPage": "Silver Lance+",
+    "description": "Lanza sin efectos extra.",
+    "slot": "weapon",
+    "exclusive": false,
+    "canUseWeapon": [
+      "blue-lance"
+    ],
+    "might": 15,
+    "range": 1,
+    "statModifiers": {
+      "atk": 15
+    },
+    "effects": []
+  },
+  {
+    "id": "silver-axe-plus",
+    "name": "Silver Axe+",
+    "wikiPage": "Silver Axe+",
+    "description": "Hacha sin efectos extra.",
+    "slot": "weapon",
+    "exclusive": false,
+    "canUseWeapon": [
+      "green-axe"
+    ],
+    "might": 15,
+    "range": 1,
+    "statModifiers": {
+      "atk": 15
+    },
+    "effects": []
+  },
+  {
+    "id": "brave-lance-plus",
+    "name": "Brave Lance+",
+    "wikiPage": "Brave Lance+",
+    "description": "Spd −5. Si la unidad inicia el combate, cada ataque suyo son dos golpes.",
+    "slot": "weapon",
+    "exclusive": false,
+    "canUseWeapon": [
+      "blue-lance"
+    ],
+    "might": 8,
+    "range": 1,
+    "statModifiers": {
+      "atk": 8,
+      "spd": -5
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "attacks-twice"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "brave-axe-plus",
+    "name": "Brave Axe+",
+    "wikiPage": "Brave Axe+",
+    "description": "Spd −5. Si la unidad inicia el combate, cada ataque suyo son dos golpes.",
+    "slot": "weapon",
+    "exclusive": false,
+    "canUseWeapon": [
+      "green-axe"
+    ],
+    "might": 8,
+    "range": 1,
+    "statModifiers": {
+      "atk": 8,
+      "spd": -5
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "attacks-twice"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "brave-bow-plus",
+    "name": "Brave Bow+",
+    "wikiPage": "Brave Bow+",
+    "description": "Efectivo contra voladores. Spd −5. Si la unidad inicia el combate, cada ataque suyo son dos golpes.",
+    "slot": "weapon",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow"
+    ],
+    "might": 7,
+    "range": 2,
+    "statModifiers": {
+      "atk": 7,
+      "spd": -5
+    },
+    "effectiveAgainst": [
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "attacks-twice"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "armorslayer-plus",
+    "name": "Armorslayer+",
+    "wikiPage": "Armorslayer+",
+    "description": "Efectiva contra acorazados.",
+    "slot": "weapon",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword"
+    ],
+    "might": 12,
+    "range": 1,
+    "statModifiers": {
+      "atk": 12
+    },
+    "effectiveAgainst": [
+      "armored"
+    ],
+    "effects": []
+  },
+  {
+    "id": "ruby-sword-plus",
+    "name": "Ruby Sword+",
+    "wikiPage": "Ruby Sword+",
+    "description": "El triángulo de armas pesa un 20 % más, a favor y en contra (como Triangle Adept 3; no se suman).",
+    "slot": "weapon",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword"
+    ],
+    "might": 12,
+    "range": 1,
+    "statModifiers": {
+      "atk": 12
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "triangle-adept",
+            "percent": 20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wo-dao-plus",
+    "name": "Wo Dao+",
+    "wikiPage": "Wo Dao+",
+    "description": "Cuando se activa su Special ofensivo, ese golpe hace 10 de daño más.",
+    "slot": "weapon",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-sword"
+    ],
+    "might": 13,
+    "range": 1,
+    "statModifiers": {
+      "atk": 13
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": 10,
+            "on": "special",
+            "aoe": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "firesweep-bow-plus",
+    "name": "Firesweep Bow+",
+    "wikiPage": "Firesweep Bow+",
+    "description": "Efectivo contra voladores. Ni la unidad ni el rival pueden contraatacar.",
+    "slot": "weapon",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow"
+    ],
+    "might": 11,
+    "range": 2,
+    "statModifiers": {
+      "atk": 11
+    },
+    "effectiveAgainst": [
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "prevent-counter",
+            "target": "unit"
+          },
+          {
+            "type": "prevent-counter",
+            "target": "foe"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "urvan",
+    "name": "Urvan",
+    "wikiPage": "Urvan",
+    "description": "Cooldown del Special −1. Si el rival ataca varias veces seguidas, del segundo ataque en adelante hace un 80 % menos de daño.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "green-axe"
+    ],
+    "might": 16,
+    "range": 1,
+    "statModifiers": {
+      "atk": 16
+    },
+    "specialCooldownChange": -1,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 80,
+            "on": "consecutive"
+          }
+        ]
+      }
+    ],
+    "refineEffects": {
+      "skill1": [
+        {
+          "when": "during-combat",
+          "then": [
+            {
+              "type": "damage-reduction",
+              "percent": 40,
+              "on": "first-strike"
+            }
+          ]
+        },
+        {
+          "when": "during-combat",
+          "if": {
+            "type": "foe-initiates"
+          },
+          "then": [
+            {
+              "type": "desperation",
+              "target": "foe"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "wyvern-ono",
+    "name": "Wyvern Ono",
+    "wikiPage": "Wyvern Ono",
+    "description": "Def/Res +5 y Spd −8. La unidad ataca dos veces (también si el rival inicia el combate). Hace daño extra = 20 % de su Def y reduce el daño de los ataques del rival en un 20 % de su Def (no aplica a Specials de área).",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "green-axe"
+    ],
+    "might": 11,
+    "range": 1,
+    "statModifiers": {
+      "atk": 11,
+      "spd": -8,
+      "def": 5,
+      "res": 5
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "attacks-twice"
+          },
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "stat": "def",
+                  "who": "unit",
+                  "moment": "current",
+                  "percent": 20
+                }
+              ]
+            }
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": {
+              "terms": [
+                {
+                  "stat": "def",
+                  "who": "unit",
+                  "moment": "current",
+                  "percent": 20
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reforged-seer",
+    "name": "Reforged Seer",
+    "wikiPage": "Reforged Seer",
+    "description": "Canto (Dist.; Max 3, Min 1). Cooldown del Special −1. Al inicio de cada fase (jugador o enemiga), la unidad y los aliados a 2 casillas o menos reciben Time Dilation, Preempt Pulse y Null Follow-Up durante 1 turno. En combate, la unidad tiene Atk/Spd/Def/Res +15, hace +25 de daño y reduce en 15 el daño de los ataques del rival (ambas cosas salvo Specials de área). Si con 10 menos de diferencia de Spd necesaria podría hacer su ataque doble (sin contar ataques dobles garantizados o impedidos), activa Potent Follow 100% en combate.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "colorless-tome"
+    ],
+    "might": 14,
+    "range": 2,
+    "statModifiers": {
+      "atk": 14
+    },
+    "specialCooldownChange": -1,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 15,
+              "spd": 15,
+              "def": 15,
+              "res": 15
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 25
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15
+          },
+          {
+            "type": "potent-follow",
+            "percent": 100,
+            "spdMargin": 10
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "canto",
+            "spaces": "distance",
+            "max": 3,
+            "min": 1
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-phase"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "time-dilation"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "preempt-pulse"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "null-follow-up"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skybound-bow",
+    "name": "Skybound Bow",
+    "wikiPage": "Skybound Bow",
+    "description": "Cooldown del Special −1. Efectiva contra voladores. Si usa un Assist de Rally o de movimiento, el objetivo recibe Coax durante 1 turno y la unidad puede actuar otra vez (una vez por turno). Si la unidad usa un Assist de Rally o de movimiento o es objetivo de uno, tras el movimiento los rivales más cercanos tanto a la unidad como al otro aliado involucrado, y los rivales a 2 casillas o menos de ellos, reciben Atk/Spd/Def −7, Exposure y Panic hasta su próxima acción. Los aliados del mapa con Coax activo hacen +7 de daño en combate (salvo Specials de área) y, si no se activó Savior, atacan dos veces. En combate, la unidad tiene Atk/Spd/Def/Res +15, hace +25 de daño, tiene carga de Special +1 por ataque (solo cuenta el valor más alto; no se acumula) y reduce en 15 el daño de los ataques del rival (daño y reducción salvo Specials de área); si su Spd supera la del rival o no tiene al lado un aliado con Coax activo, ataca dos veces.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow"
+    ],
+    "might": 14,
+    "range": 2,
+    "statModifiers": {
+      "atk": 14
+    },
+    "specialCooldownChange": -1,
+    "effectiveAgainst": [
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 15,
+              "spd": 15,
+              "def": 15,
+              "res": 15
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 25
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15
+          },
+          {
+            "type": "special-charge",
+            "target": "unit",
+            "amount": 1,
+            "on": "all-attacks"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "stat-compare",
+              "stat": "spd",
+              "op": ">"
+            },
+            {
+              "type": "allies-within",
+              "distance": 1,
+              "status": "coax",
+              "op": "=",
+              "count": 0
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "attacks-twice"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "allies"
+        },
+        "if": {
+          "type": "has-status",
+          "status": "coax"
+        },
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "allies"
+        },
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "has-status",
+              "status": "coax"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "flag",
+                "flag": "savior"
+              }
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "attacks-twice"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "as": "used",
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "ally",
+            "status": "coax"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "as": "used",
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2,
+              "around": "both"
+            },
+            "stats": {
+              "atk": 7,
+              "spd": 7,
+              "def": 7
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2,
+              "around": "both"
+            },
+            "status": "exposure"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2,
+              "around": "both"
+            },
+            "status": "panic"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "brash-axe",
+    "name": "Brash Axe",
+    "wikiPage": "Brash Axe",
+    "description": "Cooldown del Special −1. Al inicio de cada fase (jugador o enemiga), la unidad y los aliados a 2 casillas o menos reciben durante 1 turno Def/Res +6, Fringe Bonus, un estado que reduce un 80 % el daño de los Specials de área (salvo los de Røkkr) y otro de ataque doble garantizado en combate. Al inicio del turno, la unidad recibe Great Talent +2 en Atk/Def/Res; después del combate, si el rival la atacó, recibe Great Talent +4 en Atk/Def/Res (máximo +20 por esta skill). En combate tiene Atk/Def/Res +16, hace +25 de daño (salvo Specials de área), reduce 15 el daño de los ataques del rival y otros 15 el de sus Specials (estas dos también contra Specials de área, salvo los de Røkkr) y su contador de Special baja 1 antes de su primer ataque y otro 1 antes de su primer ataque doble.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "green-axe"
+    ],
+    "might": 16,
+    "range": 1,
+    "statModifiers": {
+      "atk": 16
+    },
+    "specialCooldownChange": -1,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 16,
+              "def": 16,
+              "res": 16
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 25
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15,
+            "applies": "both"
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15,
+            "on": "foe-special",
+            "applies": "both"
+          },
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -1,
+            "before": "unit-first-attack"
+          },
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -1,
+            "before": "unit-first-follow-up"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-phase"
+        ],
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "stats": {
+              "def": 6,
+              "res": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "fringe-bonus"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "reduce-aoe-damage"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "guaranteed-follow-ups-during-combat"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "then": [
+          {
+            "type": "great-talent",
+            "target": "unit",
+            "stats": {
+              "atk": 2,
+              "def": 2,
+              "res": 2
+            },
+            "max": 20
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "if": {
+          "type": "attacked",
+          "who": "foe"
+        },
+        "then": [
+          {
+            "type": "great-talent",
+            "target": "unit",
+            "stats": {
+              "atk": 4,
+              "def": 4,
+              "res": 4
+            },
+            "max": 20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ethereal-gungnir",
+    "name": "Ethereal Gungnir",
+    "wikiPage": "Ethereal Gungnir",
+    "description": "Cooldown del Special −1. En cada fase (jugador o enemiga), después de los efectos de inicio de turno, la unidad recibe durante 1 turno todos los efectos Bonus (sin contar bonus de stats) que tengan los rivales y aliados del mapa. Contra los rivales dentro de las 3 filas o 3 columnas centradas en la unidad: al empezar el combate les hace X de daño (no les afectan las reducciones de daño en combate; no los deja por debajo de 1 HP), en combate tienen Atk/Spd/Def/Res −X y no pueden hacer ataque doble y, si su ataque puede activar su Special, su contador sube X ÷ 3 antes de su primer ataque (sin pasar de su máximo). Al empezar el combate, si tiene 25 % de HP o más, en combate la unidad tiene Atk/Spd/Def/Res +X × 2, hace daño extra = 20 % de su Res y los ataques del rival le hacen menos daño = 20 % de su Res (ambos salvo Specials de área) y, si su ataque puede activar su Special, su contador baja X ÷ 3 antes de su primer ataque. X = número de turno + efectos Bonus activos en la unidad (sin contar bonus de stats), máximo 9.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "blue-tome"
+    ],
+    "might": 14,
+    "range": 2,
+    "statModifiers": {
+      "atk": 14
+    },
+    "specialCooldownChange": -1,
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "foes",
+          "rowsColumns": 3
+        },
+        "then": [
+          {
+            "type": "combat-begins-damage",
+            "target": "foe",
+            "amount": {
+              "terms": [
+                {
+                  "turn": true
+                },
+                {
+                  "count": "bonus-effects",
+                  "who": "owner"
+                }
+              ],
+              "max": 9
+            }
+          },
+          {
+            "type": "foe-stat-penalty",
+            "stats": {
+              "atk": {
+                "terms": [
+                  {
+                    "turn": true
+                  },
+                  {
+                    "count": "bonus-effects",
+                    "who": "owner"
+                  }
+                ],
+                "max": 9
+              },
+              "spd": {
+                "terms": [
+                  {
+                    "turn": true
+                  },
+                  {
+                    "count": "bonus-effects",
+                    "who": "owner"
+                  }
+                ],
+                "max": 9
+              },
+              "def": {
+                "terms": [
+                  {
+                    "turn": true
+                  },
+                  {
+                    "count": "bonus-effects",
+                    "who": "owner"
+                  }
+                ],
+                "max": 9
+              },
+              "res": {
+                "terms": [
+                  {
+                    "turn": true
+                  },
+                  {
+                    "count": "bonus-effects",
+                    "who": "owner"
+                  }
+                ],
+                "max": 9
+              }
+            }
+          },
+          {
+            "type": "prevent-follow-up",
+            "target": "foe"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "foes",
+          "rowsColumns": 3
+        },
+        "if": {
+          "type": "special-trigger",
+          "who": "foe",
+          "trigger": "offensive"
+        },
+        "then": [
+          {
+            "type": "special-count",
+            "target": "foe",
+            "change": {
+              "terms": [
+                {
+                  "of": {
+                    "terms": [
+                      {
+                        "turn": true
+                      },
+                      {
+                        "count": "bonus-effects",
+                        "who": "owner"
+                      }
+                    ],
+                    "max": 9
+                  },
+                  "dividedBy": 3
+                }
+              ]
+            },
+            "before": "foe-first-attack"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-hp",
+          "op": ">=",
+          "percent": 25
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "terms": [
+                  {
+                    "of": {
+                      "terms": [
+                        {
+                          "turn": true
+                        },
+                        {
+                          "count": "bonus-effects",
+                          "who": "unit"
+                        }
+                      ],
+                      "max": 9
+                    },
+                    "percent": 200
+                  }
+                ]
+              },
+              "spd": {
+                "terms": [
+                  {
+                    "of": {
+                      "terms": [
+                        {
+                          "turn": true
+                        },
+                        {
+                          "count": "bonus-effects",
+                          "who": "unit"
+                        }
+                      ],
+                      "max": 9
+                    },
+                    "percent": 200
+                  }
+                ]
+              },
+              "def": {
+                "terms": [
+                  {
+                    "of": {
+                      "terms": [
+                        {
+                          "turn": true
+                        },
+                        {
+                          "count": "bonus-effects",
+                          "who": "unit"
+                        }
+                      ],
+                      "max": 9
+                    },
+                    "percent": 200
+                  }
+                ]
+              },
+              "res": {
+                "terms": [
+                  {
+                    "of": {
+                      "terms": [
+                        {
+                          "turn": true
+                        },
+                        {
+                          "count": "bonus-effects",
+                          "who": "unit"
+                        }
+                      ],
+                      "max": 9
+                    },
+                    "percent": 200
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "stat": "res",
+                  "who": "unit",
+                  "moment": "current",
+                  "percent": 20
+                }
+              ]
+            }
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": {
+              "terms": [
+                {
+                  "stat": "res",
+                  "who": "unit",
+                  "moment": "current",
+                  "percent": 20
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "unit-hp",
+              "op": ">=",
+              "percent": 25
+            },
+            {
+              "type": "special-trigger",
+              "trigger": "offensive"
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": {
+              "terms": [
+                {
+                  "of": {
+                    "terms": [
+                      {
+                        "turn": true
+                      },
+                      {
+                        "count": "bonus-effects",
+                        "who": "unit"
+                      }
+                    ],
+                    "max": 9
+                  },
+                  "dividedBy": 3,
+                  "percent": -100
+                }
+              ]
+            },
+            "before": "unit-first-attack"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "after-start-of-turn"
+        ],
+        "then": [
+          {
+            "type": "share-bonuses",
+            "from": {
+              "who": "foes"
+            },
+            "to": "unit"
+          },
+          {
+            "type": "share-bonuses",
+            "from": {
+              "who": "allies"
+            },
+            "to": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "royal-exalt-bow",
+    "name": "Royal Exalt Bow",
+    "wikiPage": "Royal Exalt Bow",
+    "description": "Cooldown del Special −1. Efectiva contra voladores. Si la unidad usa un Assist de Rally o de movimiento, puede actuar otra vez (una vez por turno; si a la vez se activa otro efecto que le da otra acción, este también cuenta como activado). Si la unidad usa un Assist de Rally o de movimiento, o es el objetivo de uno, después del movimiento los aliados a 2 casillas o menos de la unidad y del objetivo (incluidos ellos dos) reciben Future Witness y Dodge durante 1 turno. En combate, la unidad tiene Atk/Spd/Def/Res +15, se anulan los bonus a Spd/Def del rival, hace +25 de daño y reduce en 15 el daño de los ataques del rival (ambas cosas salvo Specials de área); además, si con 10 menos de diferencia de Spd necesaria podría hacer su ataque doble (sin contar ataques dobles garantizados o impedidos), activa Potent Follow 100% en combate.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow"
+    ],
+    "might": 14,
+    "range": 2,
+    "statModifiers": {
+      "atk": 14
+    },
+    "specialCooldownChange": -1,
+    "effectiveAgainst": [
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 15,
+              "spd": 15,
+              "def": 15,
+              "res": 15
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 25
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15
+          },
+          {
+            "type": "neutralize-bonuses",
+            "stats": [
+              "spd",
+              "def"
+            ]
+          },
+          {
+            "type": "potent-follow",
+            "percent": 100,
+            "spdMargin": 10
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "as": "used",
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit",
+            "alsoSpent": true
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2,
+              "around": "both"
+            },
+            "status": "future-witness"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2,
+              "around": "both"
+            },
+            "status": "dodge"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bitter-winter",
+    "name": "Bitter Winter",
+    "wikiPage": "Bitter Winter",
+    "description": "Cooldown del Special −1. Al inicio de la fase enemiga (salvo en Pawns of Loki), si no hay ninguna Divine Vein (Ice) puesta por la unidad o sus aliados, la pone durante 1 turno en las casillas a 2 de distancia de los rivales de menor Def entre los más cercanos a la unidad (sin contar casillas ocupadas por rivales, terreno destructible que no sea Divine Vein ni casillas de teletransporte de Rival Domains). En combate, los rivales dentro de las 5 filas o 5 columnas centradas en la unidad tienen Atk/Spd/Def/Res −5, se anula lo que garantiza su ataque doble, necesitan X más de diferencia de Spd para su ataque doble y su objetivo X menos (X = 10 + diferencia de Def × 2 si el objetivo tiene más Def que el rival; si no, X = 10). En combate la unidad tiene Atk/Spd/Def/Res +10, hace +25 de daño, reduce 15 el daño de los ataques del rival (estos dos, salvo Specials de área) y se anula lo que impide su ataque doble; si bajar en 10 la diferencia de Spd necesaria le permitiera hacer ataque doble (sin contar dobles garantizados o impedidos), activa Potent Follow 100%.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "colorless-tome"
+    ],
+    "might": 14,
+    "range": 2,
+    "statModifiers": {
+      "atk": 14
+    },
+    "specialCooldownChange": -1,
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "foes",
+          "rowsColumns": 5
+        },
+        "then": [
+          {
+            "type": "foe-stat-penalty",
+            "stats": {
+              "atk": 5,
+              "spd": 5,
+              "def": 5,
+              "res": 5
+            }
+          },
+          {
+            "type": "neutralize",
+            "what": "guarantee-follow-up",
+            "of": "foe"
+          },
+          {
+            "type": "follow-up-spd-difference",
+            "target": "foe",
+            "amount": {
+              "base": 10,
+              "terms": [
+                {
+                  "of": {
+                    "terms": [
+                      {
+                        "diff": "def",
+                        "moment": "current"
+                      }
+                    ],
+                    "min": 0
+                  },
+                  "percent": 200
+                }
+              ]
+            }
+          },
+          {
+            "type": "follow-up-spd-difference",
+            "target": "unit",
+            "amount": {
+              "terms": [
+                {
+                  "of": {
+                    "base": 10,
+                    "terms": [
+                      {
+                        "of": {
+                          "terms": [
+                            {
+                              "diff": "def",
+                              "moment": "current"
+                            }
+                          ],
+                          "min": 0
+                        },
+                        "percent": 200
+                      }
+                    ]
+                  },
+                  "percent": -100
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 10,
+              "spd": 10,
+              "def": 10,
+              "res": 10
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 25
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15
+          },
+          {
+            "type": "neutralize",
+            "what": "prevent-follow-up",
+            "of": "unit"
+          },
+          {
+            "type": "potent-follow",
+            "percent": 100,
+            "spdMargin": 10
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-phase"
+        ],
+        "if": {
+          "type": "not",
+          "condition": {
+            "type": "flag",
+            "flag": "team-ice"
+          }
+        },
+        "then": [
+          {
+            "type": "divine-vein",
+            "vein": "divine-vein-ice",
+            "area": {
+              "closestFoes": 2,
+              "from": 2,
+              "lowest": [
+                "def"
+              ]
+            },
+            "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alvig",
+    "name": "Alvíg",
+    "wikiPage": "Alvíg (weapon)",
+    "description": "Canto (2). Cooldown del Special −1. Después de que la unidad actúe (tras Canto, si lo usa), los rivales más cercanos y los que estén a 2 casillas o menos de ellos reciben Exposure, Spd Shackle y Res Shackle hasta su próxima acción. Después de usar Canto (también si Canto Control termina su acción), si la unidad usó un Assist ese turno, puede actuar otra vez y recupera Canto (una vez por turno; no ocurre si durante Canto la afectan trampas de Aether Raids). En combate tiene Atk/Spd/Def/Res +15 y, salvo con Specials de área, hace +25 de daño y reduce en 15 el daño de los ataques del rival; además, si bajar en 10 la diferencia de Spd necesaria para el ataque doble le permitiera hacerlo (sin contar ataques dobles garantizados o impedidos), activa Potent Follow 100%.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-tome"
+    ],
+    "might": 14,
+    "range": 2,
+    "statModifiers": {
+      "atk": 14
+    },
+    "specialCooldownChange": -1,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 15,
+              "spd": 15,
+              "def": 15,
+              "res": 15
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 25
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15
+          },
+          {
+            "type": "potent-follow",
+            "percent": 100,
+            "spdMargin": 10
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "canto",
+            "spaces": 2
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "after-acting"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "exposure"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "spd-shackle"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "res-shackle"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "after-acting"
+        ],
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "flag",
+              "flag": "canto"
+            },
+            {
+              "type": "flag",
+              "flag": "used-assist"
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          },
+          {
+            "type": "renew-canto",
+            "target": "unit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "deep-hauteclere",
+    "name": "Deep Hauteclere",
+    "wikiPage": "Deep Hauteclere",
+    "description": "Cooldown del Special −1. HP +7. Al inicio del turno, la unidad recibe durante 1 turno 1 casilla más de movimiento (ese turno; no se acumula) y la posibilidad de moverse a una casilla al lado de cualquier aliado a 2 casillas o menos. Al inicio de cada fase (jugador o enemiga), la unidad y los aliados a 2 casillas o menos reciben Atk/Def +6, Fire Emblem y Null Undefended durante 1 turno. En combate, la unidad tiene Atk/Def/Res +16 y hace +25 de daño (sin Specials de área); los ataques del rival le hacen 15 menos de daño y sus Specials otros 15 menos (estas dos reducciones también aplican a Specials de área, salvo los de Røkkr); se anulan los efectos de carga de Special −X sobre ella y su contador de Special baja 2 antes del primer ataque del rival y antes del primer ataque doble del rival.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "green-axe"
+    ],
+    "might": 16,
+    "range": 1,
+    "statModifiers": {
+      "hp": 7,
+      "atk": 16
+    },
+    "specialCooldownChange": -1,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 16,
+              "def": 16,
+              "res": 16
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 25
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15,
+            "applies": "both"
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15,
+            "on": "foe-special",
+            "applies": "both"
+          },
+          {
+            "type": "neutralize-special-charge",
+            "what": "penalty",
+            "of": "unit"
+          },
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -2,
+            "before": "foe-first-attack"
+          },
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -2,
+            "before": "foe-first-follow-up"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "mobility-increased"
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "air-orders"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-phase"
+        ],
+        "then": [
+          {
+            "type": "stat-bonus",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "stats": {
+              "atk": 6,
+              "def": 6
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "fire-emblem"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "null-undefended"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "blue-lion-fang",
+    "name": "Blue Lion Fang",
+    "wikiPage": "Blue Lion Fang",
+    "description": "Canto (Dist. +1; Max 4). Cooldown del Special −1. Al inicio del turno, si cumple las condiciones para transformarse, recibe Gallop. Al inicio del turno y después de que la unidad actúe (tras Canto, si lo usa), los rivales más cercanos y los que estén a 2 casillas o menos de ellos reciben Spd Shackle, Def Shackle y Frozen hasta su próxima acción. Si la unidad inicia el combate, el objetivo y los rivales a 2 casillas o menos de él reciben esos mismos tres estados hasta su próxima acción y, después del combate, pierden dos efectos Bonus (sin contar bonus de stats ni los que se aplican en ese mismo momento; se quitan los primeros de su lista de efectos activos). En combate tiene Atk/Spd/Def/Res +15, hace +25 de daño, reduce 15 el daño de los ataques del rival y otros 15 el de sus Specials (nada de esto aplica a Specials de área); si bajar en 10 la diferencia de Spd necesaria le permitiera hacer ataque doble (sin contar dobles garantizados o impedidos), activa Potent Follow 100%. Al inicio del turno se transforma si no tiene aliados al lado o solo tiene al lado aliados bestia o dragón (si no, vuelve a su forma normal); transformada, tiene Atk +2, hace +7 de daño al activar su Special y se anulan los efectos de carga de Special +X del rival y los de carga de Special −X sobre ella.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "infantry"
+    ],
+    "might": 14,
+    "range": 1,
+    "statModifiers": {
+      "atk": 14
+    },
+    "specialCooldownChange": -1,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 15,
+              "spd": 15,
+              "def": 15,
+              "res": 15
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 25
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15,
+            "on": "foe-special"
+          },
+          {
+            "type": "potent-follow",
+            "percent": 100,
+            "spdMargin": 10
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "flag",
+          "flag": "transformed"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 2
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 7,
+            "on": "special"
+          },
+          {
+            "type": "neutralize-special-charge",
+            "what": "bonus",
+            "of": "foe"
+          },
+          {
+            "type": "neutralize-special-charge",
+            "what": "penalty",
+            "of": "unit"
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "foe",
+            "status": "spd-shackle"
+          },
+          {
+            "type": "inflict-status",
+            "target": "foe",
+            "status": "def-shackle"
+          },
+          {
+            "type": "inflict-status",
+            "target": "foe",
+            "status": "frozen"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "canto",
+            "spaces": "distance",
+            "plus": 1,
+            "max": 4
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "flag",
+          "flag": "transformed"
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "gallop"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn",
+          "after-acting"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "spd-shackle"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "def-shackle"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "frozen"
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "around": "foe",
+              "within": 2
+            },
+            "status": "spd-shackle"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "around": "foe",
+              "within": 2
+            },
+            "status": "def-shackle"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "around": "foe",
+              "within": 2
+            },
+            "status": "frozen"
+          },
+          {
+            "type": "neutralize-effects",
+            "target": "foe",
+            "kind": "bonus",
+            "count": 2
+          },
+          {
+            "type": "neutralize-effects",
+            "target": {
+              "who": "foes",
+              "around": "foe",
+              "within": 2
+            },
+            "kind": "bonus",
+            "count": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "silver-spoon",
+    "name": "Silver Spoon",
+    "wikiPage": "Silver Spoon",
+    "description": "Cooldown del Special −1. Si la unidad usa un Assist de Rally o de movimiento, puede actuar otra vez (una vez por turno). Si la unidad usa un Assist de Rally o de movimiento o es objetivo de uno, tras el movimiento reciben Reflex, Dodge y Null Follow-Up los aliados que estén a 2 casillas o menos tanto de la unidad como del otro aliado involucrado (incluidos ambos). Si la unidad inicia el combate o tiene un aliado a 2 casillas o menos, en combate tiene Atk/Spd/Def/Res + (rivales dentro de las 3 filas o 3 columnas centradas en ella × 3 + 5, máximo 14), hace +X × 5 de daño y reduce en X × 3 el daño de los ataques del rival (ambos salvo Specials de área; X = efectos Bonus activos en la unidad + efectos Penalty activos en el rival, sin contar los de stats, máximo 5) y su contador de Special baja 1 antes de su primer ataque; recupera 7 HP después del combate.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "green-axe"
+    ],
+    "might": 16,
+    "range": 1,
+    "statModifiers": {
+      "atk": 16
+    },
+    "specialCooldownChange": -1,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "allies-within",
+              "distance": 2,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "base": 8,
+                "terms": [
+                  {
+                    "count": "foes",
+                    "rowsColumns": 3,
+                    "percent": 300
+                  }
+                ],
+                "max": 14
+              },
+              "spd": {
+                "base": 8,
+                "terms": [
+                  {
+                    "count": "foes",
+                    "rowsColumns": 3,
+                    "percent": 300
+                  }
+                ],
+                "max": 14
+              },
+              "def": {
+                "base": 8,
+                "terms": [
+                  {
+                    "count": "foes",
+                    "rowsColumns": 3,
+                    "percent": 300
+                  }
+                ],
+                "max": 14
+              },
+              "res": {
+                "base": 8,
+                "terms": [
+                  {
+                    "count": "foes",
+                    "rowsColumns": 3,
+                    "percent": 300
+                  }
+                ],
+                "max": 14
+              }
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "of": {
+                    "terms": [
+                      {
+                        "count": "bonus-effects",
+                        "who": "unit"
+                      },
+                      {
+                        "count": "penalty-effects",
+                        "who": "foe"
+                      }
+                    ],
+                    "max": 5
+                  },
+                  "percent": 500
+                }
+              ]
+            }
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": {
+              "terms": [
+                {
+                  "of": {
+                    "terms": [
+                      {
+                        "count": "bonus-effects",
+                        "who": "unit"
+                      },
+                      {
+                        "count": "penalty-effects",
+                        "who": "foe"
+                      }
+                    ],
+                    "max": 5
+                  },
+                  "percent": 300
+                }
+              ]
+            }
+          },
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -1,
+            "before": "unit-first-attack"
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "allies-within",
+              "distance": 2,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "heal",
+            "target": "unit",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "as": "used",
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "then": [
+          {
+            "type": "another-action",
+            "target": "unit"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2,
+              "around": "both"
+            },
+            "status": "reflex"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2,
+              "around": "both"
+            },
+            "status": "dodge"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2,
+              "around": "both"
+            },
+            "status": "null-follow-up"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "divine-whimsy",
+    "name": "Divine Whimsy",
+    "wikiPage": "Divine Whimsy",
+    "description": "Cooldown del Special −1. Al inicio del turno, los rivales con menos Spd del equipo enemigo y los que estén a 2 casillas o menos de ellos reciben Exposure y Stall hasta su próxima acción; además, si la unidad tiene un aliado a 2 casillas o menos, su contador de Special baja 1. Al empezar el combate, si tiene 25 % de HP o más, en combate tiene Atk +6 y el rival Atk −6.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "blue-tome"
+    ],
+    "might": 14,
+    "range": 2,
+    "statModifiers": {
+      "atk": 14
+    },
+    "specialCooldownChange": -1,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-hp",
+          "op": ">=",
+          "percent": 25
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 6
+            }
+          },
+          {
+            "type": "foe-stat-penalty",
+            "stats": {
+              "atk": 6
+            }
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "lowest": [
+                "spd"
+              ],
+              "spread": 2
+            },
+            "status": "exposure"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "lowest": [
+                "spd"
+              ],
+              "spread": 2
+            },
+            "status": "stall"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "allies-within",
+          "distance": 2,
+          "op": ">=",
+          "count": 1
+        },
+        "then": [
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sacred-ambition",
+    "name": "Sacred Ambition",
+    "wikiPage": "Sacred Ambition",
+    "description": "Canto (Dist. +1; Max 4). Cooldown del Special −1. Al inicio de cada fase (jugador o enemiga), la unidad y los aliados a 2 casillas o menos reciben durante 1 turno Truly Incited, Def Liberate y una reducción del 50 % en el porcentaje de las reducciones de daño en % del rival que no vienen de un Special (no aplica a Specials de área). En combate, la unidad tiene Atk/Spd/Def/Res +15, hace +25 de daño (también con Specials de área), le quita 15 al daño de los ataques del rival y otros 15 al de sus Specials (estas reducciones no aplican a Specials de área). Si la unidad inicia el combate después de moverse a otra casilla, su contador de Special baja X (X = casillas entre la posición inicial y la final, máximo 3): con un Special de área, antes de que este se active antes del combate; con un Special que se activa al atacar (que no sea de área), antes de su primer ataque.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-sword"
+    ],
+    "might": 16,
+    "range": 1,
+    "statModifiers": {
+      "atk": 16
+    },
+    "specialCooldownChange": -1,
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 15,
+              "spd": 15,
+              "def": 15,
+              "res": 15
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 25,
+            "aoe": true
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15,
+            "on": "foe-special"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "special-trigger",
+              "trigger": "before-combat"
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": {
+              "terms": [
+                {
+                  "spacesMoved": true,
+                  "percent": -100
+                }
+              ],
+              "min": -3
+            },
+            "before": "area-special"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "special-trigger",
+              "trigger": "offensive"
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": {
+              "terms": [
+                {
+                  "spacesMoved": true,
+                  "percent": -100
+                }
+              ],
+              "min": -3
+            },
+            "before": "unit-first-attack"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "canto",
+            "spaces": "distance",
+            "plus": 1,
+            "max": 4
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-phase"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "truly-incited"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "def-liberate"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 2
+            },
+            "status": "halves-non-special-damage-reduction"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gladiators-bow",
+    "name": "Gladiator's Bow",
+    "wikiPage": "Gladiator's Bow",
+    "description": "Cooldown del Special −1. Efectiva contra voladores. Si la unidad usa un Rally o un Assist de movimiento o es su objetivo, después del movimiento los rivales más cercanos a ella y al aliado implicado, y los que estén a 2 casillas o menos de esos rivales, reciben hasta su próxima acción Atk/Def −7, Exposure, Discord y una penalización que anula sus efectos (que no son de Special) de sobrevivir con 1 HP cuando un ataque los dejaría en 0. Si la unidad inicia el combate o está a 2 casillas o menos de un aliado, en combate tiene Atk/Spd/Def/Res +X (X = efectos Bonus y Penalty activos en ella × 2, sin contar bonus ni penalizaciones de stats, + 10 % de su Def al empezar el combate + 5), se anulan los bonus a Atk/Def del rival y hace +Y × 5 de daño (salvo Specials de área; Y = efectos Bonus activos en la unidad y el rival, sin contar bonus de stats; máximo 5); además, si inicia el combate, puede hacer su ataque doble antes del siguiente ataque del rival.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow"
+    ],
+    "might": 14,
+    "range": 2,
+    "statModifiers": {
+      "atk": 14
+    },
+    "specialCooldownChange": -1,
+    "effectiveAgainst": [
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "allies-within",
+              "distance": 2,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "base": 5,
+                "terms": [
+                  {
+                    "count": "bonus-effects",
+                    "who": "unit",
+                    "percent": 200
+                  },
+                  {
+                    "count": "penalty-effects",
+                    "who": "unit",
+                    "percent": 200
+                  },
+                  {
+                    "stat": "def",
+                    "who": "unit",
+                    "moment": "start",
+                    "percent": 10
+                  }
+                ]
+              },
+              "spd": {
+                "base": 5,
+                "terms": [
+                  {
+                    "count": "bonus-effects",
+                    "who": "unit",
+                    "percent": 200
+                  },
+                  {
+                    "count": "penalty-effects",
+                    "who": "unit",
+                    "percent": 200
+                  },
+                  {
+                    "stat": "def",
+                    "who": "unit",
+                    "moment": "start",
+                    "percent": 10
+                  }
+                ]
+              },
+              "def": {
+                "base": 5,
+                "terms": [
+                  {
+                    "count": "bonus-effects",
+                    "who": "unit",
+                    "percent": 200
+                  },
+                  {
+                    "count": "penalty-effects",
+                    "who": "unit",
+                    "percent": 200
+                  },
+                  {
+                    "stat": "def",
+                    "who": "unit",
+                    "moment": "start",
+                    "percent": 10
+                  }
+                ]
+              },
+              "res": {
+                "base": 5,
+                "terms": [
+                  {
+                    "count": "bonus-effects",
+                    "who": "unit",
+                    "percent": 200
+                  },
+                  {
+                    "count": "penalty-effects",
+                    "who": "unit",
+                    "percent": 200
+                  },
+                  {
+                    "stat": "def",
+                    "who": "unit",
+                    "moment": "start",
+                    "percent": 10
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "neutralize-bonuses",
+            "stats": [
+              "atk",
+              "def"
+            ]
+          },
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "of": {
+                    "terms": [
+                      {
+                        "count": "bonus-effects",
+                        "who": "unit"
+                      },
+                      {
+                        "count": "bonus-effects",
+                        "who": "foe"
+                      }
+                    ],
+                    "max": 5
+                  },
+                  "percent": 500
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-initiates"
+        },
+        "then": [
+          {
+            "type": "desperation"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "assist"
+        ],
+        "assist": {
+          "kinds": [
+            "rally",
+            "movement"
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2,
+              "around": "both"
+            },
+            "stats": {
+              "atk": 7,
+              "def": 7
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2,
+              "around": "both"
+            },
+            "status": "exposure"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2,
+              "around": "both"
+            },
+            "status": "discord"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2,
+              "around": "both"
+            },
+            "status": "neutralize-survive-1-hp"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quieting-branch",
+    "name": "Quieting Branch",
+    "wikiPage": "Quieting Branch",
+    "description": "Cooldown del Special −1. Al inicio del turno, si la unidad tiene 25 % de HP o más, los rivales más cercanos y los que estén a 2 casillas o menos de ellos reciben Def/Res −7, Panic y Sabotage hasta su próxima acción; entre ellos, el de menos Def con alcance 1 y el de menos Def con alcance 2 reciben además Assign Decoy y un estado que les impide contraatacar hasta su próxima acción. Al empezar el combate, si la unidad tiene 25 % de HP o más, en combate el rival tiene Atk/Def − (20 % de la Res de la unidad al empezar el combate + 6), el contador de Special de la unidad baja 2 antes del primer ataque del rival y reduce el daño de los ataques del rival en un 20 % de su Res, más otro 20 % de su Res si el ataque del rival activa su Special (ambos salvo Specials de área); después del combate recupera 7 HP. Al inicio del turno, se transforma si solo tiene al lado aliados bestia o dragón, o si no tiene ningún aliado al lado; si no, vuelve a su forma normal. Transformada, tiene Atk +2 y puede contraatacar a cualquier distancia.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "armored"
+    ],
+    "might": 14,
+    "range": 1,
+    "statModifiers": {
+      "atk": 14
+    },
+    "specialCooldownChange": -1,
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-hp",
+          "op": ">=",
+          "percent": 25
+        },
+        "then": [
+          {
+            "type": "foe-stat-penalty",
+            "stats": {
+              "atk": {
+                "base": 6,
+                "terms": [
+                  {
+                    "stat": "res",
+                    "who": "unit",
+                    "moment": "start",
+                    "percent": 20
+                  }
+                ]
+              },
+              "def": {
+                "base": 6,
+                "terms": [
+                  {
+                    "stat": "res",
+                    "who": "unit",
+                    "moment": "start",
+                    "percent": 20
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "special-count",
+            "target": "unit",
+            "change": -2,
+            "before": "foe-first-attack"
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": {
+              "terms": [
+                {
+                  "stat": "res",
+                  "who": "unit",
+                  "moment": "current",
+                  "percent": 20
+                }
+              ]
+            }
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": {
+              "terms": [
+                {
+                  "stat": "res",
+                  "who": "unit",
+                  "moment": "current",
+                  "percent": 20
+                }
+              ]
+            },
+            "on": "foe-special"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "flag",
+          "flag": "transformed"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 2
+            }
+          },
+          {
+            "type": "counter-any-range"
+          }
+        ]
+      },
+      {
+        "when": "after-combat",
+        "if": {
+          "type": "unit-hp",
+          "op": ">=",
+          "percent": 25
+        },
+        "then": [
+          {
+            "type": "heal",
+            "target": "unit",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "if": {
+          "type": "unit-hp",
+          "op": ">=",
+          "percent": 25
+        },
+        "then": [
+          {
+            "type": "stat-penalty",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "stats": {
+              "def": 7,
+              "res": 7
+            }
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "panic"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "sabotage"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "among": {
+                "who": "foes",
+                "nearest": true,
+                "spread": 2
+              },
+              "range": 1,
+              "lowest": [
+                "def"
+              ]
+            },
+            "status": "assign-decoy"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "among": {
+                "who": "foes",
+                "nearest": true,
+                "spread": 2
+              },
+              "range": 1,
+              "lowest": [
+                "def"
+              ]
+            },
+            "status": "counterattacks-disrupted"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "among": {
+                "who": "foes",
+                "nearest": true,
+                "spread": 2
+              },
+              "range": 2,
+              "lowest": [
+                "def"
+              ]
+            },
+            "status": "assign-decoy"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "among": {
+                "who": "foes",
+                "nearest": true,
+                "spread": 2
+              },
+              "range": 2,
+              "lowest": [
+                "def"
+              ]
+            },
+            "status": "counterattacks-disrupted"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lineage-lantern",
+    "name": "Lineage Lantern",
+    "wikiPage": "Lineage Lantern",
+    "description": "Cooldown del Special −1. Efectiva contra dragones. Al inicio de la fase del jugador o enemiga, la unidad y los aliados a 3 casillas o menos reciben durante 1 turno Future Witness y la capacidad de moverse a una casilla al lado de cualquier aliado a 2 casillas o menos. Cuando un aliado con Fire Emblem activo usa Canto estando a 6 casillas o menos de la unidad, puede moverse a una casilla a 2 casillas o menos de ella, aunque supere la distancia de su Canto. En combate, la unidad tiene Atk/Spd/Def/Res +15, hace +25 de daño, reduce en 15 el daño de los ataques del rival y en otros 15 el de sus Specials, y las reducciones de daño en % del rival que no vienen de un Special se reducen un 50 % (todo salvo Specials de área).",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-sword"
+    ],
+    "might": 16,
+    "range": 1,
+    "statModifiers": {
+      "atk": 16
+    },
+    "specialCooldownChange": -1,
+    "effectiveAgainst": [
+      "breath"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 15,
+              "spd": 15,
+              "def": 15,
+              "res": 15
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 25
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15,
+            "on": "foe-special"
+          },
+          {
+            "type": "reduce-damage-reduction",
+            "percent": 50,
+            "of": "foe"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-phase"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "future-witness"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "allies",
+              "withUnit": true,
+              "within": 3
+            },
+            "status": "air-orders"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "guide",
+            "who": {
+              "who": "allies",
+              "within": 6,
+              "status": "fire-emblem"
+            },
+            "within": 2,
+            "canto": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "world-tree-tail",
+    "name": "World-Tree Tail",
+    "wikiPage": "World-Tree Tail",
+    "description": "Activa Canto (2). Cooldown del Special −1. Al empezar el combate, si la unidad tiene 25 % de HP o más, en combate tiene Atk/Spd/Def/Res +5, además Atk/Spd + X (X = 9 − 3 × aliados con 40 % de HP o menos; mínimo 0) y carga de Special +1 por ataque (solo cuenta el valor más alto; no se acumula), y el primer ataque del rival hace un 40 % menos de daño. Al inicio del turno, se transforma si solo tiene al lado aliados bestia o dragón, o si no tiene ningún aliado al lado; si no, vuelve a su forma normal. Transformada, tiene Atk +2 y en combate el rival tiene Atk/Def −Y (Y = casillas entre la posición inicial y la final de quien inició el combate + 3; máximo 6); si Y es 5 o más, el primer ataque del rival en combate hace un 30 % menos de daño.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-beast",
+      "blue-beast",
+      "green-beast",
+      "colorless-beast"
+    ],
+    "canUseMove": [
+      "cavalry"
+    ],
+    "might": 14,
+    "range": 1,
+    "statModifiers": {
+      "atk": 14
+    },
+    "specialCooldownChange": -1,
+    "refineEffects": {
+      "any": [
+        {
+          "when": "during-combat",
+          "then": [
+            {
+              "type": "stat-boost",
+              "stats": {
+                "atk": 15,
+                "spd": 15,
+                "def": 15,
+                "res": 15
+              }
+            },
+            {
+              "type": "special-charge",
+              "target": "unit",
+              "amount": 1,
+              "on": "all-attacks"
+            },
+            {
+              "type": "damage-reduction",
+              "percent": 40
+            },
+            {
+              "type": "flat-damage-reduction",
+              "amount": 15
+            },
+            {
+              "type": "flat-damage-reduction",
+              "amount": 15,
+              "on": "foe-special"
+            }
+          ]
+        },
+        {
+          "when": "during-combat",
+          "if": {
+            "type": "flag",
+            "flag": "transformed"
+          },
+          "then": [
+            {
+              "type": "stat-boost",
+              "stats": {
+                "atk": 2
+              }
+            },
+            {
+              "type": "foe-stat-penalty",
+              "stats": {
+                "atk": {
+                  "base": 3,
+                  "terms": [
+                    {
+                      "spacesMoved": true
+                    }
+                  ],
+                  "max": 6
+                },
+                "def": {
+                  "base": 3,
+                  "terms": [
+                    {
+                      "spacesMoved": true
+                    }
+                  ],
+                  "max": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "when": "during-combat",
+          "if": {
+            "type": "all",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "transformed"
+              },
+              {
+                "type": "compare",
+                "left": {
+                  "terms": [
+                    {
+                      "spacesMoved": true
+                    }
+                  ]
+                },
+                "op": ">=",
+                "right": 2
+              }
+            ]
+          },
+          "then": [
+            {
+              "type": "damage-reduction",
+              "percent": 30,
+              "on": "first-strike"
+            }
+          ]
+        },
+        {
+          "when": "always",
+          "then": [
+            {
+              "type": "canto",
+              "spaces": "distance",
+              "plus": 1,
+              "max": 4,
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "skill1": [
+        {
+          "when": "during-combat",
+          "then": [
+            {
+              "type": "damage-boost",
+              "amount": {
+                "base": 35,
+                "terms": [
+                  {
+                    "count": "allies",
+                    "hpAtMost": 40,
+                    "percent": -500
+                  }
+                ],
+                "min": 25
+              }
+            }
+          ]
+        },
+        {
+          "when": "on-map",
+          "at": [
+            "start-of-phase"
+          ],
+          "then": [
+            {
+              "type": "stat-bonus",
+              "target": {
+                "who": "allies",
+                "withUnit": true,
+                "within": 2
+              },
+              "stats": {
+                "atk": 6,
+                "spd": 6
+              }
+            },
+            {
+              "type": "inflict-status",
+              "target": {
+                "who": "allies",
+                "withUnit": true,
+                "within": 2
+              },
+              "status": "drain-cancel"
+            },
+            {
+              "type": "inflict-status",
+              "target": {
+                "who": "allies",
+                "withUnit": true,
+                "within": 2
+              },
+              "status": "dodge"
+            }
+          ]
+        },
+        {
+          "when": "on-map",
+          "at": [
+            "after-start-of-turn"
+          ],
+          "then": [
+            {
+              "type": "neutralize-effects",
+              "target": {
+                "who": "allies",
+                "withUnit": true,
+                "within": 2
+              },
+              "kind": "penalty",
+              "only": "stats"
+            },
+            {
+              "type": "neutralize-effects",
+              "target": {
+                "who": "allies",
+                "withUnit": true,
+                "within": 2
+              },
+              "kind": "penalty",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "unit-hp",
+          "op": ">=",
+          "percent": 25
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 5,
+              "spd": 5,
+              "def": 5,
+              "res": 5
+            }
+          },
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": {
+                "base": 9,
+                "terms": [
+                  {
+                    "count": "allies",
+                    "hpAtMost": 40,
+                    "percent": -300
+                  }
+                ],
+                "min": 0
+              },
+              "spd": {
+                "base": 9,
+                "terms": [
+                  {
+                    "count": "allies",
+                    "hpAtMost": 40,
+                    "percent": -300
+                  }
+                ],
+                "min": 0
+              }
+            }
+          },
+          {
+            "type": "special-charge",
+            "target": "unit",
+            "amount": 1,
+            "on": "all-attacks"
+          },
+          {
+            "type": "damage-reduction",
+            "percent": 40,
+            "on": "first-attack"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "flag",
+          "flag": "transformed"
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 2
+            }
+          },
+          {
+            "type": "foe-stat-penalty",
+            "stats": {
+              "atk": {
+                "base": 3,
+                "terms": [
+                  {
+                    "spacesMoved": true
+                  }
+                ],
+                "max": 6
+              },
+              "def": {
+                "base": 3,
+                "terms": [
+                  {
+                    "spacesMoved": true
+                  }
+                ],
+                "max": 6
+              }
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "flag",
+              "flag": "transformed"
+            },
+            {
+              "type": "compare",
+              "left": {
+                "terms": [
+                  {
+                    "spacesMoved": true
+                  }
+                ]
+              },
+              "op": ">=",
+              "right": 2
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-reduction",
+            "percent": 30,
+            "on": "first-strike"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "canto",
+            "spaces": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "arcane-parasol",
+    "name": "Arcane Parasol",
+    "wikiPage": "Arcane Parasol",
+    "description": "Efectiva contra voladores. Cooldown del Special −1. En combate, los rivales dentro de las 3 filas o 3 columnas centradas en la unidad tienen Atk/Spd/Def/Res −5, reciben +10 de daño (salvo con Specials de área), no pueden hacer ataque doble y reciben un ataque doble garantizado. La unidad tiene Atk/Spd/Def/Res +10 en combate y, salvo con Specials de área, hace +25 de daño, reduce en 15 el daño de los ataques del rival y las reducciones de daño en % del rival que no vienen de un Special se reducen un 50 %.",
+    "slot": "weapon",
+    "exclusive": false,
+    "canUseWeapon": [
+      "red-bow",
+      "blue-bow",
+      "green-bow",
+      "colorless-bow"
+    ],
+    "might": 14,
+    "range": 2,
+    "statModifiers": {
+      "atk": 14
+    },
+    "specialCooldownChange": -1,
+    "effectiveAgainst": [
+      "flying"
+    ],
+    "effects": [
+      {
+        "when": "during-combat",
+        "aura": {
+          "to": "foes",
+          "rowsColumns": 3
+        },
+        "then": [
+          {
+            "type": "foe-stat-penalty",
+            "stats": {
+              "atk": 5,
+              "spd": 5,
+              "def": 5,
+              "res": 5
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 10
+          },
+          {
+            "type": "prevent-follow-up",
+            "target": "foe"
+          },
+          {
+            "type": "guarantee-follow-up"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 10,
+              "spd": 10,
+              "def": 10,
+              "res": 10
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 25
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15
+          },
+          {
+            "type": "reduce-damage-reduction",
+            "percent": 50,
+            "of": "foe"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "blade-of-renais",
+    "name": "Blade of Renais",
+    "wikiPage": "Blade of Renais",
+    "description": "Cooldown del Special −1. Si la unidad inicia el combate o tiene un aliado a 2 casillas o menos, en combate tiene Atk/Spd/Def/Res +5 y, si tiene algún efecto Bonus o Penalty, hace daño extra = 20 % de la Def del rival y, si le hace daño en combate, recupera HP = 20 % de la Def del rival (aunque el daño sea 0).",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "red-sword"
+    ],
+    "might": 16,
+    "range": 1,
+    "statModifiers": {
+      "atk": 16
+    },
+    "specialCooldownChange": -1,
+    "refineEffects": {
+      "any": [
+        {
+          "when": "during-combat",
+          "then": [
+            {
+              "type": "stat-boost",
+              "stats": {
+                "atk": 5,
+                "spd": 5,
+                "def": 5,
+                "res": 5
+              }
+            },
+            {
+              "type": "flat-damage-reduction",
+              "amount": 15
+            },
+            {
+              "type": "flat-damage-reduction",
+              "amount": 15,
+              "on": "foe-special"
+            }
+          ]
+        },
+        {
+          "when": "during-combat",
+          "if": {
+            "type": "any",
+            "of": [
+              {
+                "type": "has-status",
+                "kind": "bonus"
+              },
+              {
+                "type": "has-status",
+                "kind": "penalty"
+              }
+            ]
+          },
+          "then": [
+            {
+              "type": "damage-boost",
+              "amount": {
+                "terms": [
+                  {
+                    "maxOf": [
+                      {
+                        "stat": "spd",
+                        "who": "foe",
+                        "moment": "current"
+                      },
+                      {
+                        "stat": "def",
+                        "who": "foe",
+                        "moment": "current"
+                      }
+                    ],
+                    "percent": 40
+                  }
+                ]
+              }
+            },
+            {
+              "type": "heal-on-hit",
+              "amount": {
+                "terms": [
+                  {
+                    "maxOf": [
+                      {
+                        "stat": "spd",
+                        "who": "foe",
+                        "moment": "current"
+                      },
+                      {
+                        "stat": "def",
+                        "who": "foe",
+                        "moment": "current"
+                      }
+                    ],
+                    "percent": 20
+                  }
+                ]
+              }
+            },
+            {
+              "type": "desperation"
+            }
+          ]
+        }
+      ],
+      "skill1": [
+        {
+          "when": "during-combat",
+          "then": [
+            {
+              "type": "stat-boost",
+              "stats": {
+                "atk": 10,
+                "spd": 10,
+                "def": 10,
+                "res": 10
+              }
+            },
+            {
+              "type": "potent-follow",
+              "percent": 100,
+              "spdMargin": 10
+            }
+          ]
+        },
+        {
+          "when": "on-map",
+          "at": [
+            "start-of-phase"
+          ],
+          "then": [
+            {
+              "type": "inflict-status",
+              "target": {
+                "who": "allies",
+                "withUnit": true,
+                "within": 2
+              },
+              "status": "empathy"
+            },
+            {
+              "type": "inflict-status",
+              "target": {
+                "who": "allies",
+                "withUnit": true,
+                "within": 2
+              },
+              "status": "pulse-follow"
+            }
+          ]
+        },
+        {
+          "when": "on-map",
+          "at": [
+            "start-of-turn"
+          ],
+          "then": [
+            {
+              "type": "inflict-status",
+              "target": {
+                "who": "allies",
+                "withUnit": true,
+                "within": 2,
+                "families": [
+                  "sword",
+                  "lance",
+                  "axe",
+                  "breath",
+                  "beast"
+                ]
+              },
+              "status": "range-2-style"
+            }
+          ]
+        }
+      ]
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "unit-initiates"
+            },
+            {
+              "type": "allies-within",
+              "distance": 2,
+              "op": ">=",
+              "count": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 5,
+              "spd": 5,
+              "def": 5,
+              "res": 5
+            }
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "all",
+          "of": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "unit-initiates"
+                },
+                {
+                  "type": "allies-within",
+                  "distance": 2,
+                  "op": ">=",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "has-status",
+                  "kind": "bonus"
+                },
+                {
+                  "type": "has-status",
+                  "kind": "penalty"
+                }
+              ]
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "stat": "def",
+                  "who": "foe",
+                  "moment": "current",
+                  "percent": 20
+                }
+              ]
+            }
+          },
+          {
+            "type": "heal-on-hit",
+            "amount": {
+              "terms": [
+                {
+                  "stat": "def",
+                  "who": "foe",
+                  "moment": "current",
+                  "percent": 20
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hirsute-lance",
+    "name": "Hirsute Lance",
+    "wikiPage": "Hirsute Lance",
+    "description": "En combate tiene Atk/Spd/Def/Res +5, hace +25 de daño, reduce en 15 el daño de los ataques del rival y otros 15 el de sus Specials (todo salvo Specials de área). Si tiene más de 1 HP y el rival la dejaría en 0, sobrevive con 1 HP y, durante el resto de ese combate, el daño de sus ataques y el de los del rival pasa a 0 (los Røkkr reciben al menos 1); una vez por turno; no se acumula.",
+    "slot": "weapon",
+    "exclusive": true,
+    "canUseWeapon": [
+      "blue-lance"
+    ],
+    "might": 16,
+    "range": 1,
+    "statModifiers": {
+      "atk": 16
+    },
+    "refineEffects": {
+      "skill1": [
+        {
+          "when": "during-combat",
+          "then": [
+            {
+              "type": "stat-boost",
+              "stats": {
+                "atk": 10,
+                "spd": 10,
+                "def": 10,
+                "res": 10
+              }
+            },
+            {
+              "type": "special-count",
+              "target": "unit",
+              "change": -2,
+              "before": "foe-first-attack"
+            }
+          ]
+        },
+        {
+          "when": "on-map",
+          "at": [
+            "start-of-phase"
+          ],
+          "then": [
+            {
+              "type": "stat-bonus",
+              "target": {
+                "who": "allies",
+                "withUnit": true,
+                "within": 2
+              },
+              "stats": {
+                "atk": 6,
+                "def": 6
+              }
+            },
+            {
+              "type": "inflict-status",
+              "target": {
+                "who": "allies",
+                "withUnit": true,
+                "within": 2
+              },
+              "status": "fringe-bonus"
+            },
+            {
+              "type": "inflict-status",
+              "target": {
+                "who": "allies",
+                "withUnit": true,
+                "within": 2
+              },
+              "status": "imbue"
+            }
+          ]
+        }
+      ]
+    },
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 5,
+              "spd": 5,
+              "def": 5,
+              "res": 5
+            }
+          },
+          {
+            "type": "damage-boost",
+            "amount": 25
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15
+          },
+          {
+            "type": "flat-damage-reduction",
+            "amount": 15,
+            "on": "foe-special"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "limit": "turn",
+        "then": [
+          {
+            "type": "survive-lethal",
+            "nullifyDamage": true
+          }
+        ]
+      }
+    ]
+  }
+]

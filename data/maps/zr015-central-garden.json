@@ -1,0 +1,20 @@
+{
+  "id": "central-garden",
+  "wikiId": "ZR015",
+  "name": "Central Garden",
+  "theme": "grass",
+  "rows": [
+    "xx.....F",
+    "xx......",
+    "WWTFFF..",
+    "........",
+    "...FF...",
+    "...FF...",
+    "........",
+    "..FFFTWW",
+    "......xx",
+    "F.....xx"
+  ],
+  "blue": ["a3", "b3", "b2", "c2", "c1"],
+  "red": ["h8", "g8", "g9", "f9", "f10"]
+}

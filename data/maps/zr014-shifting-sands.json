@@ -1,0 +1,20 @@
+{
+  "id": "shifting-sands",
+  "wikiId": "ZR014",
+  "name": "Shifting Sands",
+  "theme": "desert",
+  "rows": [
+    "xx.....W",
+    "xx......",
+    "WWWWWW..",
+    "..F..W..",
+    "..T.....",
+    ".....T..",
+    "..W..F..",
+    "..WWWWWW",
+    "......xx",
+    "W.....xx"
+  ],
+  "blue": ["a3", "b3", "b2", "c2", "c1"],
+  "red": ["h8", "g8", "g9", "f9", "f10"]
+}

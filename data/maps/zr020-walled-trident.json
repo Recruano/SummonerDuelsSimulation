@@ -1,0 +1,20 @@
+{
+  "id": "walled-trident",
+  "wikiId": "ZR020",
+  "name": "Walled Trident",
+  "theme": "grass",
+  "rows": [
+    "xxWWF...",
+    "xx......",
+    "W.......",
+    "M1WW...W",
+    "F.W11..W",
+    "W..11W.F",
+    "W...WW1M",
+    ".......W",
+    "......xx",
+    "...FWWxx"
+  ],
+  "blue": ["b2", "a1", "c3", "a3", "c1"],
+  "red": ["g9", "h10", "f8", "h8", "f10"]
+}

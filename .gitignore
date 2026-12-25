@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Capturas del juego: nunca al repositorio (contienen arte oficial)
+capturas/
+screenshots/
+
+# Archivos temporales de los scripts y de TypeScript
+.tmp/
+*.tsbuildinfo
