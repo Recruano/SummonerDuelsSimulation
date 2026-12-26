@@ -81,6 +81,11 @@ describe('catálogo de skills (data/catalog/)', () => {
     expect(folkvangr.refines?.map((r) => r.path)).toEqual(['atk', 'spd', 'def', 'res', 'skill1']);
   });
 
+  it('ninguna arma repite una opción de refinado', () => {
+    const repeated = skills.filter((s) => new Set(s.refines?.map((r) => r.path)).size !== (s.refines?.length ?? 0)).map((s) => s.id);
+    expect(repeated).toEqual([]);
+  });
+
   it('todas las skills tienen descripción propia', () => {
     // Un refinado sin descripción propia usa la de su arma (su texto en la
     // wiki es el mismo); las skills, en cambio, deben tenerla todas.

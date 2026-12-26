@@ -86,7 +86,7 @@ describe('calculadora: skills del catálogo sin implementar', () => {
     expect(r.visible).toEqual({ hp: 43, atk: 47, spd: 40, def: 22, res: 21 });
     // Avisa de cada skill cuyo efecto no está implementado.
     expect(r.warnings).toHaveLength(4);
-    expect(r.warnings[0]).toContain('Cunning Bow (refinado Efecto)');
+    expect(r.warnings[0]).toContain('Cunning Bow (Refinada)');
   });
 
   it('un refinado de stats de un arma implementada conserva sus efectos', () => {

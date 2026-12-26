@@ -357,13 +357,13 @@ export function refineOptions(weaponId: string | null, ctx: CalcContext): string
 }
 
 const REFINE_LABEL: Readonly<Record<string, string>> = table(
-  { atk: 'Atk', spd: 'Spd', def: 'Def', res: 'Res', skill1: 'Effect', skill2: 'Effect 2' },
-  { atk: 'Atk', spd: 'Spd', def: 'Def', res: 'Res', skill1: 'Efecto', skill2: 'Efecto 2' },
+  { atk: 'Atk', spd: 'Spd', def: 'Def', res: 'Res', skill1: 'Refined', skill2: 'Refined 2' },
+  { atk: 'Atk', spd: 'Spd', def: 'Def', res: 'Res', skill1: 'Refinada', skill2: 'Refinada 2' },
 );
 
-/** Nombre de un refinado para la interfaz: Atk, Spd, Def, Res, Efecto… */
+/** Nombre de un refinado para la interfaz: Atk, Spd, Def, Res y, para el de efecto, «Refined». */
 export const refineLabel = (path: string): string =>
-  REFINE_LABEL[path] ?? path.replace(/^skill(\d)(atk|spd|def|res)$/, (_m, n: string, st: string) => t(`Effect ${n} + ${REFINE_LABEL[st]}`, `Efecto ${n} + ${REFINE_LABEL[st]}`));
+  REFINE_LABEL[path] ?? path.replace(/^skill(\d)(atk|spd|def|res)$/, (_m, n: string, st: string) => t(`Refined ${n} + ${REFINE_LABEL[st]}`, `Refinada ${n} + ${REFINE_LABEL[st]}`));
 
 // ── De estado a BattleUnit ───────────────────────────────────────────────
 
@@ -391,7 +391,7 @@ function resolveWeapon(id: string, refine: string | null, ctx: CalcContext, warn
   }
   if (!c) throw new Error(t(`Unknown weapon: ${id}`, `Arma desconocida: ${id}`));
   const { skill, ignoredEffectiveness } = weaponFromCatalog(c, refine);
-  const label = refine ? t(`${c.name} (refine ${refineLabel(refine)})`, `${c.name} (refinado ${refineLabel(refine)})`) : c.name;
+  const label = refine ? `${c.name} (${refineLabel(refine)})` : c.name;
   if (!effectFullyInData(describe(ctx.descriptions, c.id, refine))) {
     warnings.push(t(`${label}: its effect is not implemented; only its might, range, stats, cooldown and effectiveness count.`, `${label}: su efecto no está implementado; solo cuentan su poder, alcance, stats, cooldown y eficacia.`));
   }

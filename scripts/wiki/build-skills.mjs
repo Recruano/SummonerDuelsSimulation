@@ -119,15 +119,18 @@ for (const r of refines) {
     orphans++;
     continue;
   }
-  owner.refines ??= [];
-  owner.refines.push({
+  const refine = {
     path: r.r,
     might: r.mt !== owner.might ? r.mt : undefined,
     statModifiers: corrected(statModifiers(r.sm), owner.id),
     // Unas pocas armas solo aceleran el Special o son efectivas al refinarlas.
     specialCooldownChange: (r.cd ?? 0) !== (owner.specialCooldownChange ?? 0) ? (r.cd ?? 0) : undefined,
     effectiveAgainst: r.eff && r.eff !== owner.effectiveAgainst?.join(',') ? effectiveness(r.eff) : undefined,
-  });
+  };
+  // La captura trae dos veces los refinados de unas pocas armas de bestia.
+  const same = owner.refines?.find((x) => x.path === refine.path);
+  if (same && JSON.stringify(same) !== JSON.stringify(refine)) throw new Error(`${owner.id}#${refine.path}: dos refinados distintos`);
+  if (!same) (owner.refines ??= []).push(refine);
 }
 if (orphans) throw new Error(`${orphans} refinados sin arma base`);
 

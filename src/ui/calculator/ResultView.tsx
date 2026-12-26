@@ -4,6 +4,7 @@
  */
 import type { ComponentChildren } from 'preact';
 import type { AfterCombatGroup, AfterCombatMove, GroupEffect, StatValues } from '../../engine';
+import { AttackOrder } from './AttackOrder';
 import { Clash, Named, tone, type Teams } from './Clash';
 import { COMBAT_STAT_KEYS, type CalcOutcome } from './model';
 import { STAT_LABEL } from './BuildFields';
@@ -237,7 +238,9 @@ export function ResultView({ outcome, statusName = (id) => id, skillName, unitNa
 
       {!noVersus && <Clash full outcome={outcome} teams={teams} {...lookups} />}
 
-      <Pair title={t('Attack order', 'Orden de los ataques')} {...pair} of={e.orderOf} />
+      <Section title={t('Attack order', 'Orden de los ataques')}>
+        <AttackOrder steps={e.attackSteps()} rows={e.orderRows()} fallen={e.cutShortBy()} {...pair} />
+      </Section>
 
       <Section title="Stats">
         <div class="origin-tables">

@@ -64,10 +64,12 @@ function problems(o: Outcome): string[] {
   for (const row of [...hits.flatMap((h) => h.rows), ...e.areaRows()]) {
     if (row.by !== undefined && !nameParts(row.by).some((p) => p.name)) out.push(`${row.label}: "${row.by}" no destaca ningún nombre`);
   }
-  const facts = SIDES.flatMap((side) => [e.orderOf, e.specialOf, e.beginsOf, e.afterOf, e.activeOf].flatMap((of) => of(side)));
+  const facts = SIDES.flatMap((side) => [e.specialOf, e.beginsOf, e.afterOf, e.activeOf].flatMap((of) => of(side)));
   const texts = [
     ...hits.flatMap((h) => [h.title, ...h.tags, ...h.rows.flatMap((x) => [x.label, x.by ?? '-']), ...h.changes.flatMap((c) => [c.label, c.value, ...c.why])]),
     ...facts.flatMap((f) => [f.label, ...f.why]),
+    ...e.attackSteps().map((s) => s.label),
+    ...e.orderRows().flatMap((r) => [r.label, r.hint, ...SIDES.flatMap((side) => (r.cells[side]?.why ?? []).flatMap((w) => [w.text, w.cancelledBy ?? '-']))]),
     ...SIDES.flatMap((side) => e.statsOf(side).map((x) => x.label)),
   ];
   for (const text of texts) if (text.trim() === '' || /undefined|NaN|null|\[object|: $|\(\)|\u2068\u2069/.test(text)) out.push(`texto raro: "${text}"`);

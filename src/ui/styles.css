@@ -779,6 +779,163 @@ input[type='number'] {
   border-color: #ff5a6a;
 }
 
+/* El orden de los ataques: una ficha por ataque y, debajo, la tabla de por qué. */
+.attack-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.45rem;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.attack-steps li {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.25rem 0.6rem 0.25rem 0.35rem;
+  border: 1px solid #35c3dc;
+  border-radius: 8px;
+  background: rgb(53 195 220 / 14%);
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.attack-steps li.red {
+  border-color: #ff5a6a;
+  background: rgb(255 90 106 / 14%);
+}
+
+.attack-steps li + li {
+  position: relative;
+  margin-left: 1rem;
+}
+
+.attack-steps li + li::before {
+  content: '→';
+  position: absolute;
+  right: 100%;
+  margin-right: 0.3rem;
+  color: var(--text-muted);
+}
+
+.attack-steps .turn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--bg);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.attack-steps small {
+  display: block;
+  color: var(--text-muted);
+}
+
+.attack-steps li.missed {
+  border-style: dashed;
+  background: none;
+}
+
+.attack-steps .missed > span:last-child {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+.attack-order table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.attack-order th,
+.attack-order td {
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.attack-order thead td {
+  width: 7.5rem;
+}
+
+.attack-order thead th {
+  border-bottom: 2px solid #35c3dc;
+}
+
+.attack-order thead th.red {
+  border-color: #ff5a6a;
+}
+
+.attack-order tbody tr + tr > * {
+  border-top: 1px solid var(--border);
+}
+
+.attack-order tbody th {
+  font-weight: 600;
+}
+
+.attack-order td p {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.attack-order .cancel {
+  display: block;
+}
+
+.attack-order .empty {
+  color: var(--text-muted);
+}
+
+.answer {
+  display: inline-block;
+  min-width: 2.6rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--border);
+  text-align: center;
+}
+
+.answer.yes {
+  background: rgb(76 196 122 / 22%);
+  color: #7fe0a3;
+}
+
+.answer.none {
+  background: none;
+  color: var(--text-muted);
+}
+
+/* En estrecho, el tema va encima de las dos columnas. */
+@media (max-width: 48rem) {
+  .attack-order tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .attack-order thead td {
+    display: none;
+  }
+
+  .attack-order tbody th {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+  }
+
+  .attack-order tbody tr + tr > td {
+    border-top: 0;
+  }
+}
+
 .fact-list {
   margin: 0;
   font-size: 0.9rem;

@@ -83,6 +83,36 @@ export interface Fact {
   readonly why: readonly string[];
 }
 
+/** Un ataque previsto; con "ataca dos veces" son dos golpes. */
+export interface AttackStep {
+  readonly side: Side;
+  readonly label: string;
+  readonly hits: number;
+  /** Cuántos llegaron a darse. */
+  readonly landed: number;
+}
+
+/** Un motivo, con los nombres marcados; si algo lo anula, quién. */
+export interface Reason {
+  readonly text: string;
+  readonly cancelledBy?: string;
+}
+
+/** Lo de una unidad en un tema del orden de los ataques. */
+export interface OrderCell {
+  readonly value: string;
+  readonly tone: 'yes' | 'no' | 'none';
+  readonly why: readonly Reason[];
+}
+
+export interface OrderRow {
+  readonly key: 'counterattack' | 'follow-up' | 'potent' | 'twice' | 'vantage' | 'desperation';
+  readonly label: string;
+  /** Qué quiere decir, al pasar por encima. */
+  readonly hint: string;
+  readonly cells: Readonly<Record<Side, OrderCell | null>>;
+}
+
 const STAT: Readonly<Record<CombatStatKey, string>> = { atk: 'Atk', spd: 'Spd', def: 'Def', res: 'Res' };
 export const signed = (n: number): string => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0');
 const plain = (n: number): string => (n < 0 ? `−${-n}` : `${n}`);
@@ -140,102 +170,116 @@ export function explain(outcome: Outcome, lookups: Lookups) {
 
   // ── Orden de los ataques ───────────────────────────────────────────────
 
-  /** Si el combate acabó antes de que esa unidad diera ese ataque, quién cayó. */
-  const cutShort = (side: Side, kind: 'counter' | 'follow-up' | 'potent'): string => {
-    if (combat.strikes.some((s) => s.side === side && (kind === 'counter' || (kind === 'potent' ? s.potent !== undefined : s.followUp && s.potent === undefined)))) return '';
-    const fallen = SIDES.find((x) => result[x].hpAfterCombat === 0);
-    return fallen ? t(`${names[fallen]} falls first`, `${names[fallen]} cae antes`) : '';
-  };
+  /** Los ataques previstos, en orden. Los que no llegan a pasar porque alguien cae antes tienen `landed` 0. */
+  function attackSteps(): AttackStep[] {
+    const steps: AttackStep[] = [];
+    for (const [i, planned] of combat.plan.strikes.entries()) {
+      const real = combat.strikes[i];
+      const landed = real ? 1 : 0;
+      const last = steps.at(-1);
+      // El segundo golpe de "ataca dos veces" va con el primero.
+      if (planned.hit === 2 && last) steps[steps.length - 1] = { ...last, hits: last.hits + 1, landed: last.landed + landed };
+      else {
+        const potent = real?.potent ?? planned.potent;
+        const first = planned.side === 'attacker' ? t('Attack', 'Ataque') : t('Counterattack', 'Contraataque');
+        steps.push({ side: planned.side, label: potent !== undefined ? `Potent Follow ${percent(potent)}` : planned.followUp ? t('Follow-up', 'Ataque doble') : first, hits: 1, landed });
+      }
+    }
+    return steps;
+  }
 
-  function followUp(side: Side): Fact {
-    const does = side === 'attacker' ? combat.plan.attackerFollowUp : combat.plan.defenderFollowUp;
-    const label = t('Follow-up', 'Ataque doble');
-    if (!canAttack(side)) return { label, value: '—', why: [] };
-    const guaranteed = givenBy(side, 'guaranteed');
-    const prevented = givenBy(side, 'prevented');
-    const noGuarantee = givenBy(side, 'guarantee-neutralized');
-    const noPrevent = givenBy(side, 'prevent-neutralized');
-    const cancelled = (by: string) => (by === '' ? '' : t(` — cancelled by ${by}`, ` — anulado por ${by}`));
+  /** Quién cayó, si por eso no pasan todos los ataques previstos. */
+  const cutShortBy = (): Side | null => (combat.strikes.length < combat.plan.strikes.length ? (SIDES.find((x) => result[x].hpAfterCombat === 0) ?? null) : null);
+
+  const yesNo = (does: boolean): Pick<OrderCell, 'value' | 'tone'> => (does ? { value: t('Yes', 'Sí'), tone: 'yes' } : { value: t('No', 'No'), tone: 'no' });
+  /** "Lo garantiza X", con quien lo anula. Sin nadie, nada. */
+  const reason = (by: string, text: (by: string) => string, cancelledBy = ''): Reason[] => (by === '' ? [] : [{ text: text(by), ...(cancelledBy !== '' && { cancelledBy }) }]);
+
+  function counterCell(): OrderCell {
+    const side = 'defender';
+    const prevented = givenBy(side, 'counter-prevented');
+    const restored = givenBy(side, 'counter-prevention-neutralized');
+    const does = combat.plan.defenderCounterattacks;
+    const range = weaponRange(outcome.defender.unit.weaponType);
+    return {
+      ...yesNo(does),
+      why: [
+        ...reason(prevented, (by) => t(`Prevented by ${by}`, `Lo impide ${by}`), restored),
+        ...reason(givenBy(side, 'counter-any-range'), (by) => t(`At any distance: ${by}`, `A cualquier distancia: ${by}`)),
+        ...(!does && (prevented === '' || restored !== '') ? [{ text: t(`Its range is ${range} and it is attacked from another distance`, `Su alcance es ${range} y lo atacan desde otra distancia`) }] : []),
+      ],
+    };
+  }
+
+  function followUpCell(side: Side): OrderCell {
+    if (!canAttack(side)) return { value: '—', tone: 'none', why: [{ text: t('It does not counterattack', 'No contraataca') }] };
     const spd = result[side].combatStats.spd;
     const foeSpd = result[otherSide(side)].combatStats.spd;
     const needed = 5 + result[side].skills.followUpSpdDifference;
     const changed = factsOf(side, 'spd-difference').map((f) => `${origin(f.from, side)} ${signed(f.amount)}`);
     const { guaranteedFollowUps: plus, preventedFollowUps: minus } = result[side].skills;
     return {
-      label,
-      value: does ? t('Yes', 'Sí') : t('No', 'No'),
+      ...yesNo(side === 'attacker' ? combat.plan.attackerFollowUp : combat.plan.defenderFollowUp),
       why: [
-        guaranteed && t(`Guaranteed by ${guaranteed}`, `Lo garantiza ${guaranteed}`) + cancelled(noGuarantee),
-        prevented && t(`Prevented by ${prevented}`, `Lo impide ${prevented}`) + cancelled(noPrevent),
-        t(`Spd ${spd} vs. ${foeSpd} (${signed(spd - foeSpd)}; needs ${signed(needed)})`, `Spd ${spd} contra ${foeSpd} (${signed(spd - foeSpd)}; necesita ${signed(needed)})`) +
-          (changed.length > 0 ? `: ${changed.join(', ')}` : ''),
-        plus !== minus ? t('The effects decide, not Spd', 'Deciden los efectos, no la Spd') : '',
-        does ? cutShort(side, 'follow-up') : '',
-      ].filter(Boolean),
+        ...reason(givenBy(side, 'guaranteed'), (by) => t(`Guaranteed by ${by}`, `Lo garantiza ${by}`), givenBy(side, 'guarantee-neutralized')),
+        ...reason(givenBy(side, 'prevented'), (by) => t(`Prevented by ${by}`, `Lo impide ${by}`), givenBy(side, 'prevent-neutralized')),
+        // Con la misma cantidad a favor y en contra decide la Spd; si no, los efectos.
+        ...(plus > 0 && minus > 0 ? [{ text: plus === minus ? t(`${plus} for and ${minus} against: Spd decides`, `${plus} a favor y ${minus} en contra: decide la Spd`) : t(`${plus} for and ${minus} against`, `${plus} a favor y ${minus} en contra`) }] : []),
+        ...(plus === minus
+          ? [
+              { text: t(`Spd ${spd} vs. ${foeSpd}: ${signed(spd - foeSpd)}`, `Spd ${spd} contra ${foeSpd}: ${signed(spd - foeSpd)}`) },
+              { text: t(`Needs ${signed(needed)}`, `Necesita ${signed(needed)}`) + (changed.length > 0 ? ` (${['+5', ...changed].join(', ')})` : '') },
+            ]
+          : [{ text: t(`Spd does not count (${spd} vs. ${foeSpd})`, `La Spd no cuenta (${spd} contra ${foeSpd})`) }]),
+      ],
     };
   }
 
-  function counterattack(): Fact {
-    const side = 'defender';
-    const prevented = givenBy(side, 'counter-prevented');
-    const restored = givenBy(side, 'counter-prevention-neutralized');
-    const anyRange = givenBy(side, 'counter-any-range');
-    const does = combat.plan.defenderCounterattacks;
-    const range = weaponRange(outcome.defender.unit.weaponType);
-    const stopped = prevented !== '' && restored === '';
-    return {
-      label: t('Counterattack', 'Contraataque'),
-      value: does ? t('Yes', 'Sí') : t('No', 'No'),
-      why: [
-        prevented && t(`Prevented by ${prevented}`, `Lo impide ${prevented}`) + (restored ? t(` — cancelled by ${restored}`, ` — anulado por ${restored}`) : ''),
-        anyRange && t(`At any distance: ${anyRange}`, `A cualquier distancia: ${anyRange}`),
-        !does && !stopped ? t(`Its range is ${range} and it is attacked from another distance`, `Su alcance es ${range} y lo atacan desde otra distancia`) : '',
-        does ? cutShort(side, 'counter') : '',
-      ].filter(Boolean),
-    };
-  }
-
-  function potentFollow(side: Side): Fact | null {
+  function potentCell(side: Side): OrderCell | null {
     const value = side === 'attacker' ? combat.plan.attackerPotent : combat.plan.defenderPotent;
-    if (value == null) return null;
+    if (value == null || !canAttack(side)) return null;
     const raised = Math.max(0, ...combat.strikes.filter((s) => s.side === side && s.potent !== undefined).map((s) => s.potent!));
     const shown = Math.max(value, raised);
     const all = factsOf(side, 'potent');
     const exact = all.filter((f) => f.percent === value || f.percentNoFollowUp === value);
     const raisers = factsOf(side, 'potent-raise').filter((f) => f.percent === shown);
-    const from = raisers.length > 0 && !all.some((f) => f.percent === shown || f.percentNoFollowUp === shown);
+    const isRaised = raisers.length > 0 && !all.some((f) => f.percent === shown || f.percentNoFollowUp === shown);
     return {
-      label: 'Potent Follow',
       value: percent(shown),
-      why: [origins((exact.length > 0 ? exact : all).map((f) => f.from), side), from ? t(`Raised by ${origins(raisers.map((f) => f.from), side)}`, `Lo sube ${origins(raisers.map((f) => f.from), side)}`) : '', cutShort(side, 'potent')].filter(Boolean),
+      tone: 'yes',
+      why: [
+        ...reason(origins((exact.length > 0 ? exact : all).map((f) => f.from), side), (by) => by),
+        ...(isRaised ? reason(origins(raisers.map((f) => f.from), side), (by) => t(`Raised by ${by}`, `Lo sube ${by}`)) : []),
+      ],
     };
   }
 
-  /** Lo que decide cuándo y cuántas veces ataca una unidad. */
-  function orderOf(side: Side): Fact[] {
-    const facts: Fact[] = side === 'defender' ? [counterattack()] : [];
-    facts.push(followUp(side));
-    const potent = potentFollow(side);
-    if (potent) facts.push(potent);
-    const twice = givenBy(side, 'attacks-twice');
-    if (twice && canAttack(side)) facts.push({ label: t('Attacks twice', 'Ataca dos veces'), value: t('Yes', 'Sí'), why: [twice] });
-    const everyone = unique([givenBy('attacker', 'priority-disabled'), givenBy('defender', 'priority-disabled')].filter(Boolean)).join(', ');
-    const { vantage, desperation } = result[side].skills;
-    for (const [type, name, matters, active] of [
-      ['vantage', 'Vantage', side === 'defender' && canAttack(side), vantage],
-      ['desperation', 'Desperation', canAttack(side), desperation],
-    ] as const) {
-      const by = givenBy(side, type);
-      if (!by || !matters) continue;
-      const works = active && everyone === '';
-      const stopped = unique([everyone, givenBy(side, 'own-priority-disabled'), type === 'desperation' ? givenBy(side, 'desperation-neutralized') : ''].filter(Boolean)).join(', ');
-      facts.push({
-        label: name,
-        value: works ? t('Yes', 'Sí') : t('No', 'No'),
-        why: [by, !works && stopped ? t(`Cancelled by ${stopped}`, `Anulado por ${stopped}`) : ''].filter(Boolean),
-      });
-    }
-    return facts;
+  function twiceCell(side: Side): OrderCell | null {
+    const by = givenBy(side, 'attacks-twice');
+    return by !== '' && canAttack(side) ? { ...yesNo(true), why: [{ text: by }] } : null;
+  }
+
+  /** Vantage y Desperation: si los tiene y si algo los anula. */
+  function priorityCell(side: Side, type: 'vantage' | 'desperation'): OrderCell | null {
+    const by = givenBy(side, type);
+    if (by === '' || !canAttack(side) || (type === 'vantage' && side === 'attacker')) return null;
+    const everyone = [givenBy('attacker', 'priority-disabled'), givenBy('defender', 'priority-disabled')];
+    const works = result[side].skills[type] && everyone.every((x) => x === '');
+    const stopped = unique([...everyone, givenBy(side, 'own-priority-disabled'), type === 'desperation' ? givenBy(side, 'desperation-neutralized') : ''].filter(Boolean)).join(', ');
+    return { ...yesNo(works), why: reason(by, (x) => x, works ? '' : stopped) };
+  }
+
+  /** Lo que decide cuándo y cuántas veces ataca cada unidad, tema por tema. Sin nada que decir de ninguna, no sale. */
+  function orderRows(): OrderRow[] {
+    const row = (key: OrderRow['key'], label: string, hint: string, of: (side: Side) => OrderCell | null): OrderRow => ({ key, label, hint, cells: { attacker: of('attacker'), defender: of('defender') } });
+    return [
+      row('counterattack', t('Counterattack', 'Contraataque'), t('If the unit that is attacked can strike back', 'Si quien recibe el ataque puede responder'), (side) => (side === 'defender' ? counterCell() : null)),
+      row('follow-up', t('Follow-up', 'Ataque doble'), t('A second attack in the same combat', 'Un segundo ataque en el mismo combate'), followUpCell),
+      row('potent', 'Potent Follow', t('One more hit, for that % of the damage', 'Un golpe más, con ese % del daño'), potentCell),
+      row('twice', t('Attacks twice', 'Ataca dos veces'), t('Each attack is two hits in a row', 'Cada ataque son dos golpes seguidos'), twiceCell),
+      row('vantage', 'Vantage', t('It counterattacks before the first attack', 'Contraataca antes del primer ataque'), (side) => priorityCell(side, 'vantage')),
+      row('desperation', 'Desperation', t('Its follow-up comes right after its first attack', 'Su ataque doble va justo después del primero'), (side) => priorityCell(side, 'desperation')),
+    ].filter(({ cells }) => SIDES.some((side) => cells[side]));
   }
 
   // ── Special ────────────────────────────────────────────────────────────
@@ -576,7 +620,9 @@ export function explain(outcome: Outcome, lookups: Lookups) {
 
   return {
     names,
-    orderOf,
+    attackSteps,
+    cutShortBy,
+    orderRows,
     specialOf,
     statsOf,
     areaRows,
