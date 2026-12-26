@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { loadMaps } from '../../data/maps';
 import { TEAM_SIDES, type TeamSide } from '../../engine';
+import { HideDescriptions } from '../calculator/HideDescriptions';
 import type { CalcContext, CalcRole } from '../calculator/model';
 import { readStorage, writeStorage } from '../storage';
 import { Lost, withoutLost } from '../teams/Lost';
@@ -244,28 +245,31 @@ export function MapScreen({ ctx, shared, onCalculator }: Props) {
       ) : step === 'board' ? (
         <FreeBoard ctx={ctx} mapCtx={mapCtx} state={state} resolve={resolve} placed={placed} heroes={heroes} onChange={setState} onStart={start} />
       ) : (
-        <TeamsScreen
-          ctx={ctx}
-          mapCtx={mapCtx}
-          state={state}
-          resolve={resolve}
-          onBuild={(ref, build) => setState(setBuild(state, ref, build, mapCtx))}
-          onRemove={(ref) => {
-            setUndoHero(null);
-            setState(replaceUnit(state, ref, null, mapCtx));
-          }}
-          placed={placed}
-          heroes={heroes}
-          onSwap={(side, a, b) => {
-            // Lo de antes era de un puesto, y en él ya hay otro.
-            setUndoHero(null);
-            setState(swapInMenu(state, side, a, b));
-            resetOrder(side);
-          }}
-          onChange={setState}
-          onMap={(map) => setState(toStarts(state, map))}
-          onNext={() => goTo('positions')}
-        />
+        <>
+          <HideDescriptions />
+          <TeamsScreen
+            ctx={ctx}
+            mapCtx={mapCtx}
+            state={state}
+            resolve={resolve}
+            onBuild={(ref, build) => setState(setBuild(state, ref, build, mapCtx))}
+            onRemove={(ref) => {
+              setUndoHero(null);
+              setState(replaceUnit(state, ref, null, mapCtx));
+            }}
+            placed={placed}
+            heroes={heroes}
+            onSwap={(side, a, b) => {
+              // Lo de antes era de un puesto, y en él ya hay otro.
+              setUndoHero(null);
+              setState(swapInMenu(state, side, a, b));
+              resetOrder(side);
+            }}
+            onChange={setState}
+            onMap={(map) => setState(toStarts(state, map))}
+            onNext={() => goTo('positions')}
+          />
+        </>
       )}
     </>
   );

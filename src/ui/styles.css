@@ -1380,20 +1380,59 @@ button.icon {
   color: var(--text);
 }
 
-/* Se queda arriba al bajar por la página. */
 .quick-result {
-  position: sticky;
-  top: 0.35rem;
+  position: relative;
   z-index: 5;
   width: 100%;
   max-width: 42rem;
   margin: 0 auto;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 50%);
+}
+
+/* Lo que queda libre a los lados de la casilla deja tocar lo de debajo. */
+.quick-result {
+  pointer-events: none;
+}
+
+.quick-result > * {
+  pointer-events: auto;
+}
+
+/* Se queda arriba al bajar por la página. */
+.quick-result.follows {
+  position: sticky;
+  top: 0.35rem;
 }
 
 .quick-result .clash {
   margin: 0;
+}
+
+.quick-result.follows .clash {
+  box-shadow: 0 2px 10px rgb(0 0 0 / 50%);
+}
+
+/* La casilla, al lado del cuadro y con él. Con fondo: al bajar pasa por encima de las builds. */
+.quick-result .pin {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  margin-left: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* Sin sitio al lado: debajo, a la derecha. */
+@media (max-width: 68rem) {
+  .quick-result .pin {
+    position: static;
+    width: fit-content;
+    margin: 0.25rem 0 0 auto;
+  }
 }
 
 @media (max-width: 48rem) {
@@ -1523,6 +1562,10 @@ button.link {
 
 .steps .aside {
   margin-left: auto;
+}
+
+.steps ~ .hide-descriptions {
+  margin-bottom: 1rem;
 }
 
 .teams-screen {

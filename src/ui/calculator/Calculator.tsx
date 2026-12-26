@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { NumberField } from '../components/NumberField';
 import { unitSearchOptions } from '../components/unitOptions';
+import { setting } from '../setting';
 import { readStorage, writeStorage } from '../storage';
 import type { HeroPlace } from '../teams/HeroTools';
 import { withoutLost } from '../teams/Lost';
@@ -12,6 +13,7 @@ import { Clash } from './Clash';
 import { ComparePanel } from './ComparePanel';
 import { emptyObserved, parseObserved, swapObserved, type Observed } from './compare';
 import type { Lookups } from './explain';
+import { HideDescriptions } from './HideDescriptions';
 import { ResultView } from './ResultView';
 import { EmptySide, SidePanel } from './SidePanel';
 import {
@@ -109,6 +111,7 @@ export function Calculator({ ctx, sent, onTaken }: Props) {
 
   return (
     <div class="calculator">
+      <HideDescriptions />
       <div class="card calc-setup">
         <section aria-labelledby="setup-rules">
           <h2 id="setup-rules">{t('Rules', 'Reglas')}</h2>
@@ -201,15 +204,25 @@ export function Calculator({ ctx, sent, onTaken }: Props) {
   );
 }
 
-/** El resumen, siempre a la vista mientras se cambian las builds. */
+/** Si el resumen se queda en su sitio; si no, acompaña al bajar por la página. */
+const resultsPinned = setting('feh-pvp-sim:resumen-fijo', false);
+
+/** El resumen, a la vista mientras se cambian las builds. */
 function QuickResult({ outcome, ...lookups }: { readonly outcome: Extract<CalcOutcome, { ok: true }> } & Lookups) {
+  const pinned = resultsPinned.use();
   return (
-    <div class="quick-result" role="status" aria-label={t('Quick result', 'Resultado rápido')}>
-      <Clash outcome={outcome} {...lookups}>
-        <button type="button" class="link" onClick={() => document.getElementById('result-title')?.scrollIntoView({ block: 'start' })}>
-          {t('See the result', 'Ver el resultado')}
-        </button>
-      </Clash>
+    <div class={`quick-result${pinned ? '' : ' follows'}`}>
+      <div role="status" aria-label={t('Quick result', 'Resultado rápido')}>
+        <Clash outcome={outcome} {...lookups}>
+          <button type="button" class="link" onClick={() => document.getElementById('result-title')?.scrollIntoView({ block: 'start' })}>
+            {t('See the result', 'Ver el resultado')}
+          </button>
+        </Clash>
+      </div>
+      <label class="check pin" title={t('They stay here when you scroll down', 'Se quedan aquí al bajar por la página')}>
+        <input type="checkbox" checked={pinned} onChange={() => resultsPinned.set(!pinned)} />
+        {t('Pin results', 'Fijar resultados')}
+      </label>
     </div>
   );
 }

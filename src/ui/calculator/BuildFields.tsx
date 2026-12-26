@@ -7,6 +7,7 @@ import { SearchSelect, type SearchOption } from '../components/SearchSelect';
 import { StatRow } from '../components/StatRow';
 import { traits } from './buildText';
 import { exclusiveTag, foreignSkills, foreignText } from './exclusive';
+import { descriptionsHidden } from './HideDescriptions';
 import {
   ELEMENT_NAME,
   PICK_SLOTS,
@@ -78,6 +79,8 @@ export function BuildFields({ prefix: p, side, onChange, ctx, unitOptions, inTea
       ) as Record<PickSlot, SearchOption[]>,
     [unit, ctx],
   );
+  /** Solo los nombres. El aviso de que una skill es de otro héroe sale siempre. */
+  const hideText = descriptionsHidden.use();
   const [kits, setKits] = useState<Kits | null>(null);
   useEffect(() => {
     let gone = false;
@@ -349,8 +352,8 @@ export function BuildFields({ prefix: p, side, onChange, ctx, unitOptions, inTea
               />
             )}
             {foreignNote(slot) && <p class="skill-desc foreign">⚠ {foreignNote(slot)}</p>}
-            {description(slot) && <SkillText {...description(slot)!} />}
-            {mapNote(slot) && <p class="skill-desc">{mapNote(slot)}</p>}
+            {!hideText && description(slot) && <SkillText {...description(slot)!} />}
+            {!hideText && mapNote(slot) && <p class="skill-desc">{mapNote(slot)}</p>}
           </div>
         ))}
       </fieldset>
