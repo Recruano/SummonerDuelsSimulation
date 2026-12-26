@@ -349,7 +349,7 @@ export function helpers(run: MatchRun, event: CombatEvent, who: 'attacker' | 'de
 }
 
 /** Combate del registro, con la misma forma. */
-export function outcomeOf(run: MatchRun, event: CombatEvent): CalcOutcome {
+export function outcomeOf(run: MatchRun, event: CombatEvent): Extract<CalcOutcome, { ok: true }> {
   return { ok: true, result: event.battle, attacker: run.heroes.get(event.attacker)!, defender: run.heroes.get(event.defender)! };
 }
 
@@ -388,8 +388,8 @@ const STAT_NAME = { atk: 'Atk', spd: 'Spd', def: 'Def', res: 'Res' } as const;
 const stats = (values: Readonly<Partial<Record<keyof typeof STAT_NAME, number>>>, sign: string): string =>
   COMBAT_STAT_KEYS.flatMap((k) => (values[k] ? [`${STAT_NAME[k]} ${sign}${values[k]}`] : [])).join(', ') || t('none', 'ninguno');
 
-function changeText(change: UnitChange, statusName: (id: string) => string): string {
-  const parts = [
+function changeTexts(change: UnitChange, statusName: (id: string) => string): string[] {
+  return [
     change.square !== undefined ? t(`moves to ${change.square}`, `pasa a ${change.square}`) : '',
     change.hp !== undefined && change.hp > 0 ? `${change.hp} HP` : '',
     change.specialCount !== undefined ? t(`Special cooldown count ${change.specialCount}`, `contador de Special ${change.specialCount}`) : '',
@@ -400,7 +400,6 @@ function changeText(change: UnitChange, statusName: (id: string) => string): str
     change.statuses ? t(`statuses: ${change.statuses.map(statusName).join(', ') || 'none'}`, `estados: ${change.statuses.map(statusName).join(', ') || 'ninguno'}`) : '',
     change.movement || change.flags ? t('other map data', 'otros datos del mapa') : '',
   ].filter(Boolean);
-  return parts.join(' · ');
 }
 
 /** Pone (o con null, quita) esa Divine Vein en las casillas a `radius` o menos de `center`. */
@@ -409,12 +408,22 @@ export function veinStep(match: Match, center: Square, radius: number, vein: Pic
   return { type: 'adjust', changes: [], veins: Object.fromEntries(squares.map((s) => [s, vein])) };
 }
 
-/** A quién más alcanza el Special de área, con lo que le quita. */
-export function areaNotes(run: MatchRun, event: CombatEvent): string[] {
-  const hits = (event.area?.hits ?? []).filter((h) => h.unit !== event.defender);
-  if (hits.length === 0) return [];
-  return [t(`Area-of-effect Special: ${hits.map((h) => `${matchHero(run.match, h.unit).unit.name} −${h.damage} (${h.hp} HP)`).join(', ')}`, `Special de área: ${hits.map((h) => `${matchHero(run.match, h.unit).unit.name} −${h.damage} (${h.hp} HP)`).join(', ')}`)];
+export interface AreaHit {
+  readonly name: string;
+  readonly side: TeamSide;
+  readonly damage: number;
+  /** Los HP que le quedan. */
+  readonly hp: number;
 }
+
+/** A quién más alcanza el Special de área, con lo que le quita. */
+export const areaHits = (run: MatchRun, event: CombatEvent): AreaHit[] =>
+  (event.area?.hits ?? [])
+    .filter((h) => h.unit !== event.defender)
+    .map(({ unit: id, damage, hp }) => {
+      const { side, unit } = matchHero(run.match, id);
+      return { name: unit.name, side, damage, hp };
+    });
 
 /** Quién más recibe algo después del combate. */
 export function othersNotes(run: MatchRun, event: CombatEvent): string[] {
@@ -452,8 +461,8 @@ const MOMENT_LABEL = table<MapMoment>({
   button: 'Con el botón',
 });
 
-/** Lo que cambió en una unidad, en pocas palabras. */
-export function differences(before: MatchUnit, after: MatchUnit, statusName: (id: string) => string): string {
+/** Lo que cambió en una unidad, cosa a cosa. */
+export function differences(before: MatchUnit, after: MatchUnit, statusName: (id: string) => string): string[] {
   const raised = (key: 'bonuses' | 'penalties' | 'greatTalent') =>
     Object.fromEntries(Object.entries(after[key]).filter(([k, v]) => v !== (before[key][k as keyof typeof STAT_NAME] ?? 0)));
   const some = (label: string, values: ReturnType<typeof raised>, sign: string) => (Object.values(values).some(Boolean) ? `${label}${stats(values, sign)}` : '');
@@ -467,15 +476,13 @@ export function differences(before: MatchUnit, after: MatchUnit, statusName: (id
     some('', raised('bonuses'), '+'),
     some('', raised('penalties'), '−'),
     some('Great Talent: ', raised('greatTalent'), '+'),
-    isNew.map(statusName).join(', '),
+    ...isNew.map(statusName),
     gone('bonuses') ? t('loses its bonuses', 'pierde sus bonus') : '',
     gone('penalties') ? t('loses its penalties', 'pierde sus penalizaciones') : '',
     lost.length > 0 ? t(`loses ${lost.map(statusName).join(', ')}`, `pierde ${lost.map(statusName).join(', ')}`) : '',
     transformed !== before.flags.includes('transformed') ? (transformed ? t('transforms', 'se transforma') : t('returns to its normal form', 'vuelve a su forma normal')) : '',
     after.acted && !before.acted ? t('ends its action', 'termina su acción') : '',
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  ].filter(Boolean);
 }
 
 const points = (n: number): string => `+${n} ${n === 1 ? t('point', 'punto') : t('points', 'puntos')}`;
@@ -484,8 +491,10 @@ export interface LogLine {
   /** De qué equipo habla, para darle su color. */
   readonly side: TeamSide | null;
   readonly text: string;
-  /** Una línea por unidad, si cambiaron varias. */
-  readonly details?: readonly string[];
+  /** Cuántos héroes tiene cada equipo en la zona de captura. */
+  readonly count?: Readonly<Record<TeamSide, number>>;
+  /** Lo que cambió en cada unidad, para enseñarlo aparte de la frase. */
+  readonly units?: readonly { readonly side: TeamSide; readonly name: string; readonly changes: readonly string[] }[];
 }
 
 /** Una línea del registro; null si no hay nada que contar. */
@@ -502,19 +511,15 @@ export function eventLine(run: MatchRun, event: MatchEvent, ctx: MatchContext): 
       return { side: event.lines > 0 ? 'blue' : 'red', text: t(`The capture area moves one space toward the ${event.lines > 0 ? 'blue' : 'red'} team`, `La zona de captura se mueve una casilla hacia el equipo ${event.lines > 0 ? 'azul' : 'rojo'}`) };
     case 'waited':
       return { side: hero(event.unit).side, text: t(`${name(event.unit)} waits`, `${name(event.unit)} espera`) };
-    case 'combat': {
-      const { attacker: a, defender: d } = event.battle;
-      const others = [...areaNotes(run, event), ...othersNotes(run, event)];
+    case 'combat':
+      // Los números van aparte, en su cuadro.
       return {
         side: hero(event.attacker).side,
         text: [
           t(`${name(event.attacker)} attacks ${name(event.protected ?? event.defender)}${event.cadenza ? ' (Cadenza)' : ''}`, `${name(event.attacker)} ataca a ${name(event.protected ?? event.defender)}${event.cadenza ? ' (Cadenza)' : ''}`),
           event.protected ? t(`; ${name(event.defender)} protects them with Savior`, `; ${name(event.defender)} lo protege con Savior`) : '',
-          t(`: ${a.hpStart} → ${a.hpFinal} HP and ${d.hpStart} → ${d.hpFinal} HP`, `: ${a.hpStart} → ${a.hpFinal} HP y ${d.hpStart} → ${d.hpFinal} HP`),
-          others.length > 0 ? `. ${others.join('. ')}` : '',
         ].join(''),
       };
-    }
     case 'defeated': {
       const side = otherSide(hero(event.unit).side);
       return { side, text: t(`${name(event.unit)} falls: ${points(event.points)} for the ${SIDE_LABEL[side]} team`, `${name(event.unit)} cae: ${points(event.points)} para el equipo ${SIDE_LABEL[side]}`) };
@@ -529,19 +534,20 @@ export function eventLine(run: MatchRun, event: MatchEvent, ctx: MatchContext): 
     case 'duo':
       return { side: hero(event.unit).side, text: t(`${name(event.unit)} uses the ${hero(event.unit).unit.duo === 'harmonized' ? 'Harmonized' : 'Duo'} button`, `${name(event.unit)} usa su botón ${hero(event.unit).unit.duo === 'harmonized' ? 'Harmonized' : 'Duo'}`) };
     case 'changed': {
-      const text = changeText(event.change, statusName);
-      return text === '' ? null : { side: hero(event.change.unit).side, text: `${name(event.change.unit)}: ${text}` };
+      const { side, unit } = hero(event.change.unit);
+      const changes = changeTexts(event.change, statusName);
+      return changes.length === 0 ? null : { side, text: t('Changed by hand', 'Cambiado a mano'), units: [{ side, name: unit.name, changes }] };
     }
     case 'effects': {
-      const lines = event.changes.flatMap(({ unit, before, after }) => {
-        const text = differences(before, after, statusName);
-        return text === '' ? [] : [{ side: hero(unit).side, text: `${name(unit)}: ${text}` }];
+      const units = event.changes.flatMap(({ unit, before, after }) => {
+        const changes = differences(before, after, statusName);
+        return changes.length === 0 ? [] : [{ side: hero(unit).side, name: name(unit), changes }];
       });
-      const [one] = lines;
+      const [one] = units;
       if (!one) return null;
       const when = MOMENT_LABEL[event.moment];
-      if (lines.length === 1) return { side: one.side, text: `${when}, ${one.text}` };
-      return { side: lines.every((l) => l.side === one.side) ? one.side : null, text: t(`${when}, ${lines.length} units change`, `${when} cambian ${lines.length} unidades`), details: lines.map((l) => l.text) };
+      if (units.length === 1) return { side: one.side, text: when, units };
+      return { side: units.every((u) => u.side === one.side) ? one.side : null, text: t(`${when}, ${units.length} units change`, `${when} cambian ${units.length} unidades`), units };
     }
     case 'again': {
       const source = event.by.startsWith('button:') ? t('its button', 'su botón') : event.by === 'canto-sing' ? t('Sing/Dance with Canto', 'Sing/Dance con Canto') : (ctx.calc.game.skillsById.get(event.by.split('#')[0]!)?.name ?? statusName(event.by));
@@ -556,7 +562,7 @@ export function eventLine(run: MatchRun, event: MatchEvent, ctx: MatchContext): 
     case 'captured': {
       const { blue, red } = event.count;
       const who = event.side ? t(`${points(2)} for the ${SIDE_LABEL[event.side]} team`, `${points(2)} para el equipo ${SIDE_LABEL[event.side]}`) : t('no one scores', 'nadie puntúa');
-      return { side: event.side, text: t(`Capture area: blue ${blue}, red ${red}; ${who}`, `Zona de captura: azul ${blue}, rojo ${red}; ${who}`) };
+      return { side: event.side, text: t(`Capture area: ${who}`, `Zona de captura: ${who}`), count: { blue, red } };
     }
     case 'turn-started':
       return { side: event.first, text: t(`Turn ${event.turn}: the ${SIDE_LABEL[event.first]} team goes first`, `Turno ${event.turn}: empieza el equipo ${SIDE_LABEL[event.first]}`) };

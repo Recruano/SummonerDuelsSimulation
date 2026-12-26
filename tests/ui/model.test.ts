@@ -56,6 +56,19 @@ describe('calculadora: un combate', () => {
     expect(withRule.result.defender.combatStats.res - without.result.defender.combatStats.res).toBe(7);
   });
 
+  it('con Panic, el bonus resta aparte de la penalización', () => {
+    // Como lo enseña el juego: ficha 47, Buff −6 y Debuff −8 son 33.
+    const spd = (statuses: readonly string[]) => {
+      const state = exampleCalc();
+      const out = computeBattle({ ...state, attacker: { ...state.attacker, bonuses: { spd: 6 }, penalties: { spd: 8 }, statuses } }, ctx);
+      if (!out.ok) throw new Error(out.error);
+      return out.result.attacker.statsBeforeCombat.spd - out.result.attacker.visibleStats.spd;
+    };
+    expect(spd([])).toBe(6 - 8);
+    expect(spd(['panic'])).toBe(33 - 47);
+    expect(spd(['panic', 'null-panic'])).toBe(6 - 8);
+  });
+
   it('un error de datos no lanza: lo devuelve', () => {
     const state = exampleCalc();
     const out = computeBattle({ ...state, attacker: { ...state.attacker, skills: { ...state.attacker.skills, weapon: null } } }, ctx);

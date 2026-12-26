@@ -11,7 +11,7 @@ import { exampleMapState, exampleTeams } from './examples';
 import {
   acrossSquare,
   addStep,
-  areaNotes,
+  areaHits,
   assistOptions,
   assistPlan,
   assistStep,
@@ -239,7 +239,7 @@ describe('partida en la pantalla: elegir una acción', () => {
     expect([event.protected, event.defender]).toEqual(['red-4', 'red-3']);
     expect(eventLine(before, event, ctx)?.text).toContain('Sigurd ataca a Ivy; Alfred lo protege con Savior');
     expect([...event.area!.squares].sort()).toEqual(['d10', 'e10', 'f10']);
-    expect(areaNotes(before, event)).toEqual([expect.stringMatching(/^Special de área: .*Ivy −\d+ \(\d+ HP\)$/)]);
+    expect(areaHits(before, event)).toEqual([{ name: 'Ivy', side: 'red', damage: expect.any(Number), hp: expect.any(Number) }]);
     // Un Style que solo cambia el alcance no impide los Specials de área.
     expect(forecast(before, { type: 'attack', unit: 'blue-0', to: 'd9', target: 'red-4', free: true, style: true })).toMatchObject({ ok: true, event: { area: { hits: [{ unit: 'red-3' }, { unit: 'red-4' }] } } });
     expect(helpers(before, event, 'defender', ctx).map((h) => h.name)).toEqual(['Elincia', 'Rhea', 'Ivy']);
@@ -301,6 +301,6 @@ describe('partida en la pantalla: ajustes y registro', () => {
   it('cuenta lo que hacen las skills al empezar el turno, unidad por unidad', () => {
     const opening = start.match.opening.flatMap((e) => eventLine(start, e, ctx) ?? []);
     const many = opening.find((l) => l.text.startsWith('Al empezar el turno cambian'))!;
-    expect(many.details!.find((d) => d.startsWith('Sigurd:'))).toMatch(/Def −7, Res −7.*Truly Incited/);
+    expect(many.units!.find((u) => u.name === 'Sigurd')!.changes.join(' · ')).toMatch(/Def −7, Res −7.*Truly Incited/);
   });
 });

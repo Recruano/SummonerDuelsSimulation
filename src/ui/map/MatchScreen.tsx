@@ -24,6 +24,7 @@ import {
   matchUnit,
   matchUnits,
   nextFirst,
+  panicOutsideCombat,
   sideScore,
   styleOf,
   tileAt,
@@ -32,11 +33,13 @@ import {
   type Square,
   type TeamSide,
 } from '../../engine';
+import { Clash } from '../calculator/Clash';
 import { ResultView } from '../calculator/ResultView';
 import { COMBAT_STAT_KEYS } from '../calculator/model';
 import { ConfirmButton } from '../components/ConfirmButton';
 import { STAT_LABEL } from '../calculator/BuildFields';
 import { AdjustForm } from './AdjustForm';
+import { AreaHits } from './AreaHits';
 import { VeinForm } from './VeinForm';
 import type { Stage } from './anim/stage';
 import { ANIMATIONS, ANIMATIONS_NAME, useAnimations, useCanvasSize, useDirector, useStage } from './anim/useStage';
@@ -46,6 +49,7 @@ import {
   ASSIST_KINDS,
   ASSIST_KIND_NAME,
   addStep,
+  areaHits,
   assistOptions,
   assistPlan,
   assistStep,
@@ -53,6 +57,7 @@ import {
   cantoAssistOptions,
   eventLine,
   forecast,
+  othersNotes,
   outcomeOf,
   pendingNotes,
   problemWith,
@@ -67,12 +72,14 @@ import {
   type AssistKind,
   type AssistPlan,
   type AssistReach,
+  type CombatEvent,
+  type LogLine,
   type MatchContext,
   type MatchRun,
   type Preview,
 } from './matchModel';
 import { mapOf } from './model';
-import { OverlayCard, Terrains, useOverlays } from './overlays';
+import { OverlayChecks, Terrains, useOverlays } from './overlays';
 import { buttonText, statusText, styleName } from '../dataText';
 import { engineText, errorText } from '../engineText';
 import { readStorage, writeStorage } from '../storage';
@@ -117,6 +124,7 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
   const [picked, setPick] = useState<Choice | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [shown, toggle] = useOverlays();
+  const [options, setOptions] = useState(false);
   const [animations, setAnimations] = useAnimations();
   const [director, playing] = useDirector((id) => ctx.calc.game.statusesById.get(id), animations);
   const { stage } = director;
@@ -342,7 +350,14 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
             <p class="muted">{state.phase ? t(`Tap a Hero on the ${SIDE_NAME[state.phase]} team that has not acted.`, `Toca a un héroe del equipo ${SIDE_NAME[state.phase]} que no haya actuado.`) : t('None.', 'Ninguna.')}</p>
           ) : (
             <>
-              <UnitFacts ctx={ctx} run={run} id={pick.unit} />
+              {preview ? (
+                <details class="more">
+                  <summary>{t(`${hero.unit.name}’s stats and statuses`, `Stats y estados de ${hero.unit.name}`)}</summary>
+                  <UnitFacts ctx={ctx} run={run} id={pick.unit} />
+                </details>
+              ) : (
+                <UnitFacts ctx={ctx} run={run} id={pick.unit} />
+              )}
               {open ? (
                 <OpenActionPanel key={pick.unit} ctx={ctx} run={run} pick={pick} preview={preview} act={act} change={change} />
               ) : canMove ? (
@@ -353,31 +368,44 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
                 </p>
               )}
               {hero.unit.duo && <DuoButton run={run} id={pick.unit} act={act} />}
-              {state.status !== 'finished' && <AdjustForm key={`${pick.unit}-${run.entries.length}`} ctx={ctx} run={run} id={pick.unit} act={act} />}
             </>
           )}
         </section>
 
         <Log ctx={ctx} run={run} />
-        <OverlayCard shown={shown} toggle={toggle}>
-          <label class="field">
-            <span>{t('Animations', 'Animaciones')}</span>
-            <select value={animations} onChange={(e) => setAnimations(ANIMATIONS.find((a) => a === e.currentTarget.value)!)}>
-              {ANIMATIONS.map((a) => (
-                <option key={a} value={a}>
-                  {ANIMATIONS_NAME[a]}
-                </option>
-              ))}
-            </select>
-          </label>
-        </OverlayCard>
-        <section class="card" aria-labelledby="match-about">
-          <h2 id="match-about">{t('This match', 'Esta partida')}</h2>
-          <VeinForm ctx={ctx} run={run} act={act} />
-          <div class="row">
-            <ConfirmButton label={t('Leave it and go back to preparing the duel', 'Dejarla y volver a preparar el duelo')} question={t('Are you sure? This match will be deleted', '¿Seguro? Se borra esta partida')} onConfirm={onLeave} />
-          </div>
-        </section>
+        <div class="row">
+          <button type="button" class="secondary" aria-expanded={options} aria-controls="duel-options" onClick={() => setOptions(!options)}>
+            {options ? '▾ ' : '▸ '}
+            {t('Options', 'Opciones')}
+          </button>
+        </div>
+        {options && (
+          <section class="card duel-options" id="duel-options" aria-label={t('Options', 'Opciones')}>
+            <h3>{t('On the board', 'En el tablero')}</h3>
+            <OverlayChecks shown={shown} toggle={toggle} />
+            <label class="field">
+              <span>{t('Animations', 'Animaciones')}</span>
+              <select value={animations} onChange={(e) => setAnimations(ANIMATIONS.find((a) => a === e.currentTarget.value)!)}>
+                {ANIMATIONS.map((a) => (
+                  <option key={a} value={a}>
+                    {ANIMATIONS_NAME[a]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <h3>{t('By hand', 'A mano')}</h3>
+            {pick && canMove && <FreeOptions pick={pick} change={change} />}
+            {state.status === 'finished' ? null : pick ? (
+              <AdjustForm key={`${pick.unit}-${run.entries.length}`} ctx={ctx} run={run} id={pick.unit} act={act} />
+            ) : (
+              <p class="small muted">{t('Choose a Hero to change its HP, statuses…', 'Elige a un héroe para cambiar sus HP, estados…')}</p>
+            )}
+            <VeinForm ctx={ctx} run={run} act={act} />
+          </section>
+        )}
+        <div class="row">
+          <ConfirmButton label={t('Leave the match and go back to preparing the duel', 'Dejar la partida y volver a preparar el duelo')} question={t('Are you sure? This match will be deleted', '¿Seguro? Se borra esta partida')} onConfirm={onLeave} />
+        </div>
       </div>
     </div>
   );
@@ -435,12 +463,33 @@ function ScoreBar({ run, stage }: { readonly run: MatchRun; readonly stage: Stag
           >
             {scoreOf(side).ko + scoreOf(side).capture}
           </strong>
-          <small>
-            {t(`KOs ${scoreOf(side).ko} · area ${scoreOf(side).capture}`, `derrotas ${scoreOf(side).ko} · zona ${scoreOf(side).capture}`)}
-          </small>
+          <span class="gauges">
+            <Gauge label={t('KOs', 'KO')} value={scoreOf(side).ko} />
+            <Gauge label={t('Area', 'Zona')} value={scoreOf(side).capture} />
+          </span>
         </div>
       ))}
     </div>
+  );
+}
+
+/** Un número con su nombre, en su propio recuadro. */
+function Gauge({ label, value, side }: { readonly label: string; readonly value: string | number; readonly side?: TeamSide }) {
+  return (
+    <span class={`gauge${side ? ` ${side}` : ''}`}>
+      {label} <strong>{value}</strong>
+    </span>
+  );
+}
+
+/** El mismo dato de los dos equipos, cada uno con su color. */
+function TeamCount({ of }: { readonly of: Readonly<Record<TeamSide, number>> }) {
+  return (
+    <span class="gauges">
+      {TEAM_SIDES.map((side) => (
+        <Gauge key={side} side={side} label={capital(SIDE_NAME[side])} value={of[side]} />
+      ))}
+    </span>
   );
 }
 
@@ -452,9 +501,11 @@ function TurnOver({ run, onNext }: { readonly run: MatchRun; readonly onNext: ()
   return (
     <section class="card" aria-labelledby="match-turn-over">
       <h2 id="match-turn-over">{t(`End of turn ${state.turn}`, `Fin del turno ${state.turn}`)}</h2>
+      <p class="gauges">
+        {t('In the capture area', 'En la zona de captura')} <TeamCount of={count} />
+      </p>
       <p>
-        {t(<>In the capture area: blue {count.blue}, red {count.red}.{' '}<strong>{side ? `+2 points for the ${SIDE_NAME[side]} team.` : 'No one scores: it takes 2 more Heroes than the foe.'}</strong></>, <>En la zona de captura: azul {count.blue}, rojo {count.red}.{' '}
-        <strong>{side ? `+2 puntos para el equipo ${SIDE_NAME[side]}.` : 'Nadie puntúa: hacen falta 2 héroes más que el rival.'}</strong></>)}
+        <strong>{side ? t(`+2 points for the ${SIDE_NAME[side]} team.`, `+2 puntos para el equipo ${SIDE_NAME[side]}.`) : t('No one scores: it takes 2 more Heroes than the foe.', 'Nadie puntúa: hacen falta 2 héroes más que el rival.')}</strong>
       </p>
       {!last && (
         <p>
@@ -474,8 +525,9 @@ function Finished({ run, onLeave }: { readonly run: MatchRun; readonly onLeave: 
   return (
     <section class="card" aria-labelledby="match-finished">
       <h2 id="match-finished">{winner ? t(`The ${SIDE_NAME[winner]} team wins`, `Gana el equipo ${SIDE_NAME[winner]}`) : t('Draw', 'Empate')}</h2>
-      <p>
-        {t(`${reason === 'defeat' ? 'It defeated every foe.' : `All ${MATCH_TURNS} turns are over.`} Score: blue ${sideScore(sides.blue)}, red ${sideScore(sides.red)}.`, `${reason === 'defeat' ? 'Derrotó a todos los rivales.' : `Se acabaron los ${MATCH_TURNS} turnos.`} Marcador: azul ${sideScore(sides.blue)}, rojo ${sideScore(sides.red)}.`)}
+      <p>{reason === 'defeat' ? t('It defeated every foe.', 'Derrotó a todos los rivales.') : t(`All ${MATCH_TURNS} turns are over.`, `Se acabaron los ${MATCH_TURNS} turnos.`)}</p>
+      <p class="gauges">
+        {t('Score', 'Marcador')} <TeamCount of={{ blue: sideScore(sides.blue), red: sideScore(sides.red) }} />
       </p>
       <button type="button" onClick={onLeave}>
         {t('Prepare another duel', 'Preparar otro duelo')}
@@ -492,13 +544,15 @@ function UnitFacts({ ctx, run, id }: { readonly ctx: MatchContext; readonly run:
   // Los mismos números que la ficha del juego: con Great Talent, bonus y penalizaciones.
   const now = u.square === null ? null : unitStats(run.match, stateOf(run), id);
   const pending = pendingNotes(run, id);
+  const statuses = u.statuses.map((s) => ({ id: s, data: ctx.calc.game.statusesById.get(s) }));
+  /** Tiene bonus y restan. */
+  const panic = COMBAT_STAT_KEYS.some((k) => u.bonuses[k]) && panicOutsideCombat(statuses.flatMap((s) => s.data ?? []));
   /** De dónde sale cada stat. La penalización solo se enseña si tiene alguna. */
   const parts = [
-    { name: 'Bonus', tone: 'good', sign: '+', values: u.bonuses },
+    panic ? { name: 'Bonus (Panic)', tone: 'bad', sign: '−', values: u.bonuses } : { name: 'Bonus', tone: 'good', sign: '+', values: u.bonuses },
     { name: 'Great Talent', tone: 'talent', sign: '+', values: u.greatTalent },
     ...(COMBAT_STAT_KEYS.some((k) => u.penalties[k]) ? [{ name: t('Penalty', 'Penalización'), tone: 'bad', sign: '−', values: u.penalties }] : []),
   ];
-  const statuses = u.statuses.map((s) => ({ id: s, data: ctx.calc.game.statusesById.get(s) }));
   const groups = [
     { name: t('Active bonuses', 'Bonus activos'), tone: 'good', items: statuses.filter((s) => s.data?.kind !== 'penalty') },
     { name: t('Active penalties', 'Penalizaciones activas'), tone: 'bad', items: statuses.filter((s) => s.data?.kind === 'penalty') },
@@ -512,9 +566,10 @@ function UnitFacts({ ctx, run, id }: { readonly ctx: MatchContext; readonly run:
         <span class="muted">
           {t(`(${SIDE_NAME[hero.side]} team${hero.isCaptain ? ', captain' : ''}, on ${u.square})`, `(equipo ${SIDE_NAME[hero.side]}${hero.isCaptain ? ', capitán' : ''}, en ${u.square})`)}
         </span>
-        <br />
-        {u.hp}/{hero.maxHp} HP
-        {hero.maxSpecialCount !== null && ` · Special ${u.specialCount}/${hero.maxSpecialCount}`}
+      </p>
+      <p class="gauges">
+        <Gauge label="HP" value={`${u.hp} / ${hero.maxHp}`} />
+        {hero.maxSpecialCount !== null && <Gauge label="Special" value={`${u.specialCount} / ${hero.maxSpecialCount}`} />}
       </p>
       {now && (
         <table class="stats-table unit-stats" aria-label="Stats">
@@ -534,7 +589,7 @@ function UnitFacts({ ctx, run, id }: { readonly ctx: MatchContext; readonly run:
               ))}
             </tr>
             {parts.map(({ name, tone, sign, values }) => (
-              <tr key={tone}>
+              <tr key={name}>
                 <th scope="row">{name}</th>
                 {COMBAT_STAT_KEYS.map((k) => (
                   <td key={k} class={values[k] ? tone : 'muted'}>{values[k] ? `${sign}${values[k]}` : '–'}</td>
@@ -648,8 +703,7 @@ function ActionPanel({ ctx, run, pick, preview, act, change }: ActionProps) {
 
   if (preview) {
     return (
-      <>
-        <Forecast ctx={ctx} run={run} preview={preview} />
+      <Forecast ctx={ctx} run={run} preview={preview}>
         <div class="row">
           <button type="button" disabled={!preview.ok && !preview.snared} onClick={() => act(attackStep(run, pick))}>
             {t(`Confirm attack from ${to}`, `Confirmar ataque desde ${to}`)}
@@ -658,7 +712,7 @@ function ActionPanel({ ctx, run, pick, preview, act, change }: ActionProps) {
             {t('Cancel', 'Cancelar')}
           </button>
         </div>
-      </>
+      </Forecast>
     );
   }
 
@@ -685,18 +739,23 @@ function ActionPanel({ ctx, run, pick, preview, act, change }: ActionProps) {
         )}
       </div>
       {assist}
-      <details class="more">
-        <summary>{t('Free combat options', 'Opciones de combate libre')}</summary>
-        <label class="check" title={t('In case the duel does not let you do something the game allows', 'Por si el duelo no te deja hacer algo que en el juego sí se puede')}>
-          <input type="checkbox" checked={pick.free} onChange={() => change({ free: !pick.free, to: null, wall: null, ally: null, style: false })} />
-          {t('Do not check spaces, Style or Assist', 'No comprobar casillas, Style ni asistencia')}
-        </label>
-        <label class="check" title={t('Afterwards you choose the Canto space or the Cadenza foe by hand', 'Después eliges a mano la casilla de Canto o el rival de Cadenza')}>
-          <input type="checkbox" checked={pick.follow} onChange={() => change({ follow: !pick.follow })} />
-          {t('Leave the action open for Canto or Cadenza', 'Dejar la acción abierta para Canto o Cadenza')}
-        </label>
-      </details>
     </>
+  );
+}
+
+/** Para hacer a mano lo que el duelo no deja. */
+function FreeOptions({ pick, change }: Pick<ActionProps, 'pick' | 'change'>) {
+  return (
+    <div class="options-free">
+      <label class="check" title={t('In case the duel does not let you do something the game allows', 'Por si el duelo no te deja hacer algo que en el juego sí se puede')}>
+        <input type="checkbox" checked={pick.free} onChange={() => change({ free: !pick.free, to: null, target: null, wall: null, ally: null, style: false })} />
+        {t('Do not check spaces, Style or Assist', 'No comprobar casillas, Style ni asistencia')}
+      </label>
+      <label class="check" title={t('Afterwards you choose the Canto space or the Cadenza foe by hand', 'Después eliges a mano la casilla de Canto o el rival de Cadenza')}>
+        <input type="checkbox" checked={pick.follow} onChange={() => change({ follow: !pick.follow })} />
+        {t('Leave the action open for Canto or Cadenza', 'Dejar la acción abierta para Canto o Cadenza')}
+      </label>
+    </div>
   );
 }
 
@@ -782,15 +841,16 @@ function OpenActionPanel({ ctx, run, pick, preview, act, change }: ActionProps) 
     return (
       <>
         <p class="small muted">{t(`Cadenza, from ${distance(from, matchUnit(state, pick.target!).square!)} spaces away.`, `Cadenza, a ${distance(from, matchUnit(state, pick.target!).square!)} casillas.`)}</p>
-        <Forecast ctx={ctx} run={run} preview={preview} />
-        <div class="row">
-          <button type="button" disabled={!preview.ok} onClick={() => act(attackStep(run, pick))}>
-            {t('Confirm Cadenza', 'Confirmar Cadenza')}
-          </button>
-          <button type="button" class="secondary" onClick={() => change({ target: null })}>
-            {t('Cancel', 'Cancelar')}
-          </button>
-        </div>
+        <Forecast ctx={ctx} run={run} preview={preview}>
+          <div class="row">
+            <button type="button" disabled={!preview.ok} onClick={() => act(attackStep(run, pick))}>
+              {t('Confirm Cadenza', 'Confirmar Cadenza')}
+            </button>
+            <button type="button" class="secondary" onClick={() => change({ target: null })}>
+              {t('Cancel', 'Cancelar')}
+            </button>
+          </div>
+        </Forecast>
       </>
     );
   }
@@ -853,7 +913,7 @@ function Log({ ctx, run }: { readonly ctx: MatchContext; readonly run: MatchRun 
   const [closed, setClosed] = useState(() => readStorage(LOG_KEY) === 'true');
   /** Combate abierto: "paso-evento". */
   const [openId, setOpenId] = useState<string | null>(null);
-  const { statusesById, skillsById } = ctx.calc.game;
+  const names = useMemo(() => [...run.heroes.values()].map((h) => h.unit.name), [run.heroes]);
   const happened = [run.match.opening, ...run.entries.map((e) => e.events)];
   return (
     <details
@@ -881,42 +941,77 @@ function Log({ ctx, run }: { readonly ctx: MatchContext; readonly run: MatchRun 
               if (!line) return null;
               return (
                 <li key={id} class={line.side ?? undefined}>
-                  {line.details ? (
+                  {line.units && line.units.length > 1 ? (
                     <details>
                       <summary>{line.text}</summary>
-                      <ul class="small">
-                        {line.details.map((text) => (
-                          <li key={text}>{text}</li>
-                        ))}
-                      </ul>
+                      <UnitChanges units={line.units} />
                     </details>
                   ) : (
-                    line.text
-                  )}
-                  {event.type === 'combat' && (
                     <>
-                      {' '}
-                      <button type="button" class="link" aria-expanded={openId === id} onClick={() => setOpenId(openId === id ? null : id)}>
-                        {openId === id ? t('Close', 'Cerrar') : t('See it hit by hit', 'Ver golpe a golpe')}
-                      </button>
-                      {openId === id && (
-                        <ResultView
-                          id="match-battle"
-                          title={t(`${matchHero(run.match, event.attacker).unit.name} vs. ${matchHero(run.match, event.defender).unit.name}`, `${matchHero(run.match, event.attacker).unit.name} contra ${matchHero(run.match, event.defender).unit.name}`)}
-                          outcome={outcomeOf(run, event)}
-                          teams={{ attacker: matchHero(run.match, event.attacker).side, defender: matchHero(run.match, event.defender).side }}
-                          unitName={(u) => matchHero(run.match, u).unit.name}
-                          statusName={(s) => statusesById.get(s)?.name ?? s}
-                          skillName={(s) => skillsById.get(s)?.name ?? s}
-                        />
-                      )}
+                      <WithNames text={line.text} names={names} />
+                      {line.units && <UnitChanges units={line.units} />}
+                      {line.count && <TeamCount of={line.count} />}
                     </>
                   )}
+                  {event.type === 'combat' && <LoggedCombat ctx={ctx} run={run} event={event} open={openId === id} onToggle={() => setOpenId(openId === id ? null : id)} />}
                 </li>
               );
             })}
         </ol>
       )}
     </details>
+  );
+}
+
+/** Una frase del registro con los nombres de los héroes destacados. */
+function WithNames({ text, names }: { readonly text: string; readonly names: readonly string[] }) {
+  // Los largos primero: un nombre puede estar dentro de otro.
+  const any = [...names].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const parts = text.split(new RegExp(`(?<!\\p{L})(${any.join('|')})(?!\\p{L})`, 'u'));
+  return <>{parts.map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part))}</>;
+}
+
+/** Lo que cambió en cada unidad: su nombre y, aparte, cada cosa en su recuadro. */
+function UnitChanges({ units }: { readonly units: NonNullable<LogLine['units']> }) {
+  return (
+    <ul class="unit-changes">
+      {units.map(({ side, name, changes }, i) => (
+        <li key={i} class={side}>
+          <strong>{name}</strong>
+          <span class="gauges">
+            {changes.map((change) => (
+              <span key={change} class={`gauge${/ −\d/.test(change) ? ' down' : / \+\d/.test(change) ? ' up' : ''}`}>{change}</span>
+            ))}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Un combate del registro, con el mismo cuadro que su pronóstico. */
+function LoggedCombat({ ctx, run, event, open, onToggle }: { readonly ctx: MatchContext; readonly run: MatchRun; readonly event: CombatEvent; readonly open: boolean; readonly onToggle: () => void }) {
+  const { statusesById, skillsById } = ctx.calc.game;
+  const attacker = matchHero(run.match, event.attacker);
+  const defender = matchHero(run.match, event.defender);
+  const shared = {
+    teams: { attacker: attacker.side, defender: defender.side },
+    unitName: (id: string) => matchHero(run.match, id).unit.name,
+    statusName: (id: string) => statusesById.get(id)?.name ?? id,
+    skillName: (id: string) => skillsById.get(id)?.name ?? id,
+  };
+  const outcome = outcomeOf(run, event);
+  return (
+    <>
+      <Clash outcome={outcome} {...shared} />
+      <AreaHits hits={areaHits(run, event)} />
+      {othersNotes(run, event).map((note) => (
+        <p key={note} class="small muted">{note}</p>
+      ))}
+      <button type="button" class="link" aria-expanded={open} onClick={onToggle}>
+        {open ? t('Close', 'Cerrar') : t('See it hit by hit', 'Ver golpe a golpe')}
+      </button>
+      {open && <ResultView id="match-battle" title={t(`${attacker.unit.name} vs. ${defender.unit.name}`, `${attacker.unit.name} contra ${defender.unit.name}`)} outcome={outcome} noVersus {...shared} />}
+    </>
   );
 }

@@ -176,6 +176,68 @@ input[type='number'] {
   align-items: center;
 }
 
+.check.panic {
+  margin: 0.45rem 0 0.6rem;
+}
+
+/* Lo que vale para los dos lados: un bloque por tema, separados por una línea. */
+.calc-setup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+}
+
+.calc-setup > section {
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+  padding-right: 1.5rem;
+  border-right: 1px solid var(--border);
+}
+
+.calc-setup h2 {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.setup-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.setup-actions {
+  display: grid;
+  gap: 0.5rem;
+  align-content: center;
+  margin-left: auto;
+}
+
+@media (max-width: 72rem) {
+  .calc-setup > section:nth-of-type(2) {
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  .setup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 48rem) {
+  .calc-setup > section,
+  .calc-setup > section:nth-of-type(2) {
+    width: 100%;
+    padding: 0 0 1rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
 .sides {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
@@ -383,15 +445,10 @@ input[type='number'] {
 }
 
 /* Las dos unidades del combate, una al lado de la otra. */
-.versus,
 .pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.6rem;
-}
-
-.versus {
-  margin: 0.5rem 0 0.75rem;
 }
 
 .pair,
@@ -399,57 +456,219 @@ input[type='number'] {
   column-gap: 1.25rem;
 }
 
-.fighter {
-  padding: 0.6rem;
-  border: 1px solid var(--border);
-  border-top: 4px solid #35c3dc;
-  border-radius: 8px;
-  background: var(--bg);
-  text-align: center;
-}
-
-.fighter.red,
 .hit.red {
   border-top-color: #ff5a6a;
 }
 
-.fighter h3,
-.fighter p,
-.map-panel .card .fighter p {
-  margin: 0;
-}
-
-.fighter h3 {
-  font-size: 1rem;
-}
-
-.fighter .role {
-  margin-bottom: 0.35rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.fighter dl {
-  margin: 0.5rem 0 0;
+/* El cuadro del pronóstico: cada unidad en su lado, con el color de su equipo, y en medio qué es cada número. */
+.clash {
+  width: 100%;
+  max-width: 42rem;
+  margin: 0.5rem auto 0.75rem;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
   font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
-.fighter dl > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 0.5rem;
-  padding: 0.25rem 0;
+.clash .mid {
+  width: 7.5rem;
+}
+
+.clash th,
+.clash td {
+  padding: 0.3rem 0.4rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.clash tbody th {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  overflow-wrap: normal;
+}
+
+.clash tbody tr > * {
   border-top: 1px solid var(--border);
 }
 
-.fighter dt {
+.clash .blue {
+  background: rgb(53 195 220 / 9%);
+}
+
+.clash .red {
+  background: rgb(255 90 106 / 9%);
+}
+
+.clash thead .blue {
+  background: rgb(53 195 220 / 26%);
+}
+
+.clash thead .red {
+  background: rgb(255 90 106 / 26%);
+}
+
+.clash small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.clash thead td {
+  font-size: 0.85rem;
+}
+
+.clash-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+
+.clash.full .clash-name {
+  display: flex;
+}
+
+.weapon-badge {
+  flex: none;
+  color: #fff;
+}
+
+.clash .hp td {
+  font-size: 1.15rem;
+}
+
+.clash .arrow {
   color: var(--text-muted);
 }
 
-.fighter dd {
-  margin: 0 0 0 auto;
+.clash .none {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.clash .up {
+  color: var(--hp-high);
+}
+
+.clash .down {
+  color: var(--error);
+}
+
+.clash .ko {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+  background: var(--error);
+  color: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+@media (max-width: 48rem) {
+  .clash .mid {
+    width: 4.75rem;
+  }
+
+  .clash th,
+  .clash td {
+    padding-inline: 0.2rem;
+  }
+
+  .clash tbody th {
+    font-size: 0.75rem;
+  }
+
+  .clash .hp td {
+    font-size: 1rem;
+  }
+
+  .clash .ko {
+    margin-left: 0.2rem;
+  }
+}
+
+/* A quién más alcanza el Special de área. */
+.area-hits {
+  width: 100%;
+  max-width: 42rem;
+  margin: 0 auto 0.75rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.area-hits th,
+.area-hits td {
+  padding: 0.2rem 0.5rem;
   text-align: right;
+}
+
+.area-hits th:first-child {
+  text-align: left;
+}
+
+.area-hits thead th {
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+
+.area-hits tbody tr > * {
+  border-top: 1px solid var(--border);
+}
+
+.area-hits tbody th {
+  border-left: 3px solid #35c3dc;
+}
+
+.area-hits tbody .red th {
+  border-left-color: #ff5a6a;
+}
+
+/* Un número con su nombre, en su recuadro. */
+.gauges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.gauge {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge strong {
+  color: var(--text);
+}
+
+.gauge.up {
+  color: var(--hp-high);
+}
+
+.gauge.down {
+  color: var(--error);
+}
+
+.gauge.blue {
+  border-color: #35c3dc;
+}
+
+.gauge.red {
+  border-color: #ff5a6a;
 }
 
 /* Secciones del pronóstico y del detalle: cada una en su recuadro y se pliegan. */
@@ -1104,11 +1323,15 @@ button.icon {
   background: #263043;
 }
 
-.score-side strong {
+.score-side > strong {
   grid-row: span 2;
   align-self: center;
   font-size: 1.6rem;
   line-height: 1;
+}
+
+.score-side .gauges {
+  margin-top: 0.2rem;
 }
 
 .score-side small {
@@ -1132,6 +1355,61 @@ button.icon {
   from {
     opacity: 0;
   }
+}
+
+.map-panel .duel-options h3 {
+  margin: 0.9rem 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.map-panel .duel-options h3:first-child {
+  margin-top: 0;
+}
+
+.duel-options .field {
+  margin-top: 0.5rem;
+  max-width: 14rem;
+}
+
+.options-free {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.build-more > summary .set {
+  color: var(--text);
+}
+
+/* Se queda arriba al bajar por la página. */
+.quick-result {
+  position: sticky;
+  top: 0.35rem;
+  z-index: 5;
+  width: 100%;
+  max-width: 42rem;
+  margin: 0 auto;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 50%);
+}
+
+.quick-result .clash {
+  margin: 0;
+}
+
+@media (max-width: 48rem) {
+  .quick-result .clash small {
+    display: none;
+  }
+
+  .quick-result .clash th,
+  .quick-result .clash td {
+    padding-block: 0.15rem;
+  }
+}
+
+.calc-builds {
+  display: grid;
+  gap: 1rem;
 }
 
 .forecast-info {
@@ -1185,9 +1463,27 @@ button.icon {
   cursor: pointer;
 }
 
-.match-log details ul {
-  margin: 0.25rem 0 0;
-  padding-left: 1.1rem;
+.unit-changes {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.3rem 0 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.unit-changes li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.4rem;
+}
+
+.unit-changes li > strong {
+  overflow-wrap: anywhere;
+  color: #35c3dc;
+}
+
+.unit-changes li.red > strong {
+  color: #ff5a6a;
 }
 
 .match-log > li.blue {

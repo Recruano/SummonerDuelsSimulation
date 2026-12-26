@@ -8,8 +8,10 @@ import { withoutLost } from '../teams/Lost';
 import { SavedHeroesCard } from '../teams/SavedHeroesCard';
 import type { NamedHero } from '../teams/savedHeroes';
 import { useSavedHeroes } from '../teams/useShelf';
+import { Clash } from './Clash';
 import { ComparePanel } from './ComparePanel';
 import { emptyObserved, parseObserved, swapObserved, type Observed } from './compare';
+import type { Lookups } from './explain';
 import { ResultView } from './ResultView';
 import { EmptySide, SidePanel } from './SidePanel';
 import {
@@ -25,6 +27,7 @@ import {
   resolveSide,
   withRules,
   type CalcContext,
+  type CalcOutcome,
   type CalcRole,
   type CalcState,
   type ResolvedSide,
@@ -94,6 +97,10 @@ export function Calculator({ ctx, sent, onTaken }: Props) {
 
   const ready = isReadyCalc(state) ? state : null;
   const outcome = useMemo(() => ready && computeBattle(ready, ctx), [ready, ctx]);
+  const lookups: Lookups = {
+    statusName: (id) => ctx.game.statusesById.get(id)?.name ?? id,
+    skillName: (id) => ctx.game.skillsById.get(id)?.name ?? id,
+  };
   const { noSupport } = state;
   const resolved = {
     attacker: useMemo(() => tryResolve(state.attacker, noSupport, ctx), [state.attacker, noSupport, ctx]),
@@ -102,75 +109,87 @@ export function Calculator({ ctx, sent, onTaken }: Props) {
 
   return (
     <div class="calculator">
-      <div class="toolbar">
-        <label class="check" title={t('Summoner Duels rules: Def/Res +7 for the Range 1 unit against a Range 2 unit', 'Reglas de Summoner Duels: Def/Res +7 para la unidad de rango 1 contra una de rango 2')}>
-          <input
-            type="checkbox"
-            checked={state.summonerDuels}
-            onChange={(e) => setState({ ...state, summonerDuels: (e.target as HTMLInputElement).checked })}
-          />
-          Summoner Duels +7 Def/Res range 2
-        </label>
-        <label class="check" title={t('No merges, no Summoner Support and no flaws', 'Sin merges, sin Summoner Support y sin desventajas')}>
-          <input type="checkbox" checked={noSupport} onChange={() => setState({ ...state, noSupport: !noSupport })} />
-          Lv.40, No Support
-        </label>
-        <NumberField id="turn" label={t('Turn', 'Turno')} value={state.turn} min={1} max={99} onChange={(v) => setState({ ...state, turn: v ?? 1 })} />
-        <NumberField
-          id="spaces"
-          label={t('Spaces the attacker moved', 'Casillas que se movió el atacante')}
-          value={state.spacesMoved}
-          min={0}
-          max={MAX_SPACES_MOVED}
-          onChange={(v) => setState({ ...state, spacesMoved: v ?? 0 })}
-        />
-        <NumberField
-          id="distance"
-          label={t('Distance, if it is not the weapon’s (Style, Cadenza)', 'Distancia, si no es la del arma (Style, Cadenza)')}
-          value={state.distance}
-          min={1}
-          max={MAX_COMBAT_DISTANCE}
-          onChange={(v) => setState({ ...state, distance: v })}
-        />
-        <button
-          type="button"
-          onClick={() => {
-            setState({ ...state, attacker: state.defender, defender: state.attacker });
-            setObserved(swapObserved(observed));
-            setUndo({ attacker: undo.defender, defender: undo.attacker });
-          }}
-        >
-          {t('⇄ Swap attacker and defender', '⇄ Intercambiar atacante y defensor')}
-        </button>
-        <button
-          type="button"
-          class="secondary"
-          onClick={() => {
-            setState(emptyCalc());
-            setObserved(emptyObserved());
-            setUndo(NO_UNDO);
-          }}
-        >
-          {t('Start over', 'Empezar de nuevo')}
-        </button>
+      <div class="card calc-setup">
+        <section aria-labelledby="setup-rules">
+          <h2 id="setup-rules">{t('Rules', 'Reglas')}</h2>
+          <label class="check" title={t('Summoner Duels rules: Def/Res +7 for the Range 1 unit against a Range 2 unit', 'Reglas de Summoner Duels: Def/Res +7 para la unidad de rango 1 contra una de rango 2')}>
+            <input
+              type="checkbox"
+              checked={state.summonerDuels}
+              onChange={(e) => setState({ ...state, summonerDuels: (e.target as HTMLInputElement).checked })}
+            />
+            Summoner Duels +7 Def/Res range 2
+          </label>
+          <label class="check" title={t('No merges, no Summoner Support and no flaws', 'Sin merges, sin Summoner Support y sin desventajas')}>
+            <input type="checkbox" checked={noSupport} onChange={() => setState({ ...state, noSupport: !noSupport })} />
+            Lv.40, No Support
+          </label>
+        </section>
+        <section aria-labelledby="setup-combat">
+          <h2 id="setup-combat">{t('This combat', 'Este combate')}</h2>
+          <div class="setup-fields">
+            <NumberField id="turn" label={t('Turn', 'Turno')} value={state.turn} min={1} max={99} onChange={(v) => setState({ ...state, turn: v ?? 1 })} />
+            <NumberField
+              id="spaces"
+              label={t('Spaces moved (attacker)', 'Casillas movidas (atacante)')}
+              value={state.spacesMoved}
+              min={0}
+              max={MAX_SPACES_MOVED}
+              onChange={(v) => setState({ ...state, spacesMoved: v ?? 0 })}
+            />
+            <NumberField
+              id="distance"
+              label={t('Distance (Style, Cadenza)', 'Distancia (Style, Cadenza)')}
+              title={t('Only if it is not the weapon’s range', 'Solo si no es la del arma')}
+              placeholder="auto"
+              value={state.distance}
+              min={1}
+              max={MAX_COMBAT_DISTANCE}
+              onChange={(v) => setState({ ...state, distance: v })}
+            />
+          </div>
+        </section>
+        <div class="setup-actions">
+          <button
+            type="button"
+            onClick={() => {
+              setState({ ...state, attacker: state.defender, defender: state.attacker });
+              setObserved(swapObserved(observed));
+              setUndo({ attacker: undo.defender, defender: undo.attacker });
+            }}
+          >
+            {t('⇄ Swap attacker and defender', '⇄ Intercambiar atacante y defensor')}
+          </button>
+          <button
+            type="button"
+            class="secondary"
+            onClick={() => {
+              setState(emptyCalc());
+              setObserved(emptyObserved());
+              setUndo(NO_UNDO);
+            }}
+          >
+            {t('Start over', 'Empezar de nuevo')}
+          </button>
+        </div>
       </div>
 
-      <div class="sides">
-        {CALC_ROLES.map((role) => {
-          const side = state[role];
-          const onChange = (next: SideState) => setState({ ...state, [role]: next });
-          const common = { role, onChange, ctx, unitOptions, heroes, place: placeOf(role) };
-          return side ? <SidePanel key={role} {...common} side={side} resolved={resolved[role]} /> : <EmptySide key={role} {...common} />;
-        })}
+      {/* Juntos: la barra acompaña a las builds y se queda ahí al llegar al resultado, que dice lo mismo. */}
+      <div class="calc-builds">
+        {outcome?.ok && <QuickResult outcome={outcome} {...lookups} />}
+        <div class="sides">
+          {CALC_ROLES.map((role) => {
+            const side = state[role];
+            const onChange = (next: SideState) => setState({ ...state, [role]: next });
+            const common = { role, onChange, ctx, unitOptions, heroes, place: placeOf(role) };
+            return side ? <SidePanel key={role} {...common} side={side} resolved={resolved[role]} /> : <EmptySide key={role} {...common} />;
+          })}
+        </div>
       </div>
 
       {ready && outcome ? (
         <>
-          <ResultView
-            outcome={outcome}
-            statusName={(id) => ctx.game.statusesById.get(id)?.name ?? id}
-            skillName={(id) => ctx.game.skillsById.get(id)?.name ?? id}
-          />
+          <ResultView outcome={outcome} {...lookups} />
           <ComparePanel ctx={ctx} state={ready} outcome={outcome} observed={observed} onChange={setObserved} />
         </>
       ) : (
@@ -178,6 +197,19 @@ export function Calculator({ ctx, sent, onTaken }: Props) {
       )}
 
       <SavedHeroesCard ctx={ctx} library={heroes} targets={CALC_ROLES.map((role) => ({ ...placeOf(role), name: ROLE_NAME[role].toLowerCase() }))} />
+    </div>
+  );
+}
+
+/** El resumen, siempre a la vista mientras se cambian las builds. */
+function QuickResult({ outcome, ...lookups }: { readonly outcome: Extract<CalcOutcome, { ok: true }> } & Lookups) {
+  return (
+    <div class="quick-result" role="status" aria-label={t('Quick result', 'Resultado rápido')}>
+      <Clash outcome={outcome} {...lookups}>
+        <button type="button" class="link" onClick={() => document.getElementById('result-title')?.scrollIntoView({ block: 'start' })}>
+          {t('See the result', 'Ver el resultado')}
+        </button>
+      </Clash>
     </div>
   );
 }

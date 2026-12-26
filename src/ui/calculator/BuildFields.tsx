@@ -5,11 +5,13 @@ import { MAX_PAIR_UP_STAT, MAX_VIGNETTES, SEASON_ELEMENTS, STAT_KEYS, SUMMONER_S
 import { NumberField } from '../components/NumberField';
 import { SearchSelect, type SearchOption } from '../components/SearchSelect';
 import { StatRow } from '../components/StatRow';
+import { traits } from './buildText';
 import { exclusiveTag, foreignSkills, foreignText } from './exclusive';
 import {
   ELEMENT_NAME,
   PICK_SLOTS,
   SLOT_NAME,
+  buildFromSide,
   changeUnit,
   hasKit,
   isMapBlock,
@@ -31,6 +33,10 @@ const slotLabel = (slot: PickSlot): string => (slot === 'captain' ? t(`${SLOT_NA
 
 /** Cuánto de la skill cuenta en el combate (SkillOption.note). */
 const NOTE_TAG = table({ full: '', map: 'map only', partial: 'incomplete', 'other-modes': 'other modes' }, { full: '', map: 'solo mapa', partial: 'incompleta', 'other-modes': 'de otros modos' });
+const NOTE_TITLE = table(
+  { full: '', map: 'It does nothing by itself in combat', partial: 'The engine is missing part of its effect', 'other-modes': 'It does nothing in Summoner Duels' },
+  { full: '', map: 'En combate no hace nada por sí sola', partial: 'Al motor le falta una parte de su efecto', 'other-modes': 'No actúa en Summoner Duels' },
+);
 
 export interface BuildFieldsProps {
   /** Principio de los id de sus campos. */
@@ -65,6 +71,7 @@ export function BuildFields({ prefix: p, side, onChange, ctx, unitOptions, inTea
               value: o.id,
               label: o.name,
               tag: [o.implemented || slot === 'assist' ? NOTE_TAG[o.note ?? 'full'] : t('no effect', 'sin efecto'), exclusiveTag(o.id, unit, ctx)].filter(Boolean).join(' · ') || undefined,
+              tagTitle: NOTE_TITLE[o.note ?? 'full'] || undefined,
             }),
           ),
         ]),
@@ -104,6 +111,12 @@ export function BuildFields({ prefix: p, side, onChange, ctx, unitOptions, inTea
     const skill = foreign.find((f) => f.slot === slot);
     return skill && foreignText(unit, skill);
   };
+  /** Lo que tiene puesto de «More options», para que se vea sin abrirlo. */
+  const { blessing, ...build } = buildFromSide(side);
+  const extras = [
+    ...traits({ ...build, ...(inTeam && blessing ? { blessing } : {}), merges: 0, dragonflowers: 0, asset: null, flaw: null, engageMerges: 0 }),
+    ...(!inTeam && Object.keys(side.blessingBonus).length > 0 ? [t('Blessing', 'bendición')] : []),
+  ];
   const slots = PICK_SLOTS.filter((slot) => slot !== 'captain' || !inTeam || side.isCaptain || side.skills.captain);
 
   return (
@@ -146,19 +159,6 @@ export function BuildFields({ prefix: p, side, onChange, ctx, unitOptions, inTea
               ))}
             </select>
           </label>
-          <label class="field" for={`${p}ascended`}>
-            <span>{t('Ascended Asset', 'Ventaja ascendida')}</span>
-            <select
-              id={`${p}ascended`}
-              value={side.ascended ?? ''}
-              onChange={(e) => set({ ascended: ((e.target as HTMLSelectElement).value || null) as StatKey | null })}
-            >
-              <option value="">{t('None', 'Ninguna')}</option>
-              {STAT_KEYS.filter((k) => k !== side.asset).map((k) => (
-                <option key={k} value={k}>+{STAT_LABEL[k]}</option>
-              ))}
-            </select>
-          </label>
           <NumberField id={`${p}merges`} label="Merges" value={side.merges} min={0} max={10} onChange={(v) => set({ merges: v ?? 0 })} />
           <NumberField
             id={`${p}flowers`}
@@ -169,99 +169,118 @@ export function BuildFields({ prefix: p, side, onChange, ctx, unitOptions, inTea
             onChange={(v) => set({ dragonflowers: v ?? 0 })}
           />
         </div>
-        <div class="row">
-          <label class="field" for={`${p}support`}>
-            <span>Summoner Support</span>
-            <select
-              id={`${p}support`}
-              value={side.summonerSupport}
-              onChange={(e) => set({ summonerSupport: (e.target as HTMLSelectElement).value as SummonerSupportRank })}
-            >
-              {SUMMONER_SUPPORT_RANKS.map((r) => (
-                <option key={r} value={r}>{r === 'none' ? t('None', 'Ninguno') : r}</option>
-              ))}
-            </select>
-          </label>
-          <label class="check" title={unit.hasResplendent ? '' : t('This unit has no Resplendent attire', 'Esta unidad no tiene traje Resplendent')}>
-            <input
-              type="checkbox"
-              checked={side.resplendent}
-              disabled={!unit.hasResplendent}
-              onChange={(e) => set({ resplendent: (e.target as HTMLInputElement).checked })}
-            />
-            Resplendent
-          </label>
-          <NumberField
-            id={`${p}vignettes`}
-            label={t(`Vignettes (max. ${MAX_VIGNETTES})`, `Vignettes (máx. ${MAX_VIGNETTES})`)}
-            value={side.vignettes}
-            min={0}
-            max={MAX_VIGNETTES}
-            onChange={(v) => set({ vignettes: v ?? 0 })}
-          />
-          <label class="check">
-            <input
-              type="checkbox"
-              checked={side.aidesEssence}
-              onChange={(e) => set({ aidesEssence: (e.target as HTMLInputElement).checked })}
-            />
-            Aide’s Essence
-          </label>
-          <NumberField
-            id={`${p}chosen`}
-            label={t('Chosen Hero merges', 'Merges del Chosen Hero')}
-            value={side.chosenMerges}
-            min={0}
-            max={10}
-            onChange={(v) => set({ chosenMerges: v ?? 0 })}
-          />
-          {inTeam && unit.mythic && (
-            <label class="field" for={`${p}element`} title={t('It gets the stats of its team’s Legendary Heroes of that element, in their season', 'Recibe los stats de los legendarios de ese elemento de su equipo, en su temporada')}>
-              <span>{t('Blessing', 'Bendición')}</span>
+        <details class="more build-more">
+          <summary>
+            {t('More options', 'Más opciones')}
+            {extras.length > 0 && <span class="set">: {extras.join(' · ')}</span>}
+          </summary>
+          <div class="row">
+            <label class="field" for={`${p}ascended`}>
+              <span>{t('Ascended Asset', 'Ventaja ascendida')}</span>
               <select
-                id={`${p}element`}
-                value={side.blessing ?? ''}
-                onChange={(e) => set({ blessing: ((e.target as HTMLSelectElement).value || null) as SeasonElement | null })}
+                id={`${p}ascended`}
+                value={side.ascended ?? ''}
+                onChange={(e) => set({ ascended: ((e.target as HTMLSelectElement).value || null) as StatKey | null })}
               >
                 <option value="">{t('None', 'Ninguna')}</option>
-                {SEASON_ELEMENTS.map((e) => (
-                  <option key={e} value={e}>{ELEMENT_NAME[e]}</option>
+                {STAT_KEYS.filter((k) => k !== side.asset).map((k) => (
+                  <option key={k} value={k}>+{STAT_LABEL[k]}</option>
                 ))}
               </select>
             </label>
+            <label class="field" for={`${p}support`}>
+              <span>Summoner Support</span>
+              <select
+                id={`${p}support`}
+                value={side.summonerSupport}
+                onChange={(e) => set({ summonerSupport: (e.target as HTMLSelectElement).value as SummonerSupportRank })}
+              >
+                {SUMMONER_SUPPORT_RANKS.map((r) => (
+                  <option key={r} value={r}>{r === 'none' ? t('None', 'Ninguno') : r}</option>
+                ))}
+              </select>
+            </label>
+            <label class="check" title={unit.hasResplendent ? '' : t('This unit has no Resplendent attire', 'Esta unidad no tiene traje Resplendent')}>
+              <input
+                type="checkbox"
+                checked={side.resplendent}
+                disabled={!unit.hasResplendent}
+                onChange={(e) => set({ resplendent: (e.target as HTMLInputElement).checked })}
+              />
+              Resplendent
+            </label>
+            <NumberField
+              id={`${p}vignettes`}
+              label={t(`Vignettes (max. ${MAX_VIGNETTES})`, `Vignettes (máx. ${MAX_VIGNETTES})`)}
+              value={side.vignettes}
+              min={0}
+              max={MAX_VIGNETTES}
+              onChange={(v) => set({ vignettes: v ?? 0 })}
+            />
+            <label class="check">
+              <input
+                type="checkbox"
+                checked={side.aidesEssence}
+                onChange={(e) => set({ aidesEssence: (e.target as HTMLInputElement).checked })}
+              />
+              Aide’s Essence
+            </label>
+            <NumberField
+              id={`${p}chosen`}
+              label={t('Chosen Hero merges', 'Merges del Chosen Hero')}
+              value={side.chosenMerges}
+              min={0}
+              max={10}
+              onChange={(v) => set({ chosenMerges: v ?? 0 })}
+            />
+            {inTeam && unit.mythic && (
+              <label class="field" for={`${p}element`} title={t('It gets the stats of its team’s Legendary Heroes of that element, in their season', 'Recibe los stats de los legendarios de ese elemento de su equipo, en su temporada')}>
+                <span>{t('Blessing', 'Bendición')}</span>
+                <select
+                  id={`${p}element`}
+                  value={side.blessing ?? ''}
+                  onChange={(e) => set({ blessing: ((e.target as HTMLSelectElement).value || null) as SeasonElement | null })}
+                >
+                  <option value="">{t('None', 'Ninguna')}</option>
+                  {SEASON_ELEMENTS.map((e) => (
+                    <option key={e} value={e}>{ELEMENT_NAME[e]}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+          {unit.legendary && (
+            <details class="more">
+              <summary>{t(`Pair Up${Object.keys(side.pairUp).length > 0 ? ' (yes)' : ''}`, `Pair Up${Object.keys(side.pairUp).length > 0 ? ' (sí)' : ''}`)}</summary>
+              <p class="muted small">
+                {t(<>What its partner adds, if it has Pair Up (up to +{MAX_PAIR_UP_STAT} per stat).{inTeam ? ' It only counts in its season.' : ''}</>, <>Lo que le suma su compañero, si tiene Pair Up (hasta +{MAX_PAIR_UP_STAT} por stat).{inTeam && ' Solo cuenta en su temporada.'}</>)}
+              </p>
+              <StatRow id={`${p}pair-up`} label="Stats" values={side.pairUp} max={MAX_PAIR_UP_STAT} onChange={(pairUp) => set({ pairUp })} />
+            </details>
           )}
-        </div>
-        {unit.legendary && (
-          <details class="more">
-            <summary>{t(`Pair Up${Object.keys(side.pairUp).length > 0 ? ' (yes)' : ''}`, `Pair Up${Object.keys(side.pairUp).length > 0 ? ' (sí)' : ''}`)}</summary>
-            <p class="muted small">
-              {t(<>What its partner adds, if it has Pair Up (up to +{MAX_PAIR_UP_STAT} per stat).{inTeam ? ' It only counts in its season.' : ''}</>, <>Lo que le suma su compañero, si tiene Pair Up (hasta +{MAX_PAIR_UP_STAT} por stat).{inTeam && ' Solo cuenta en su temporada.'}</>)}
-            </p>
-            <StatRow id={`${p}pair-up`} label="Stats" values={side.pairUp} max={MAX_PAIR_UP_STAT} onChange={(pairUp) => set({ pairUp })} />
-          </details>
-        )}
-        {!inTeam && <details class="more">
-          <summary>{t(`Blessing${Object.keys(side.blessingBonus).length > 0 ? ' (yes)' : ''}`, `Bendición${Object.keys(side.blessingBonus).length > 0 ? ' (sí)' : ''}`)}</summary>
-          <p class="muted small">{t('Stats granted by the Legendary or Mythic Heroes on its team (for example, HP +3 and Spd +3).', 'Stats que le dan los héroes legendarios o míticos de su equipo (por ejemplo, HP +3 y Spd +3).')}</p>
-          <NumberField
-            id={`${p}blessing-hp`}
-            label="HP"
-            value={side.blessingBonus.hp ?? null}
-            min={0}
-            max={99}
-            placeholder="0"
-            onChange={(v) => {
-              const { hp: _old, ...rest } = side.blessingBonus;
-              set({ blessingBonus: v ? { hp: v, ...rest } : rest });
-            }}
-          />
-          <StatRow
-            id={`${p}blessing`}
-            label={t('Other stats', 'Otros stats')}
-            values={side.blessingBonus}
-            onChange={(values) => set({ blessingBonus: values })}
-          />
-        </details>}
+          {!inTeam && <details class="more">
+            <summary>{t(`Blessing${Object.keys(side.blessingBonus).length > 0 ? ' (yes)' : ''}`, `Bendición${Object.keys(side.blessingBonus).length > 0 ? ' (sí)' : ''}`)}</summary>
+            <p class="muted small">{t('Stats granted by the Legendary or Mythic Heroes on its team (for example, HP +3 and Spd +3).', 'Stats que le dan los héroes legendarios o míticos de su equipo (por ejemplo, HP +3 y Spd +3).')}</p>
+            <NumberField
+              id={`${p}blessing-hp`}
+              label="HP"
+              value={side.blessingBonus.hp ?? null}
+              min={0}
+              max={99}
+              placeholder="0"
+              onChange={(v) => {
+                const { hp: _old, ...rest } = side.blessingBonus;
+                set({ blessingBonus: v ? { hp: v, ...rest } : rest });
+              }}
+            />
+            <StatRow
+              id={`${p}blessing`}
+              label={t('Other stats', 'Otros stats')}
+              values={side.blessingBonus}
+              onChange={(values) => set({ blessingBonus: values })}
+            />
+          </details>}
+        </details>
       </fieldset>
 
       <fieldset class="group">
@@ -334,9 +353,6 @@ export function BuildFields({ prefix: p, side, onChange, ctx, unitOptions, inTea
             {mapNote(slot) && <p class="skill-desc">{mapNote(slot)}</p>}
           </div>
         ))}
-        <p class="muted small">
-          {t(`“Map only”: in combat it does nothing by itself${inTeam ? '' : '; if it leaves a status or a bonus, set it by hand below'}. “Incomplete”: the engine is missing part of its effect (the result says so).`, `«Solo mapa»: en combate no hace nada por sí sola${inTeam ? '' : '; si deja un estado o un bonus, ponlo a mano más abajo'}. «Incompleta»: al motor le falta una parte de su efecto (el resultado lo avisa).`)}
-        </p>
       </fieldset>
     </>
   );

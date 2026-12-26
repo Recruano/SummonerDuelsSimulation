@@ -1,5 +1,4 @@
 /** Lo que se puede enseñar encima del tablero, con partida o sin ella. */
-import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { pick, t, table, type Text } from '../i18n';
 
@@ -29,19 +28,25 @@ export function useOverlays(): readonly [ReadonlySet<Overlay>, (overlay: Overlay
   return [shown, toggle];
 }
 
-export function OverlayCard({ shown, toggle, children }: { readonly shown: ReadonlySet<Overlay>; readonly toggle: (overlay: Overlay) => void; readonly children?: ComponentChildren }) {
+/** Las casillas de lo que se enseña, sin tarjeta. */
+export function OverlayChecks({ shown, toggle }: { readonly shown: ReadonlySet<Overlay>; readonly toggle: (overlay: Overlay) => void }) {
+  return (
+    <div class="map-checks">
+      {OVERLAYS.map((id) => (
+        <label key={id} class="check">
+          <input type="checkbox" checked={shown.has(id)} onChange={() => toggle(id)} />
+          {OVERLAY_NAME[id]}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+export function OverlayCard({ shown, toggle }: { readonly shown: ReadonlySet<Overlay>; readonly toggle: (overlay: Overlay) => void }) {
   return (
     <section class="card" aria-labelledby="map-show">
       <h2 id="map-show">{t('Show on the board', 'Mostrar en el tablero')}</h2>
-      <div class="map-checks">
-        {OVERLAYS.map((id) => (
-          <label key={id} class="check">
-            <input type="checkbox" checked={shown.has(id)} onChange={() => toggle(id)} />
-            {OVERLAY_NAME[id]}
-          </label>
-        ))}
-      </div>
-      {children}
+      <OverlayChecks shown={shown} toggle={toggle} />
     </section>
   );
 }

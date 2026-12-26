@@ -31,7 +31,7 @@ export function AdjustForm({ ctx, run, id, act }: Props) {
 
   return (
     <details class="more" open={open} onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
-      <summary>{t('Manual changes', 'Cambios manuales')}</summary>
+      <summary>{t(`Change ${hero.unit.name} by hand`, `Cambiar a ${hero.unit.name} a mano`)}</summary>
       {open && (
         <>
           <div class="row">

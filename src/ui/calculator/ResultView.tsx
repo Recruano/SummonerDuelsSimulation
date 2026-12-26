@@ -3,55 +3,12 @@
  * de después, con el origen de cada número. Las cuentas y sus textos salen de explain.ts.
  */
 import type { ComponentChildren } from 'preact';
-import type { AfterCombatGroup, AfterCombatMove, GroupEffect, StatValues, TeamSide } from '../../engine';
-import { UnitToken } from '../components/UnitToken';
+import type { AfterCombatGroup, AfterCombatMove, GroupEffect, StatValues } from '../../engine';
+import { Clash, Named, tone, type Teams } from './Clash';
 import { COMBAT_STAT_KEYS, type CalcOutcome } from './model';
 import { STAT_LABEL } from './BuildFields';
-import { explain, hasName, mark, nameParts, otherSide, SIDES, signed, type Fact, type Hit, type Lookups, type Outcome, type Row, type Side, type StatRow } from './explain';
+import { explain, hasName, mark, otherSide, SIDES, signed, type Fact, type Hit, type Lookups, type Row, type Side, type StatRow } from './explain';
 import { t } from '../i18n';
-
-/** De qué equipo es cada uno, para darle su color. En la calculadora no hay equipos. */
-export type Teams = Readonly<Record<Side, TeamSide>>;
-const tone = (side: Side, teams: Teams | undefined): string => (teams?.[side] ?? (side === 'attacker' ? 'blue' : 'red'));
-
-/** Las dos unidades, una al lado de la otra: HP, golpes y Special. */
-export function Versus({ outcome, teams }: { readonly outcome: Outcome; readonly teams?: Teams | undefined }) {
-  const { result } = outcome;
-  return (
-    <div class="versus">
-      {SIDES.map((side) => {
-        const { unit } = outcome[side];
-        const r = result[side];
-        const hits = result.combat.strikes.filter((s) => s.side === side).map((s) => s.damage);
-        return (
-          <div key={side} class={`fighter ${tone(side, teams)}`}>
-            <p class="role">{side === 'attacker' ? t('Attacker', 'Atacante') : t('Defender', 'Defensor')}</p>
-            <UnitToken unit={unit} maxHp={r.maxHp} hp={r.hpFinal} hpBefore={r.hpStart} size={72} />
-            <h3>{unit.name}</h3>
-            <p class="muted small">{unit.title}</p>
-            <dl>
-              <div>
-                <dt>HP</dt>
-                <dd>
-                  {r.hpStart} → <strong>{r.hpFinal}</strong>
-                  {r.hpFinal === 0 && <span class="ko"> KO</span>}
-                </dd>
-              </div>
-              <div>
-                <dt>{t('Hits', 'Golpes')}</dt>
-                <dd>{hits.length > 0 ? <strong>{hits.join(' + ')}</strong> : <span class="muted">{t('no attack', 'no ataca')}</span>}</dd>
-              </div>
-              <div>
-                <dt>Special</dt>
-                <dd>{r.specialCountStart === null ? '—' : `${r.specialCountStart} → ${r.specialCountEnd}`}</dd>
-              </div>
-            </dl>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
 
 /** Una sección con su título, que se puede plegar. */
 export function Section({ title, children }: { readonly title: string; readonly children: ComponentChildren }) {
@@ -63,12 +20,6 @@ export function Section({ title, children }: { readonly title: string; readonly 
       {children}
     </details>
   );
-}
-
-/** Un texto con los nombres de skills y estados en blanco y lo demás en gris. Sin nombres, tal cual. */
-function Named({ text }: { readonly text: string }) {
-  if (!hasName(text)) return <>{text}</>;
-  return <span class="named">{nameParts(text).map((p, i) => (p.name ? <b key={i}>{p.text}</b> : p.text))}</span>;
 }
 
 function FactList({ facts }: { readonly facts: readonly Fact[] }) {
@@ -252,7 +203,8 @@ export function ResultView({ outcome, statusName = (id) => id, skillName, unitNa
     );
   }
   const { result, attacker, defender } = outcome;
-  const e = explain(outcome, { statusName, ...(skillName && { skillName }), ...(unitName && { unitName }) });
+  const lookups = { statusName, ...(skillName && { skillName }), ...(unitName && { unitName }) };
+  const e = explain(outcome, lookups);
   const { names } = e;
   const warnings = [
     ...attacker.warnings.map((w) => t(`Attacker: ${w}`, `Atacante: ${w}`)),
@@ -283,7 +235,7 @@ export function ResultView({ outcome, statusName = (id) => id, skillName, unitNa
         </div>
       )}
 
-      {!noVersus && <Versus outcome={outcome} teams={teams} />}
+      {!noVersus && <Clash full outcome={outcome} teams={teams} {...lookups} />}
 
       <Pair title={t('Attack order', 'Orden de los ataques')} {...pair} of={e.orderOf} />
 

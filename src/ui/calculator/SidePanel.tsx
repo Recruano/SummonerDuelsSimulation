@@ -90,8 +90,15 @@ export function SidePanel({ role, side, onChange, ctx, unitOptions, heroes, plac
         </div>
         <StatRow id={`${p}talent`} label="Great Talent (+)" values={side.greatTalent} onChange={(greatTalent) => set({ greatTalent })} />
         <StatRow id={`${p}bonuses`} label={t('Bonuses (+)', 'Bonus (+)')} values={side.bonuses} onChange={(bonuses) => set({ bonuses })} />
+        <label class="check panic">
+          <input
+            type="checkbox"
+            checked={side.statuses.includes('panic')}
+            onChange={() => set({ statuses: side.statuses.includes('panic') ? side.statuses.filter((s) => s !== 'panic') : [...side.statuses, 'panic'] })}
+          />
+          {t('Panic (these bonuses are subtracted)', 'Panic (estos bonus restan)')}
+        </label>
         <StatRow id={`${p}penalties`} label={t('Penalties (−)', 'Penalizaciones (−)')} values={side.penalties} onChange={(penalties) => set({ penalties })} />
-        <p class="muted small">{t('The bonuses and penalties shown on the map: only the highest one of each stat.', 'Los bonus y penalizaciones visibles en el mapa: solo el mayor de cada stat.')}</p>
       </fieldset>
 
       <SituationFields prefix={p} side={side} set={set} ctx={ctx} />

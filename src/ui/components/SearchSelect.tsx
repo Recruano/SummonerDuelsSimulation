@@ -10,6 +10,8 @@ export interface SearchOption {
   readonly label: string;
   /** Texto pequeño a la derecha (p. ej. "sin efecto"). */
   readonly tag?: string;
+  /** Lo que quiere decir `tag`, al pasar por encima. */
+  readonly tagTitle?: string;
   /** Texto extra por el que también se puede buscar. */
   readonly keywords?: string;
 }
@@ -113,7 +115,7 @@ export function SearchSelect({ id, options, value, onChange, placeholder, noneLa
               onMouseEnter={() => setActive(i)}
             >
               <span>{o.label}</span>
-              {o.tag && <span class="search-tag">{o.tag}</span>}
+              {o.tag && <span class="search-tag" title={o.tagTitle}>{o.tag}</span>}
             </li>
           ))}
           {filtered.length >= MAX_SHOWN + (noneLabel && !query ? 1 : 0) && (
