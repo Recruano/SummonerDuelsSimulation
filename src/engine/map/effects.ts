@@ -333,7 +333,7 @@ export function gatherEffects(
 export interface MapOutcome {
   /** Cómo queda cada unidad a la que le llegó algo. */
   readonly units: Readonly<Record<string, Partial<MatchUnit>>>;
-  readonly veins: readonly { readonly unit: string; readonly vein: string; readonly area: VeinArea; readonly turns: 1 | 2; readonly ally?: string; readonly fell?: Square }[];
+  readonly veins: readonly { readonly unit: string; readonly source: string; readonly vein: string; readonly area: VeinArea; readonly turns: 1 | 2; readonly ally?: string; readonly fell?: Square }[];
   /** Otra acción que alguien da a `target`. */
   readonly again: readonly { readonly unit: string; readonly target: string; readonly source: string; readonly effect: Extract<MapEffect, { type: 'another-action' }> }[];
   readonly renewed: readonly string[];
@@ -418,8 +418,10 @@ export const received = ({ sinceActing }: { readonly sinceActing?: MatchUnit['si
  * Aplica a la vez una lista de efectos. Con `hpLast`, el daño y la curación van después de los estados: quien
  * pierde Deep Wounds en ese momento sí se cura (wiki, "Deep Wounds": Odd Recovery sí, Restore+ no).
  * TODO(verificar): que, igual que con False Start, también cuenten Deep Wounds y En Garde si llegan en ese momento.
+ * `measured`: el estado con el que Great Talent compara los stats de los dos (al asistir, con las penalizaciones que
+ * aún tiene quien asiste).
  */
-export function applyMapEffects(match: Match, state: MatchState, effects: readonly ReadyEffect[], hpLast = false): MapOutcome {
+export function applyMapEffects(match: Match, state: MatchState, effects: readonly ReadyEffect[], hpLast = false, measured: MatchState = state): MapOutcome {
   const units: Record<string, Partial<MatchUnit>> = {};
   const byTarget = new Map<string, ReadyEffect[]>();
   for (const e of effects) for (const id of e.targets) byTarget.set(id, [...(byTarget.get(id) ?? []), e]);
@@ -538,7 +540,7 @@ export function applyMapEffects(match: Match, state: MatchState, effects: readon
           break;
         }
         case 'great-talent': {
-          greatTalent = raiseTalent(greatTalent, talentAllowed(match, state, actor.unit, id, effect), effect.max);
+          greatTalent = raiseTalent(greatTalent, talentAllowed(match, measured, actor.unit, id, effect), effect.max);
           break;
         }
       }
@@ -562,7 +564,7 @@ export function applyMapEffects(match: Match, state: MatchState, effects: readon
     effects.flatMap((e) => (e.effect.type === type ? [{ ...e, effect: e.effect as Extract<MapEffect, { type: T }> }] : []));
   return {
     units,
-    veins: pick('divine-vein').map(({ actor, effect }) => ({ unit: actor.unit, vein: effect.vein, area: effect.area, turns: effect.turns, ...(actor.ally === undefined ? {} : { ally: actor.ally }), ...(actor.fell ? { fell: actor.fell.square } : {}) })),
+    veins: pick('divine-vein').map(({ actor, effect, source }) => ({ unit: actor.unit, source, vein: effect.vein, area: effect.area, turns: effect.turns, ...(actor.ally === undefined ? {} : { ally: actor.ally }), ...(actor.fell ? { fell: actor.fell.square } : {}) })),
     again: pick('another-action').flatMap(({ actor, effect, targets, source }) => targets.map((target) => ({ unit: actor.unit, target, source, effect }))),
     renewed: pick('renew-canto').flatMap((e) => e.targets),
     ends: pick('end-action').flatMap((e) => e.targets.map((unit) => ({ unit, orStatus: e.effect.orStatus }))),

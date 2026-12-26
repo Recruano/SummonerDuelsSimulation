@@ -181,6 +181,7 @@ function flagsOf(field: Field, id: string): SituationFlag[] {
     ['acted', u.hasActed],
     ['fought', fought(u)],
     ['fought-before', u.foughtBefore],
+    ['area-hit', u.areaHit],
     ['team-fought', state.combats > 0],
     ['team-fought-twice', state.combats > 1],
     ['team-lost', team.lost > 0],

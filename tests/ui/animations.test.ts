@@ -4,11 +4,11 @@ import { loadGameData } from '../../src/data';
 import { loadCatalog } from '../../src/data/catalog';
 import { loadAllSkills } from '../../src/data/effects';
 import { loadMaps } from '../../src/data/maps';
-import { attackSquares, cantoMoves, livingHeroes, matchBoard, matchUnit, matchUnits, otherSide, tileAt, type MatchStep, type Square } from '../../src/engine';
+import { CAPTURE_ZONE, attackSquares, cantoMoves, livingHeroes, matchBoard, matchUnit, matchUnits, otherSide, tileAt, type MatchStep, type Square } from '../../src/engine';
 import { MS, kindsOf } from '../../src/ui/map/anim/director';
 import { cornerOf, type Stage } from '../../src/ui/map/anim/stage';
 import { readAnimations } from '../../src/ui/map/anim/useStage';
-import { addStep, assistOptions, assistPlan, cantoAssistOptions, reachOf, reachable, startRun, stateOf, veinStep, type MatchContext, type MatchRun } from '../../src/ui/map/matchModel';
+import { addStep, assistOptions, assistPlan, cantoAssistOptions, reachOf, reachable, standSquares, startRun, stateOf, veinStep, type MatchContext, type MatchRun } from '../../src/ui/map/matchModel';
 import type { ReadyState } from '../../src/ui/map/model';
 import { exampleMapState } from './examples';
 import { ofState, ofView, rig, settle } from './stage-rig';
@@ -98,6 +98,20 @@ describe('animar una partida', () => {
   });
   it('entre todas salen los sucesos que se animan', () => {
     for (const type of ['moved', 'combat', 'defeated', 'effects', 'assisted', 'again', 'veins', 'captured', 'turn-started']) expect([...seen]).toContain(type);
+  });
+});
+
+describe('el final de la partida', () => {
+  it('los puntos de la zona del último turno no preparan otro: quien ya actuó sigue en gris', async () => {
+    let run = startRun(setup, ctx);
+    for (const unit of ['blue-0', 'blue-1']) {
+      const square = [...standSquares(run.match, stateOf(run), unit)].find((s) => CAPTURE_ZONE.has(s))!;
+      run = addStep(run, { type: 'adjust', changes: [{ unit, square }] });
+    }
+    while (stateOf(run).status !== 'finished') run = addStep(run, { type: stateOf(run).status === 'turn-over' ? 'next-turn' : 'end-turn' });
+    expect(run.entries.at(-1)!.events).toContainEqual(expect.objectContaining({ type: 'captured', side: 'blue' }));
+    const { view } = await playLast(rig(status).play, run);
+    expect(ofView(view)).toEqual(ofState(stateOf(run)));
   });
 });
 

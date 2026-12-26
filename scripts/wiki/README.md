@@ -21,6 +21,11 @@ bloqueo con otras herramientas.
    flores, que usa `tests/data/units.test.ts` para comprobar cada unidad).
 3. `npm run check`.
 
+**Una unidad que la wiki aún no tiene** (su página tarda más que las de sus skills) se puede escribir a mano: de su ficha neutral a nivel 40 sin flores,
+quitando el arma, y de sus stats de nivel 1 salen los crecimientos, que van de 5 en 5 (`stats.md`). Se comprueban con sus ventajas y desventajas que dan o
+quitan 4. Va en los mismos archivos que escriben estos guiones, con el nombre de página que tendrá. Hoy hay una así: **Camilla: Of Revelation**
+(2026-12-25). Reimportar antes de que la wiki la tenga la borraría.
+
 ## Catálogo de skills
 
 1. Ejecutar `skills-browser.js` en la wiki y guardar el resultado. La consulta

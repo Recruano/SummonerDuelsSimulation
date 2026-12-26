@@ -237,9 +237,9 @@ describe('calculadora: anillos, X, Captain Skill y aliados con skills', () => {
     expect(resolveSide({ ...noRing, skills: { ...noRing.skills, emblem: null } }, ctx).visible).toEqual(plain.visible);
   });
 
-  it('ofrece los 14 anillos menos el propio, las X y las Captain Skills', () => {
+  it('ofrece los 15 anillos menos el propio, las X y las Captain Skills', () => {
     const rings = (id: string) => skillOptions('emblem', unit(id), ctx).map((o) => o.id);
-    expect(rings('edelgard-beyond-bounds')).toHaveLength(14);
+    expect(rings('edelgard-beyond-bounds')).toHaveLength(15);
     const own = ctx.game.skills.find((s) => 'emblemUnit' in s && s.id === 'emblem-marth') as { emblemUnit: string };
     expect(rings(own.emblemUnit)).not.toContain('emblem-marth');
     expect(skillOptions('captain', unit('edelgard-beyond-bounds'), ctx).filter((o) => o.implemented)).toHaveLength(28);
@@ -291,6 +291,15 @@ describe('calculadora: anillos, X, Captain Skill y aliados con skills', () => {
     expect(still.ok && still.result.combat.strikes[0]!.offensiveSpecial).toBe(false);
   });
 
+  it('los merges del Chosen Hero suben la ficha, también sin anillo; la bendición se va al cambiar a quien no es mítico', () => {
+    const plain = resolveSide(edelgard(), ctx).visible;
+    const chosen = resolveSide({ ...edelgard(), chosenMerges: 10 }, ctx).visible;
+    for (const stat of ['hp', 'atk', 'spd', 'def', 'res'] as const) expect(chosen[stat]).toBe(plain[stat] + 2);
+    const mythic = { ...defaultSide('alfador-celestial-king'), blessing: 'fire' as const };
+    expect(changeUnit(mythic, 'eir-merciful-death', ctx).blessing).toBe('fire');
+    expect(changeUnit(mythic, 'sigurd-legacy-of-justice', ctx).blessing).toBeNull();
+  });
+
   it('guarda y recupera todo lo nuevo; descarta lo que no sirve', () => {
     const state = {
       ...exampleCalc(),
@@ -298,6 +307,7 @@ describe('calculadora: anillos, X, Captain Skill y aliados con skills', () => {
       attacker: {
         ...edelgard(),
         engageMerges: 7,
+        chosenMerges: 5,
         vignettes: 2,
         aidesEssence: true,
         greatTalent: { def: 10 },
@@ -329,6 +339,8 @@ describe('calculadora: anillos, X, Captain Skill y aliados con skills', () => {
       attacker: {
         ...state.attacker,
         vignettes: 9,
+        chosenMerges: 12,
+        blessing: 'fire',
         ascended: 'suerte',
         flags: ['volando', 'style'],
         allies: [{ distance: 1, rowsColumns: 2, position: [2, 1], hpPercent: 500, skills: ['atk-spd-favor', 'death-blow-3', 'inventada'] }],
@@ -337,7 +349,7 @@ describe('calculadora: anillos, X, Captain Skill y aliados con skills', () => {
     };
     const parsed = parseState(JSON.stringify(broken), ctx);
     expect(parsed.spacesMoved).toBe(0);
-    expect(parsed.attacker).toMatchObject({ vignettes: 2, ascended: null, flags: ['style'] });
+    expect(parsed.attacker).toMatchObject({ vignettes: 2, chosenMerges: 10, blessing: null, ascended: null, flags: ['style'] });
     expect(parsed.attacker?.allies).toEqual([{ distance: 1, hpPercent: 100, skills: ['atk-spd-favor'] }]);
     expect(parsed.attacker?.foes).toEqual([{ distance: 1 }]);
   });

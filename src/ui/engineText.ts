@@ -83,8 +83,11 @@ const MESSAGES: readonly (readonly [es: string, en: string])[] = [
   ['esta unidad no tiene traje Resplendent', 'this unit has no Resplendent attire'],
   ['las Vignettes deben ser un entero de 0 a {m} (son {n})', 'Vignettes must be a whole number from 0 to {m} (there are {n})'],
   ['los merges del Emblem deben ser un entero de 0 a 10 (son {n})', 'Emblem merges must be a whole number from 0 to 10 (there are {n})'],
+  ['los merges del Chosen Hero deben ser un entero de 0 a 10 (son {n})', 'Chosen Hero merges must be a whole number from 0 to 10 (there are {n})'],
   ['rango de Summoner Support no válido: {a}', 'invalid Summoner Support rank: {a}'],
   ['solo los legendarios tienen stats de Pair Up', 'only Legendary Heroes have Pair Up stats'],
+  ['elemento de bendición no válido: {a}', 'invalid Blessing element: {a}'],
+  ['solo los míticos eligen el elemento de su bendición', 'only Mythic Heroes choose the element of their Blessing'],
   ['los stats de Pair Up son enteros de 0 a {m} en Atk, Spd, Def o Res ({a}: {n})', 'Pair Up stats are whole numbers from 0 to {m} in Atk, Spd, Def or Res ({a}: {n})'],
   // Skills.
   ['La skill {a} no existe como Sacred Seal', 'The skill {a} does not exist as a Sacred Seal'],

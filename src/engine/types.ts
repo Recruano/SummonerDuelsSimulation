@@ -372,6 +372,8 @@ export type CombatStatAmounts = Readonly<Partial<Record<CombatStatKey, Amount>>>
  * - 'foe-in-line': su rival está en la misma fila o columna; 'foe-in-3-lines': está en las 3
  *   filas o las 3 columnas centradas en ella.
  * - 'fought-before': ya combatió en un turno anterior de este mapa.
+ * - 'area-hit': le alcanzó un Special de área en este turno (también el que activa el rival al empezar este combate:
+ *   ese lo pone runBattle).
  * - 'map-effect-used': ya se usó en este mapa su efecto de "una vez por mapa"
  *   (sobrevivir con 1 HP de Emblem's Miracle y parecidos).
  * - 'turn-effect-used': ya gastó en este turno sus efectos de combate de "una
@@ -413,6 +415,7 @@ export const SITUATION_FLAGS = [
   'foe-in-line',
   'foe-in-3-lines',
   'fought-before',
+  'area-hit',
   'map-effect-used',
   'turn-effect-used',
   'partner-in-team',
@@ -533,15 +536,16 @@ export type SkillCondition =
   /** Comparación general entre dos valores calculados. */
   | { readonly type: 'compare'; readonly left: Amount; readonly op: Comparison; readonly right: Amount }
   /**
-   * El Special de la unidad (o del rival) se activa de esa forma: 'offensive'
-   * = "si el ataque de la unidad puede activar su Special"; 'defensive' =
+   * El Special de la unidad (o del rival) se activa de esa forma: 'attack' = "si
+   * el ataque de la unidad puede activar su Special", también los de área;
+   * 'offensive' = lo mismo "(excluding area-of-effect Specials)"; 'defensive' =
    * "si el ataque del rival puede activar el Special de la unidad". Sin
    * Special no se cumple.
    */
   | {
       readonly type: 'special-trigger';
       readonly who?: 'unit' | 'foe';
-      readonly trigger: SpecialEffect['trigger'];
+      readonly trigger: SpecialEffect['trigger'] | 'attack';
     }
   /** El cooldown máximo de su Special está acelerado (menor que el del Special). */
   | { readonly type: 'special-accelerated'; readonly who?: 'unit' | 'foe' }
@@ -884,9 +888,10 @@ export type CombatEffect =
   | { readonly type: 'disable-statuses'; readonly statuses: readonly string[] }
   /**
    * Las reducciones % de su Special que actúan una vez por combate pueden
-   * actuar dos (Prof's Guidance, Fell Spirit…); no vale para las del anillo.
+   * actuar dos (Prof's Guidance, Fell Spirit…); no vale para las del anillo. `unlimited`: todas las
+   * que tienen un número de veces por combate, las que hagan falta (Fell Barrier).
    */
-  | { readonly type: 'repeat-special-reductions' }
+  | { readonly type: 'repeat-special-reductions'; readonly unlimited?: true }
   /** Sus golpes son efectivos contra estos tipos, además de los de su arma. */
   | { readonly type: 'effective-against'; readonly targets: readonly EffectivenessTarget[] }
   /** Anula la efectividad del rival contra la unidad por estos tipos. */
@@ -978,14 +983,14 @@ export type CombatEffect =
    * (target 'unit', por defecto) o a los del rival contra ella (target 'foe',
    * como Exposure). El valor se calcula en centésimas: los decimales de todos
    * los efectos se suman y se redondea una vez (combate.md §3).
-   * `aoe`: también suma al daño de sus Specials de área (combate.md §8).
+   * `aoe`: también suma al daño de sus Specials de área (combate.md §8); 'only', solo a ese.
    */
   | {
       readonly type: 'damage-boost';
       readonly amount: Amount;
       readonly target?: 'unit' | 'foe';
       readonly on?: BoostScope;
-      readonly aoe?: boolean;
+      readonly aoe?: boolean | 'only';
       /**
        * Solo si, en el momento de dar el golpe, la unidad tiene este % de HP o
        * menos (Wrath; no se mira al empezar el combate).
@@ -1628,6 +1633,11 @@ export interface UnitBuild {
    */
   readonly blessingBonus?: Readonly<Partial<Stats>>;
   /**
+   * Solo míticos: el elemento de la bendición que se les puso. Reciben los stats de los
+   * legendarios de la temporada de ese elemento; sin ella, ninguno (stats.md §6c).
+   */
+  readonly blessing?: SeasonElement;
+  /**
    * Solo legendarios con Pair Up: lo que les suma su compañero (hasta +4 por
    * stat). En Summoner Duels cuenta en su temporada, aunque no se pueda usar
    * Pair Up (stats.md §6c).
@@ -1635,6 +1645,8 @@ export interface UnitBuild {
   readonly pairUp?: Readonly<Partial<Record<CombatStatKey, number>>>;
   /** Merges del Emblem Hero de su anillo de Engage (0 a 10): hasta +2 por stat. */
   readonly engageMerges?: number;
+  /** Merges del Chosen Hero que lo eligió ("Grant Powers", 0 a 10): hasta +2 por stat, en cualquier temporada. */
+  readonly chosenMerges?: number;
   /**
    * Juega con la opción "Lv.40, No Support" (stats.md §6d): sin merges, sin Summoner
    * Support y sin desventaja. En la partida lo pone el mapa a los dos equipos.

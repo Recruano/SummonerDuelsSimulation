@@ -199,6 +199,7 @@ describe('modo comparar: equipos con anillo, capitán y ayuda de aliados', () =>
         vignettes: 1,
         aidesEssence: true,
         engageMerges: 10,
+        chosenMerges: 3,
         greatTalent: { atk: 4 },
         firstCombatThisTurn: true,
         flags: ['terrain-nearby'],
@@ -212,7 +213,7 @@ describe('modo comparar: equipos con anillo, capitán y ayuda de aliados', () =>
     };
     const obs = observedFromEngine(state);
     const json = toGoldenCase(state, obs, '2026-12-22', { attacker: 'Sigurd', defender: 'Hector' }) as GoldenCase;
-    expect(json).toMatchObject({ spacesMoved: 3, attacker: { ascended: 'atk', vignettes: 1, aidesEssence: true, engageMerges: 10, greatTalent: { atk: 4 } } });
+    expect(json).toMatchObject({ spacesMoved: 3, attacker: { ascended: 'atk', vignettes: 1, aidesEssence: true, engageMerges: 10, chosenMerges: 3, greatTalent: { atk: 4 } } });
     expect(json.defender.situation).toEqual({ allies: state.defender.allies, isCaptain: true });
     const { problems, cases } = validateCases({ cases: [json] });
     expect(problems).toEqual([]);

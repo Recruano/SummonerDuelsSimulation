@@ -1016,7 +1016,7 @@
         "if": {
           "type": "special-trigger",
           "who": "foe",
-          "trigger": "offensive"
+          "trigger": "attack"
         },
         "then": [
           {
@@ -1174,7 +1174,7 @@
             },
             {
               "type": "special-trigger",
-              "trigger": "offensive"
+              "trigger": "attack"
             }
           ]
         },

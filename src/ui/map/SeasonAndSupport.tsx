@@ -1,10 +1,9 @@
 /** Lo que se elige aparte de las builds: las reglas del duelo y las parejas de apoyo (Ally Support). */
 import { ALLY_SUPPORT_RANKS, SEASON_ELEMENTS, type AllySupportPair, type SeasonElement } from '../../engine';
+import { ELEMENT_NAME } from '../calculator/model';
 import { BOUQUETS } from '../calculator/SituationFields';
 import { pairOf, setPair, type MapContext, type MapState, type UnitRef } from './model';
-import { t, table } from '../i18n';
-
-export const ELEMENT_NAME = table<SeasonElement>({ fire: 'Fire', water: 'Water', earth: 'Earth', wind: 'Wind' }, { fire: 'Fuego', water: 'Agua', earth: 'Tierra', wind: 'Viento' });
+import { t } from '../i18n';
 
 const value = (e: Event) => (e.target as HTMLSelectElement).value;
 

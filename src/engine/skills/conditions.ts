@@ -219,7 +219,7 @@ export function evaluateCondition(cond: SkillCondition, ctx: ConditionContext): 
     case 'not':
       return !evaluateCondition(cond.condition, ctx);
     case 'special-trigger':
-      return who(cond.who).special?.trigger === cond.trigger;
+      return cond.trigger === 'attack' ? ['offensive', 'before-combat'].includes(who(cond.who).special?.trigger ?? '') : who(cond.who).special?.trigger === cond.trigger;
     case 'special-accelerated': {
       const special = who(cond.who).special;
       return special !== undefined && special.maxCooldown < special.baseCooldown;

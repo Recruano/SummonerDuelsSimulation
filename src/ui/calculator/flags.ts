@@ -26,6 +26,7 @@ export const FLAGS: readonly { flag: SituationFlag; label: Text; title: Text }[]
   { flag: 'foe-in-line', label: { en: 'Foe in a straight line', es: 'Rival en línea recta' }, title: { en: 'Its foe is in the same row or column', es: 'Su rival está en la misma fila o columna' } },
   { flag: 'foe-in-3-lines', label: { en: 'Foe in its 3 rows or columns', es: 'Rival en sus 3 filas o columnas' }, title: { en: 'Its foe is in the 3 rows or the 3 columns centered on it: it only matters 4 or more spaces away', es: 'Su rival está en las 3 filas o las 3 columnas centradas en ella: solo importa a 4 casillas o más' } },
   { flag: 'fought-before', label: { en: 'Already fought in another turn', es: 'Ya combatió en otro turno' }, title: { en: 'It already fought in an earlier turn on this map (Pure Obsession)', es: 'Ya combatió en un turno anterior de este mapa (Pure Obsession)' } },
+  { flag: 'area-hit', label: { en: 'Hit by an area-of-effect Special', es: 'Le alcanzó un Special de área' }, title: { en: 'In this turn, in another combat (Decisive Strike); the one that triggers in this combat already counts by itself', es: 'En este turno, en otro combate (Decisive Strike); el que se activa en este combate ya cuenta solo' } },
   {
     flag: 'turn-effect-used',
     label: { en: 'Already used its “once per turn” effect', es: 'Ya gastó su efecto de "una vez por turno"' },

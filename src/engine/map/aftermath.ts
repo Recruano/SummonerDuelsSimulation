@@ -188,7 +188,7 @@ export function combatMapEffects(
     const own = ids[from];
     const other = ids[from === 'attacker' ? 'defender' : 'attacker'];
     if (effect.type === 'divine-vein') {
-      veins.push({ unit: own, vein: effect.vein, area: effect.area, turns: effect.turns, target: squareOf(match, before, other) });
+      veins.push({ unit: own, source: effect.source, vein: effect.vein, area: effect.area, turns: effect.turns, target: squareOf(match, before, other) });
       continue;
     }
     if (effect.type === 'clear-vein') {

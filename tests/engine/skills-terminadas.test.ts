@@ -181,6 +181,13 @@ describe('To Conquer Fate: Dual Strike a 2 casillas', () => {
     expect(twice('to-conquer-fate', 'c2')).toBe(twice('reposition', 'c3'));
   });
 
+  it('comparte también los bonus de stats, no solo los estados', () => {
+    // "any Bonus effects active on unit", sin "(excluding stat bonuses)": visto en una partida.
+    const m = setUp([{ at: 'c5', skills: { weapon, assist: 'to-conquer-fate' } }, { at: 'c4' }]);
+    const s = run(m, [adjust({ unit: 'blue-0', bonuses: { atk: 6, def: 5 } }, { unit: 'blue-1', bonuses: { def: 6 } }), { type: 'assist', unit: 'blue-0', to: 'c5', target: 'blue-1' }]);
+    expect(at(m, 'blue-1', s).bonuses).toMatchObject({ atk: 6, def: 6 });
+  });
+
   it('un aliado con Schism no cuenta, y quien lo tiene no ataca dos veces', () => {
     const single = twice('reposition', 'c3');
     expect(twice('reposition', 'c4', ['dual-strike', 'schism'])).toBe(single);

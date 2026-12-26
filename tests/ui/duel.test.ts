@@ -34,8 +34,11 @@ describe('los equipos', () => {
       aidesEssence: true,
       blessingBonus: { hp: 3, spd: 3 },
       engageMerges: 4,
+      chosenMerges: 9,
     };
     expect(buildFromSide(sideFromBuild(full))).toEqual(full);
+    const mythic: UnitBuild = { ...plainBuild('alfador-celestial-king'), blessing: 'wind' };
+    expect(buildFromSide(sideFromBuild(mythic))).toEqual(mythic);
   });
 
   it('cambiar la build no mueve al héroe ni toca a los demás', () => {

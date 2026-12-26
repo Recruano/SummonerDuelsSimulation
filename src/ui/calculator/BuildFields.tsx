@@ -1,12 +1,13 @@
 /** Unidad, build y skills: lo usan la calculadora y los equipos del duelo. */
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { loadKits, type Kits } from '../../data/kits';
-import { MAX_PAIR_UP_STAT, MAX_VIGNETTES, STAT_KEYS, SUMMONER_SUPPORT_RANKS, maxDragonflowers, type StatKey, type SummonerSupportRank } from '../../engine';
+import { MAX_PAIR_UP_STAT, MAX_VIGNETTES, SEASON_ELEMENTS, STAT_KEYS, SUMMONER_SUPPORT_RANKS, maxDragonflowers, type SeasonElement, type StatKey, type SummonerSupportRank } from '../../engine';
 import { NumberField } from '../components/NumberField';
 import { SearchSelect, type SearchOption } from '../components/SearchSelect';
 import { StatRow } from '../components/StatRow';
 import { exclusiveTag, foreignSkills, foreignText } from './exclusive';
 import {
+  ELEMENT_NAME,
   PICK_SLOTS,
   SLOT_NAME,
   changeUnit,
@@ -206,6 +207,29 @@ export function BuildFields({ prefix: p, side, onChange, ctx, unitOptions, inTea
             />
             Aide’s Essence
           </label>
+          <NumberField
+            id={`${p}chosen`}
+            label={t('Chosen Hero merges', 'Merges del Chosen Hero')}
+            value={side.chosenMerges}
+            min={0}
+            max={10}
+            onChange={(v) => set({ chosenMerges: v ?? 0 })}
+          />
+          {inTeam && unit.mythic && (
+            <label class="field" for={`${p}element`} title={t('It gets the stats of its team’s Legendary Heroes of that element, in their season', 'Recibe los stats de los legendarios de ese elemento de su equipo, en su temporada')}>
+              <span>{t('Blessing', 'Bendición')}</span>
+              <select
+                id={`${p}element`}
+                value={side.blessing ?? ''}
+                onChange={(e) => set({ blessing: ((e.target as HTMLSelectElement).value || null) as SeasonElement | null })}
+              >
+                <option value="">{t('None', 'Ninguna')}</option>
+                {SEASON_ELEMENTS.map((e) => (
+                  <option key={e} value={e}>{ELEMENT_NAME[e]}</option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
         {unit.legendary && (
           <details class="more">

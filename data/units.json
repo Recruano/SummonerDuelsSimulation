@@ -2165,6 +2165,19 @@
     "growthRates": { "hp": 50, "atk": 70, "spd": 35, "def": 60, "res": 70 }
   },
   {
+    "id": "camilla-of-revelation",
+    "name": "Camilla",
+    "title": "Of Revelation",
+    "wikiPage": "Camilla: Of Revelation",
+    "weaponType": "green-axe",
+    "moveType": "flying",
+    "releaseDate": "2026-12-25",
+    "hasResplendent": false,
+    "origins": ["fates","engage"],
+    "baseStats": { "hp": 18, "atk": 11, "spd": 10, "def": 12, "res": 6 },
+    "growthRates": { "hp": 50, "atk": 85, "spd": 90, "def": 80, "res": 35 }
+  },
+  {
     "id": "camilla-spring-princess",
     "name": "Camilla",
     "title": "Spring Princess",

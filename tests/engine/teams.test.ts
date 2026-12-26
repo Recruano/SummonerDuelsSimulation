@@ -398,10 +398,9 @@ describe('skills B de los equipos', () => {
   it('Spd/Res Union: 3 de daño por cada unidad con Union', () => {
     const allies = [{ distance: 6, statuses: ['union'] }, { distance: 6, statuses: ['union'] }, { distance: 1 }];
     const pen = { stats: [0, -4, 0, -4] };
-    const después = ['union (allies a 3)'];
-    check(side(['spd-res-union'], { allies }), foe(), { unit: { daño: ['all 10'], reduce: ['all 10'], después }, foe: pen });
-    // Con Union: 3 unidades → 9 de daño y, por el propio estado, +6 a todo.
-    check(side(['spd-res-union'], { allies, statuses: st('union') }), foe(), { unit: { stats: all(6), daño: ['all 10', 'all 9'], reduce: ['all 10'], después: [...después, ...después] }, foe: pen });
+    check(side(['spd-res-union'], { allies }), foe(), { unit: { daño: ['all 10'], reduce: ['all 10'] }, foe: pen });
+    // Con Union: 3 unidades → 9 de daño y, por el propio estado, +6 a todo y Union a los cercanos después.
+    check(side(['spd-res-union'], { allies, statuses: st('union') }), foe(), { unit: { stats: all(6), daño: ['all 10', 'all 9'], reduce: ['all 10'], después: ['union (allies a 3)'] }, foe: pen });
   });
 
   it('Patience y No Risk...: Spd de la ficha ≥ 30', () => {
@@ -508,15 +507,15 @@ describe('skills C, sellos y X de los equipos', () => {
 
 describe('anillos de Engage', () => {
   const sp = special('offensive', 4);
-  it('están los 14, cada uno con su Emblem Hero', () => {
+  it('están los 15, cada uno con su Emblem Hero', () => {
     const rings = data.skills.filter((s) => s.slot === 'emblem');
-    expect(rings).toHaveLength(14);
+    expect(rings).toHaveLength(15);
     for (const r of rings) expect(data.unitsById.has((r as { emblemUnit?: string }).emblemUnit ?? ''), r.id).toBe(true);
   });
 
-  it('11 suman 4 de daño por punto de cooldown al activar el Special', () => {
+  it('12 suman 4 de daño por punto de cooldown al activar el Special', () => {
     const plus = data.skills.filter((s) => s.slot === 'emblem' && resolveSkills(side([s], sp), foe()).attacker.damage.boosts.some((b) => b.on === 'attacker-special' && b.amount === 1600));
-    expect(plus).toHaveLength(11);
+    expect(plus).toHaveLength(12);
     expect(plus.map((s) => s.id)).not.toContain('emblem-ike');
   });
 
@@ -579,7 +578,7 @@ describe('estados que faltaban', () => {
     status('dual-strike', { unit: { dosVeces: true } }, allies('dual-strike', 1));
     status('dual-strike', {}, allies('dual-strike', 1, 2));
     status('union', { unit: { stats: all(8), después: ['union (allies a 3)'] } }, allies('union', 4, 9));
-    status('laws-of-sacae', { unit: { stats: all(4), daño: ['all 6'], reduce: ['all 6'], después: ['share-spoils-plus'] } }, allies('laws-of-sacae', 1, 9));
+    status('laws-of-sacae', { unit: { stats: all(4), daño: ['all 6'], reduce: ['all 6'], después: ['share-spoils-plus', 'share-spoils-plus (foes a 2)'] } }, allies('laws-of-sacae', 1, 9));
     status('divinely-inspiring', { unit: { stats: all(6), contador: ['foe-first-attack -2'], cura: [8] } }, allies('divinely-inspiring', 3, 3));
   });
 

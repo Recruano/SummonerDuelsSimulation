@@ -4,6 +4,7 @@
  */
 import {
   COMBAT_STAT_KEYS,
+  SEASON_ELEMENTS,
   STAT_KEYS,
   SUMMONER_SUPPORT_RANKS,
   type CombatStatKey,
@@ -170,6 +171,11 @@ export function engageBonus(unit: UnitData, traits: Traits, emblemMerges: number
   return dragonflowerBonus(unit, traits, emblemMerges);
 }
 
+/** Bonus de los merges del Chosen Hero que lo eligió: también como las flores (wiki, "Chosen Heroes"). Se suma al del anillo. */
+export function chosenBonus(unit: UnitData, traits: Traits, chosenMerges: number): Stats {
+  return dragonflowerBonus(unit, traits, chosenMerges);
+}
+
 // ── Resplendent, Vignettes, Aide's Essence y Summoner Support ─────────────
 
 const allStats = (n: number): Stats => ({ hp: n, atk: n, spd: n, def: n, res: n });
@@ -234,9 +240,15 @@ export function buildProblems(unit: UnitData, build: UnitBuild): string[] {
   if (!Number.isInteger(engage) || engage < 0 || engage > 10) {
     problems.push(`los merges del Emblem deben ser un entero de 0 a 10 (son ${engage})`);
   }
+  const chosen = build.chosenMerges ?? 0;
+  if (!Number.isInteger(chosen) || chosen < 0 || chosen > 10) {
+    problems.push(`los merges del Chosen Hero deben ser un entero de 0 a 10 (son ${chosen})`);
+  }
   if (!SUMMONER_SUPPORT_RANKS.includes(build.summonerSupport)) {
     problems.push(`rango de Summoner Support no válido: ${build.summonerSupport}`);
   }
+  if (build.blessing && !unit.mythic) problems.push('solo los míticos eligen el elemento de su bendición');
+  if (build.blessing && !SEASON_ELEMENTS.includes(build.blessing)) problems.push(`elemento de bendición no válido: ${build.blessing}`);
   const pairUp = Object.entries(build.pairUp ?? {});
   if (pairUp.length > 0 && !unit.legendary) problems.push('solo los legendarios tienen stats de Pair Up');
   for (const [stat, value] of pairUp) {
@@ -266,6 +278,8 @@ export function heroStats(unit: UnitData, build: UnitBuild): Stats {
     build.noSupport ? firstMergeBonus(unit, traits) : mergeBonus(unit, traits, build.merges),
     dragonflowerBonus(unit, traits, build.dragonflowers),
     engageBonus(unit, traits, build.engageMerges ?? 0),
+    // TODO(verificar): que con "Lv.40, No Support" se quede, como el del anillo.
+    chosenBonus(unit, traits, build.chosenMerges ?? 0),
     build.resplendent ? RESPLENDENT_BONUS : ZERO_STATS,
     allStats(VIGNETTE_BONUS.hp * (build.vignettes ?? 0)),
     build.aidesEssence ? AIDES_ESSENCE_BONUS : ZERO_STATS,

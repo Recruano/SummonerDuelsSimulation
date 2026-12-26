@@ -63,11 +63,11 @@ function mismatches(r: BattleResult): string[] {
     same(`${at}, Special`, Math.max(0, Math.floor(sum(p.special) / 100 - p.specialWeakened)), d.special);
     same(`${at}, extra`, Math.floor(sum(p.extra) / 100), d.extra);
     const start = Math.max(0, d.difference + d.special) + d.extra;
-    same(`${at}, antes de reducir`, start - p.staffReduced + d.scaled + d.raised, d.beforeReductions);
+    same(`${at}, antes de reducir`, start - p.staffReduced + d.raised, d.beforeReductions);
     same(`${at}, reducción %`, d.beforeReductions - applyPercentReductions(d.beforeReductions, p.percents.map((x) => x.applied)), d.percentReduced);
     const flats = Math.min(d.beforeReductions - d.percentReduced, Math.floor(sum(p.flats) / 100));
     if (!p.cap) same(`${at}, reducción fija`, flats, d.flatReduced);
-    if (!p.nullified) same(`${at}, total`, d.beforeReductions - d.percentReduced - d.flatReduced + d.potent + d.floored, s.damage);
+    if (!p.nullified) same(`${at}, total`, d.beforeReductions - d.percentReduced - d.flatReduced + d.scaled + d.potent + d.floored, s.damage);
     for (const x of [...p.extra, ...p.percents.filter((y) => !y.special), ...p.weakenedBy, ...p.cancelled, ...p.flats, ...p.scales, ...(p.cap ? [p.cap] : [])]) known(at, x.from);
     for (const x of p.heals.filter((y) => !y.special)) known(`${at}, cura`, x.from);
     if (sum(p.heals) - p.healPrevented < s.heal) out.push(`${at}: cura ${s.heal} y se explican ${sum(p.heals)}`);

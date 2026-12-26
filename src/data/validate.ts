@@ -643,7 +643,7 @@ function checkCondition(c: Checker, cond: unknown, path: string): void {
     case 'special-trigger':
       c.onlyKeys(cond, ['type', 'who', 'trigger'], path);
       if (cond.who !== undefined) c.oneOf(cond.who, ['unit', 'foe'], `${path}.who`);
-      c.oneOf(cond.trigger, SPECIAL_TRIGGERS, `${path}.trigger`);
+      c.oneOf(cond.trigger, [...SPECIAL_TRIGGERS, 'attack'], `${path}.trigger`);
       break;
     case 'special-accelerated':
     case 'special-triggered':
@@ -751,7 +751,8 @@ function checkCombatEffect(c: Checker, effect: unknown, path: string): void {
       if (effect.nullifyDamage !== undefined) c.boolean(effect, 'nullifyDamage', path);
       break;
     case 'repeat-special-reductions':
-      c.onlyKeys(effect, ['type'], path);
+      c.onlyKeys(effect, ['type', 'unlimited'], path);
+      if (effect.unlimited !== undefined) c.oneOf(effect.unlimited, [true], `${path}.unlimited`);
       break;
     case 'effective-against':
     case 'neutralize-effectiveness':
@@ -910,7 +911,8 @@ function checkCombatEffect(c: Checker, effect: unknown, path: string): void {
         if (effect.target === 'foe') c.error(`${path}.${k}`, 'solo vale para el daño que hace la unidad');
       }
       if (effect.aoe !== undefined) {
-        c.boolean(effect, 'aoe', path);
+        c.oneOf(effect.aoe, [true, false, 'only'], `${path}.aoe`);
+        if (effect.aoe === 'only' && effect.on !== undefined) c.error(`${path}.aoe`, '"only" va sin "on": no actúa en los golpes del combate');
         if (effect.aoe === true && effect.on !== undefined && effect.on !== 'all' && effect.on !== 'special') {
           c.error(`${path}.aoe`, 'solo vale con on "all" o "special" (un Special de área no tiene primer ataque ni doble)');
         }
@@ -1288,7 +1290,8 @@ function checkMapOnlyEffect(c: Checker, e: Obj, path: string): void {
     }
     case 'cadenza': {
       const keys = ['within', 'beyond', 'fromTarget', 'square'].filter((k) => e[k] !== undefined);
-      c.onlyKeys(e, ['type', 'within', 'beyond', 'fromTarget', 'square', 'times', 'again'], path);
+      c.onlyKeys(e, ['type', 'within', 'beyond', 'fromTarget', 'square', 'times', 'again', 'foughtOnly'], path);
+      if (e.foughtOnly !== undefined && (e.foughtOnly !== true || e.beyond === undefined)) c.error(`${path}.foughtOnly`, 'solo puede ser true, con beyond');
       if (e.times !== undefined) {
         c.int(e.times, `${path}.times`, 2, 3);
         if (e.within === undefined && e.beyond === undefined) c.error(`${path}.times`, 'va con within o beyond');

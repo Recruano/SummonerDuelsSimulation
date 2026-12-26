@@ -76,7 +76,7 @@
   "hexblade": "Unit works out its damage with the lower of foe's Def and Res (its area-of-effect Specials too).",
   "imbue": "During combat, the effect of Deep Wounds on unit is cut in half; as combat begins, heals 40% of its max HP (after the damage dealt at that moment; only the highest healing counts).",
   "incited": "If unit initiates combat, Atk/Spd/Def/Res + number of spaces it moved (max 3).",
-  "laws-of-sacae": "For each ally on the map with this status, counting unit itself (max 3): Atk/Spd/Def/Res+2, 3 more damage dealt and 3 less taken per hit. If it initiates, inflicts Share Spoils+ after combat.",
+  "laws-of-sacae": "For each ally on the map with this status, counting unit itself (max 3): Atk/Spd/Def/Res+2, 3 more damage dealt and 3 less taken per hit. If it initiates, inflicts Share Spoils+ on foe and foes within 2 spaces of it after combat.",
   "magic-twin-save": "Activates Savior against magic attacks; against magic weapons it neutralizes foe's “uses the lower of Def and Res”, and its Special's once-per-combat damage reductions can trigger twice.",
   "mobility-increased": "+1 movement.",
   "neutralize-bonuses": "During combat, foe's stat bonuses are neutralized.",

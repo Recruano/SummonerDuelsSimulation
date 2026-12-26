@@ -73,6 +73,25 @@ describe('hielo (Divine Vein Ice e Icicle)', () => {
     expect([m.start.veins.c6?.status, m.start.veins.c2?.status, m.start.veins.c4?.status]).toEqual(['divine-vein-vert', 'divine-vein-icicle', 'divine-vein-vert']);
   });
 
+  it('dos distintas puestas a la vez en la misma casilla se anulan, aunque sean del mismo equipo; dos iguales, no', () => {
+    const near = (id: string, vein: string, within: number) => ({ ...veinOn(vein, 'start-of-turn', { within }), id });
+    // Visto en una partida: Haze de Camilla, e Icicle y Vert de Emblem Corrin, en las mismas casillas.
+    const m = setUp([{ at: 'c4', skills: [near('una', 'haze', 1)] }, { at: 'c5', skills: [near('otra', 'vert', 1)] }]);
+    expect([m.start.veins.c4, m.start.veins.c5].map((v) => v?.status)).toEqual([undefined, undefined]);
+    expect([m.start.veins.c3, m.start.veins.c6].map((v) => v?.status)).toEqual(['divine-vein-haze', 'divine-vein-vert']);
+    const same = setUp([{ at: 'c4', skills: [near('una', 'haze', 1)] }, { at: 'c5', skills: [near('otra', 'haze', 1)] }]).start.veins;
+    expect([same.c3, same.c4, same.c5, same.c6].map((v) => v?.status)).toEqual(Array(4).fill('divine-vein-haze'));
+    // La misma, pero una de cada equipo: cuentan como distintas.
+    const teams = setUp([{ at: 'c4', skills: [near('una', 'haze', 1)] }], [{ at: 'c5', skills: [near('otra', 'haze', 1)] }]).start.veins;
+    expect([teams.c4, teams.c5]).toEqual([undefined, undefined]);
+    expect([teams.c3, teams.c6].map((v) => v?.side)).toEqual(['blue', 'red']);
+    // Con una tercera distinta no queda ninguna, da igual el orden.
+    for (const order of [['haze', 'haze', 'vert'], ['haze', 'vert', 'haze'], ['vert', 'haze', 'haze']]) {
+      const three = setUp(order.map((vein, i) => ({ at: (['c4', 'c5', 'd4'] as const)[i]!, skills: [near(`s${i}`, vein, 2)] }))).start.veins;
+      expect([three.c4, three.c5]).toEqual([undefined, undefined]);
+    }
+  });
+
   it('las marcas del mapa: hay una Icicle de su equipo, y está en la zona de captura', () => {
     const if_ = (flag: string) => ({ if: { type: 'flag', flag } as SkillCondition });
     const m = setUp([

@@ -3,8 +3,9 @@ import { loadGameData } from '../../src/data';
 import { loadCatalog } from '../../src/data/catalog';
 import { loadAllSkills } from '../../src/data/effects';
 import { loadMaps } from '../../src/data/maps';
-import { cantoMoves, matchUnit, type MapProperty, type MatchStep, type SkillData } from '../../src/engine';
+import { cantoMoves, matchUnit, type MapProperty, type MatchStep, type SeasonElement, type SkillData } from '../../src/engine';
 import { chooseTeam, placeUnit } from '../../src/ui/map/model';
+import { neutralBuild, unit } from '../engine/fixtures';
 import { SWORD, afterCombat, can, setUp } from '../engine/map-setup';
 import { exampleMapState, exampleTeams } from './examples';
 import {
@@ -111,6 +112,21 @@ describe('partida en la pantalla', () => {
     expect(loadRun(null, ctx)).toBeNull();
     expect(loadRun('{', ctx)).toBeNull();
     expect(loadRun(JSON.stringify({ setup: { mapId: 'no-existe' }, steps: [] }), ctx)).toBeNull();
+  });
+});
+
+describe('la build llega entera al duelo', () => {
+  it('con la bendición de un mítico, que recibe los stats del legendario de su elemento', () => {
+    const [legendary, mythic] = [unit('alear-awoken-divinity'), unit('alfador-celestial-king')];
+    const duel = (blessing?: SeasonElement) => {
+      const builds = [neutralBuild(legendary), { ...neutralBuild(mythic), ...(blessing && { blessing }) }];
+      const blue = setup.teams.blue.map((h, i) => ({ ...h, build: builds[i] ?? h.build }));
+      const run = startRun({ ...setup, season: ['fire', 'water'], supports: { blue: [], red: [] }, teams: { ...setup.teams, blue } }, ctx);
+      return run.heroes.get('blue-1')!.visible;
+    };
+    const plain = duel();
+    expect(duel('fire')).toEqual({ ...plain, hp: plain.hp + 3, def: plain.def + 4 });
+    expect(duel('water')).toEqual(plain);
   });
 });
 
@@ -224,8 +240,8 @@ describe('partida en la pantalla: elegir una acción', () => {
     expect(eventLine(before, event, ctx)?.text).toContain('Sigurd ataca a Ivy; Alfred lo protege con Savior');
     expect([...event.area!.squares].sort()).toEqual(['d10', 'e10', 'f10']);
     expect(areaNotes(before, event)).toEqual([expect.stringMatching(/^Special de área: .*Ivy −\d+ \(\d+ HP\)$/)]);
-    // Con un Style no se activan los Specials de área.
-    expect(forecast(before, { type: 'attack', unit: 'blue-0', to: 'd9', target: 'red-4', free: true, style: true })).toMatchObject({ ok: true, event: { area: null } });
+    // Un Style que solo cambia el alcance no impide los Specials de área.
+    expect(forecast(before, { type: 'attack', unit: 'blue-0', to: 'd9', target: 'red-4', free: true, style: true })).toMatchObject({ ok: true, event: { area: { hits: [{ unit: 'red-3' }, { unit: 'red-4' }] } } });
     expect(helpers(before, event, 'defender', ctx).map((h) => h.name)).toEqual(['Elincia', 'Rhea', 'Ivy']);
   });
 

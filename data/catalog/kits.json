@@ -162,6 +162,7 @@
   "camilla-holiday-traveler": {"weapon":"kadomatsu-plus","special":"draconic-aura","a":"spd-def-bond-3","c":"ward-fliers"},
   "camilla-light-of-nohr": {"weapon":"sanngridr","assist":"restore-plus","a":"atk-spd-push-4","b":"wrathful-staff-3","c":"atk-tactic-3"},
   "camilla-midnight-bloom": {"weapon":"flowery-scroll","special":"glimmer","a":"close-salvo","b":"seal-res-4","c":"atk-res-hold"},
+  "camilla-of-revelation": {"weapon":"doting-axe","special":"dark-inferno","a":"trample-drift","b":"decisive-strike-4","c":"null-uplift-a-s"},
   "camilla-spring-princess": {"weapon":"green-egg-plus","assist":"rally-attack","a":"defiant-spd-3","b":"live-for-bounty"},
   "camilla-steamy-secrets": {"weapon":"ouch-pouch-plus","special":"glimmer","a":"atk-spd-2","c":"hone-fliers"},
   "camilla-tropical-beauty": {"weapon":"juicy-wave-plus","special":"draconic-aura","a":"death-blow-3","b":"flier-formation-3","c":"hone-fliers"},

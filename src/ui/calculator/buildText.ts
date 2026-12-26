@@ -1,7 +1,7 @@
 /** Una build puesta en palabras: en "Mis héroes", en los enlaces compartidos y en el reporte de la calculadora. */
 import type { UnitBuild } from '../../engine';
 import { STAT_LABEL } from './compare';
-import { PICK_SLOTS, SLOT_NAME, refineLabel, type CalcContext, type PickSlot } from './model';
+import { ELEMENT_NAME, PICK_SLOTS, SLOT_NAME, refineLabel, type CalcContext, type PickSlot } from './model';
 import { t } from '../i18n';
 
 /** Merges, ventaja, flores… Vacío si no tiene nada de eso. */
@@ -17,6 +17,8 @@ export function traits(b: UnitBuild): string[] {
     b.vignettes && `Vignettes ${b.vignettes}`,
     b.aidesEssence && 'Aide’s Essence',
     b.engageMerges && `Emblem +${b.engageMerges}`,
+    b.chosenMerges && `Chosen Hero +${b.chosenMerges}`,
+    b.blessing && t(`${ELEMENT_NAME[b.blessing]} Blessing`, `bendición de ${ELEMENT_NAME[b.blessing]}`),
     pairUp.length > 0 && `Pair Up ${pairUp.join(', ')}`,
   ].filter((text): text is string => typeof text === 'string');
 }

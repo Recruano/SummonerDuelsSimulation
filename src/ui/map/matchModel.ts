@@ -96,8 +96,8 @@ export const undo = (run: MatchRun): MatchRun => ({ ...run, entries: run.entries
 
 // ── Guardar y cargar ─────────────────────────────────────────────────────
 
-/** Sube cuando los mismos pasos dan otra partida: 2 = lo que hacen las skills en el mapa sale solo; 3 = también las Captain Skills, todos los botones y el hielo; 4 = todas las skills, y los descansos cuentan el turno en que se usan; 5 = nadie se mueve después del combate si uno cayó, y "una vez por turno" en cualquier combate; 6 = un Entwined sin S+ no da nada a 3 casillas o más; 7 = Styles de asistencia, Leap y lo que faltaba de otras 6 skills; 8 = filas de Divine Vein en diagonal, y lo que faltaba de Holy-Knight Glow y Blazing Lion; 9 = esas filas van en esquina en todo ataque que no sea recto, y lo que faltaba de las 10 últimas skills; 10 = correcciones vistas en el juego (redondeo por efecto, "primer ataque", Potent Follow, tope de 99, acabar el turno…); 11 = lo que corrigió el repaso contra la wiki (Grand Strategy, Goddess of Fate, Share Spoils, False Start, En Garde, el área…). */
-const MATCH_RULES = 11;
+/** Sube cuando los mismos pasos dan otra partida: 2 = lo que hacen las skills en el mapa sale solo; 3 = también las Captain Skills, todos los botones y el hielo; 4 = todas las skills, y los descansos cuentan el turno en que se usan; 5 = nadie se mueve después del combate si uno cayó, y "una vez por turno" en cualquier combate; 6 = un Entwined sin S+ no da nada a 3 casillas o más; 7 = Styles de asistencia, Leap y lo que faltaba de otras 6 skills; 8 = filas de Divine Vein en diagonal, y lo que faltaba de Holy-Knight Glow y Blazing Lion; 9 = esas filas van en esquina en todo ataque que no sea recto, y lo que faltaba de las 10 últimas skills; 10 = correcciones vistas en el juego (redondeo por efecto, "primer ataque", Potent Follow, tope de 99, acabar el turno…); 11 = lo que corrigió el repaso contra la wiki (Grand Strategy, Goddess of Fate, Share Spoils, False Start, En Garde, el área…); 14 = Great Talent compara con las penalizaciones de quien asiste, 14 skills sin lo que ya hace el estado que dan, y asistencias que llegan a 2 o 3 casillas; 15 = Divine Veins distintas puestas a la vez se anulan también en el mismo equipo, y "su ataque puede activar su Special" cuenta los de área. */
+const MATCH_RULES = 15;
 
 export interface SavedMatch {
   readonly rules: number;
@@ -426,6 +426,7 @@ const MOMENT_LABEL = table<MapMoment>({
   'start-of-turn': 'At the start of the turn',
   'start-of-phase': 'At the start of the turn',
   'after-start-of-turn': 'Right after the start of the turn',
+  'after-start-veins': 'Right after the start of the turn',
   'after-acting': 'After acting',
   assist: 'With the Assist',
   'after-combat': 'After combat',
@@ -439,6 +440,7 @@ const MOMENT_LABEL = table<MapMoment>({
   'start-of-turn': 'Al empezar el turno',
   'start-of-phase': 'Al empezar el turno',
   'after-start-of-turn': 'Justo después de empezar el turno',
+  'after-start-veins': 'Justo después de empezar el turno',
   'after-acting': 'Después de actuar',
   assist: 'Con la asistencia',
   'after-combat': 'Después del combate',

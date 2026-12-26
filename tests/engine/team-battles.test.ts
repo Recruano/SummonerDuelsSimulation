@@ -156,8 +156,8 @@ describe('mecánicas nuevas, golpe a golpe', () => {
 
   it('Black Eagle Reign: el daño del rival se calcula al 50 %', () => {
     // Si inicia: 25 % de Def 30 = 7,5 de daño y de reducción. a: 50 − 25 + 7 = 32 y Potent Follow igual.
-    // d: 45 − 30 = 15 → 7; menos 7 = 0.
-    expect(strikes(runBattle(dummy(['black-eagle-reign']), dummy([], { hp: 90 })))).toEqual(['a32', 'd0', 'a32']);
+    // d: 45 − 30 = 15; menos 7 = 8; la mitad, 4 (el 50 % va después de las reducciones).
+    expect(strikes(runBattle(dummy(['black-eagle-reign']), dummy([], { hp: 90 })))).toEqual(['a32', 'd4', 'a32']);
   });
 
   it('Emblem Marth: con dos golpes, su Special hace 8 menos', () => {

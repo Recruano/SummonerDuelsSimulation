@@ -249,6 +249,8 @@ export const noSpecial = (o = {}) => clean({ type: 'prevent-special', target: o.
 export const scaleFoeDmg = (percent) => ({ type: 'scale-foe-damage', percent });
 export const defSpecialTwice = { type: 'defensive-special-twice' };
 export const repeatSpecialCuts = { type: 'repeat-special-reductions' };
+/** "Any effect that can be triggered a limited number of times… without limitation" (Fell Barrier). */
+export const unlimitedSpecialCuts = { type: 'repeat-special-reductions', unlimited: true };
 export const lostHpDmg = (perHp, min, max) => ({ type: 'lost-hp-damage', perHp, min, max });
 export const lostHpCut = (perHp, min, max) => ({ type: 'lost-hp-cut-reduction', perHp, min, max });
 export const noAllySkills = (o = {}) => clean({ type: 'disable-ally-skills', ...o });
@@ -358,6 +360,8 @@ export const T = onMap('start-of-turn');
 export const TP = onMap('start-of-phase');
 /** Después de los efectos de inicio de turno. */
 export const TT = onMap('after-start-of-turn');
+/** Igual, pero mirando ya las Divine Veins puestas al inicio del turno (The Human Heart). */
+export const TV = onMap('after-start-veins');
 /** Al inicio del turno y después de actuar (tras Canto). */
 export const TA = onMap('start-of-turn', 'after-acting');
 /** Después de actuar (tras Canto, si lo usa). */
@@ -403,7 +407,7 @@ export const renewCanto = (target = 'unit') => ({ type: 'renew-canto', target })
  * aunque la unidad caiga en el combate.
  */
 export const vein = (name, area, turns, o = {}) => clean({ type: 'divine-vein', vein: `divine-vein-${name}`, area, turns, evenIfDefeated: o.evenIfDefeated });
-/** Solo en P: cadenza({ within: 4 }), cadenza({ beyond: 1 }), cadenza({ fromTarget: 2 }) o cadenza({ square: 3 }). */
+/** Solo en P: cadenza({ within: 4 }), cadenza({ beyond: 1 }), cadenza({ fromTarget: 2 }) o cadenza({ square: 3 }). Con { beyond: 1, foughtOnly: true }, solo contra quien ya combatió. */
 export const cadenza = (o) => ({ type: 'cadenza', ...o });
 /** Solo en P: steal(2, 'essence-drain') = roba los Bonus del rival y de los que estén a 2 de él. */
 export const steal = (within, sharedWith) => ({ type: 'steal-bonuses', within, sharedWith });

@@ -37,6 +37,7 @@ const ARCHER = 'norne-the-volunteer'; // arco, alcance 2
 const ARMOR = 'hector-general-of-ostia';
 const FLIER = 'altena-luminous-rider';
 const LEGEND = 'dimitri-echoing-roar'; // Viento: HP +3 y Spd +3
+const MYTHIC = 'alfador-celestial-king';
 /** Todo llano menos agua en g5; las esquinas a9–b10 y g1–h2 quedan fuera. */
 const ROWS = ['xx......', 'xx......', '........', '........', '........', '......W.', '........', '........', '......xx', '......xx'];
 
@@ -183,6 +184,12 @@ describe('temporada y Pair Up', () => {
     const m = setUp([{ at: 'a1', id: LEGEND }, { at: 'b1', id: LEGEND }, { at: 'c1' }], [], { season: ['fire', 'wind'] });
     expect(m.heroes.get('blue-2')!.build.blessingBonus).toEqual({ hp: 6, spd: 6 });
     expect(m.heroes.get('blue-1')!.build.blessingBonus).toBeUndefined();
+  });
+
+  it('un mítico recibe los de su bendición, si es la del legendario y de la temporada; sin ella, nada', () => {
+    const bonus = (blessing?: SeasonElement, season: readonly SeasonElement[] = ['fire', 'wind']) =>
+      setUp([{ at: 'a1', id: LEGEND }, { at: 'b1', id: MYTHIC, build: { ...(blessing && { blessing }) } }], [], { season }).heroes.get('blue-1')!.build.blessingBonus;
+    expect([bonus(), bonus('fire'), bonus('wind'), bonus('wind', ['fire', 'water'])]).toEqual([undefined, undefined, { hp: 3, spd: 3 }, undefined]);
   });
 
   it('los stats de Pair Up solo cuentan en su temporada', () => {

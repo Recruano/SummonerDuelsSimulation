@@ -134,9 +134,9 @@ export interface HitInput {
    */
   readonly potentPercent?: number;
   /**
-   * Otros % del daño de quien golpea ("el daño del rival se calcula al 50 %"),
-   * antes de las reducciones. Se multiplican entre sí y se redondea una sola vez, hacia abajo.
-   * TODO(verificar): si van también al final, como Potent Follow.
+   * Otros % del daño de quien golpea ("el daño del rival se calcula al 50 %"): van en el mismo sitio
+   * que el de Potent Follow, DESPUÉS de las reducciones (combate.md §3).
+   * TODO(verificar): con varios a la vez se multiplican y se redondea una sola vez, hacia abajo.
    */
   readonly damageScales?: readonly number[];
   /** Si el daño antes de las reducciones es menor que esto, pasa a ser esto (Bane). */
@@ -158,7 +158,7 @@ export interface HitResult {
   readonly extraDamage: number;
   /** Lo que quitó la mitad de daño de los bastones. */
   readonly staffReduced: number;
-  /** Lo que cambiaron los % de damageScales, antes de las reducciones (negativo si lo bajan). */
+  /** Lo que cambiaron los % de damageScales, después de las reducciones (negativo si lo bajan). */
   readonly scaled: number;
   /** Lo que cambió el % de Potent Follow, después de las reducciones (negativo si lo baja; 0 si no hay). */
   readonly potentChange: number;
@@ -166,7 +166,7 @@ export interface HitResult {
   readonly raised: number;
   /** Lo que subió al final hasta minDamage (Umbra Burst). */
   readonly floored: number;
-  /** Daño antes de las reducciones (tras el bastón, damageScales y los mínimos de antes). */
+  /** Daño antes de las reducciones (tras el bastón y los mínimos de antes). */
   readonly beforeReductions: number;
   /** Lo que quitaron las reducciones porcentuales. */
   readonly percentReduced: number;
@@ -195,19 +195,20 @@ export function computeHit(input: HitInput): HitResult {
 
   const beforeStaff = x;
   if (input.staffPenalty) x = Math.floor(x / 2);
-  const beforeScales = x;
-  const scales = input.damageScales ?? [];
-  if (scales.length > 0) x = Math.floor(scales.reduce((n, p) => n * p, x) / 100 ** scales.length);
-  const afterScales = x;
+  const afterStaff = x;
   x = Math.max(x, input.minBeforeReductions ?? 0);
   const beforeReductions = x;
   x = applyPercentReductions(x, input.percentReductions ?? []);
   const afterPercent = x;
   x = Math.max(0, x - floorHundredths(input.fixedReduction));
   const afterFlat = x;
-  // El % de Potent Follow se aplica al daño que ya habría hecho el golpe (visto en el
-  // juego: 26 después de las reducciones → 13; con el % antes daría 0). También lo dice la wiki.
-  if (input.potentPercent !== undefined) x = Math.floor((x * input.potentPercent) / 100);
+  // Los "el daño se calcula al X %" se aplican al daño que ya habría hecho el golpe. Fell Barrier, en el
+  // juego: 95 tras el 40 %, menos 49 → 46 → 23; con la mitad antes daría 0. Con Potent Follow, igual:
+  // 26 después de las reducciones → 13. También lo dice la wiki.
+  const scaledBy = (percents: readonly number[]) => (percents.length === 0 ? afterFlat : Math.floor(percents.reduce((n, p) => n * p, afterFlat) / 100 ** percents.length));
+  const scales = input.damageScales ?? [];
+  const afterScales = scaledBy(scales);
+  x = input.potentPercent === undefined ? afterScales : scaledBy([...scales, input.potentPercent]);
   // El tope ("máximo N") va el último: con 41 de reducción fija y tope 1, el juego
   // enseña 1. La wiki dice que se suma a las demás
   // reducciones (plantilla Max1DamageReduction), y eso daría 0.
@@ -220,10 +221,10 @@ export function computeHit(input: HitInput): HitResult {
     baseDamage,
     specialDamage: special,
     extraDamage,
-    staffReduced: beforeStaff - beforeScales,
-    scaled: afterScales - beforeScales,
-    potentChange: x - afterFlat,
-    raised: beforeReductions - afterScales,
+    staffReduced: beforeStaff - afterStaff,
+    scaled: afterScales - afterFlat,
+    potentChange: x - afterScales,
+    raised: beforeReductions - afterStaff,
     floored: damage - reduced,
     beforeReductions,
     percentReduced: beforeReductions - afterPercent,

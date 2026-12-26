@@ -70,6 +70,103 @@
     ]
   },
   {
+    "id": "emblem-camilla",
+    "name": "Emblem Camilla",
+    "wikiPage": "Engage",
+    "description": "Cuando se activa su Special (salvo los de área), hace 4 de daño más por cada punto de su cooldown máximo. Activa Leap. Al inicio del turno, la unidad puede moverse 1 casilla más (no se acumula) y el terreno no la frena (salvo el intransitable) durante 1 turno; después de los efectos de inicio de turno, se quitan sus efectos Penalty (menos los que se apliquen en ese mismo momento). Si el rival es de infantería o acorazado, o si a 2 casillas o menos de la unidad o del rival hay una casilla con Divine Vein, defensiva, o difícil o intransitable para quien no vuela, en combate tiene Atk/Spd +5.",
+    "slot": "emblem",
+    "exclusive": false,
+    "emblemUnit": "camilla-of-revelation",
+    "effects": [
+      {
+        "when": "during-combat",
+        "then": [
+          {
+            "type": "damage-boost",
+            "amount": {
+              "terms": [
+                {
+                  "specialCooldown": "max",
+                  "who": "unit",
+                  "percent": 400
+                }
+              ]
+            },
+            "on": "special"
+          }
+        ]
+      },
+      {
+        "when": "always",
+        "then": [
+          {
+            "type": "leap"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "start-of-turn"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "mobility-increased"
+          },
+          {
+            "type": "inflict-status",
+            "target": "unit",
+            "status": "traverse-terrain"
+          }
+        ]
+      },
+      {
+        "when": "on-map",
+        "at": [
+          "after-start-of-turn"
+        ],
+        "then": [
+          {
+            "type": "neutralize-effects",
+            "target": "unit",
+            "kind": "penalty"
+          }
+        ]
+      },
+      {
+        "when": "during-combat",
+        "if": {
+          "type": "any",
+          "of": [
+            {
+              "type": "move-type",
+              "who": "foe",
+              "types": [
+                "infantry",
+                "armored"
+              ]
+            },
+            {
+              "type": "flag",
+              "flag": "terrain-nearby"
+            }
+          ]
+        },
+        "then": [
+          {
+            "type": "stat-boost",
+            "stats": {
+              "atk": 5,
+              "spd": 5
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "emblem-celica",
     "name": "Emblem Celica",
     "wikiPage": "Engage",

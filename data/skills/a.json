@@ -1132,7 +1132,7 @@
             {
               "type": "special-trigger",
               "who": "foe",
-              "trigger": "offensive"
+              "trigger": "attack"
             },
             {
               "type": "stat-compare",
@@ -1843,7 +1843,7 @@
       {
         "when": "on-map",
         "at": [
-          "after-start-of-turn"
+          "after-start-veins"
         ],
         "if": {
           "type": "not",

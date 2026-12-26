@@ -40,6 +40,7 @@ import {
   startOfTurn,
   without,
   type Draft,
+  type VeinPlaced,
 } from './moments';
 import type { MovementEffects } from './movement';
 import { inReach, type Reach } from './range';
@@ -408,7 +409,7 @@ function fight(match: Match, d: Draft, order: BattleOrder, free = false): Fought
   const battle = runBattle(prepared.attacker, prepared.defender, prepared.rules);
 
   // El Special de área daña a los demás rivales de la zona, sin derrotarlos.
-  for (const hit of area?.hits ?? []) if (hit.unit !== defenderId) setUnit(d, hit.unit, { hp: hit.hp });
+  for (const hit of area?.hits ?? []) setUnit(d, hit.unit, { areaHit: true, ...(hit.unit === defenderId ? {} : { hp: hit.hp }) });
   const others = groupChanges(match, d.state, prepared, battle);
   const ids = { attacker: attackerId, defender: defenderId };
   // Con Cadenza o un Style no hay movimientos después del combate (wiki).
@@ -460,7 +461,9 @@ function fight(match: Match, d: Draft, order: BattleOrder, free = false): Fought
   const left = combatMapEffects(match, before, d.state, prepared, ids, battle);
   for (const [id, change] of Object.entries(left.units)) setUnit(d, id, change);
   for (const id of left.renewed) setUnit(d, id, { cantoUsed: false });
-  placeVeins(match, d, left.veins);
+  const target = squareOf(match, d.state, defenderId);
+  const fallen = [[battle.attacker.hpFinal, attackerId, order.to], [battle.defender.hpFinal, defenderId, target]] as const;
+  placeVeins(match, d, [...left.veins, ...fallen.flatMap(([hp, id, square]) => (hp === 0 ? veinsOfFallen(match, d, id, { square, initiated: id === attackerId }) : []))]);
   // Lo que se pone y se quita a la vez, se pone antes (texto de The Human Heart).
   for (const id of left.cleared) clearVein(match, d, id);
 
@@ -473,13 +476,9 @@ function fight(match: Match, d: Draft, order: BattleOrder, free = false): Fought
   const { side } = matchHero(match, attackerId);
   setSide(d, side, { attacks: d.state.sides[side].attacks + 1 });
 
-  const target = squareOf(match, d.state, defenderId);
   if (battle.attacker.hpFinal === 0) defeat(match, d, attackerId, defenderId);
   if (battle.defender.hpFinal === 0) defeat(match, d, defenderId, attackerId);
   move(match, d, moved, 'after-combat');
-  for (const [id, square] of [[attackerId, order.to], [defenderId, target]] as const) {
-    if (!isAlive(d.state, id)) allyFell(match, d, id, { square, initiated: id === attackerId });
-  }
   for (const { unit, ...offer } of left.again) if (unit !== attackerId && matchUnit(d.state, unit).acted) grantAgain(match, d, unit, [offer]);
   endActions(match, d, left.ends);
   const { attacker: own, defender: foe } = battle.combat;
@@ -526,11 +525,10 @@ function move(match: Match, d: Draft, to: Readonly<Partial<Record<string, Square
   for (const m of moves) if (m.from !== m.to) d.events.push({ type: 'moved', ...m, cause });
 }
 
-/** Lo que hacen las skills de los aliados de quien acaba de caer. */
-function allyFell(match: Match, d: Draft, id: string, fell?: MapActor['fell']): void {
-  const allies = livingHeroes(match, d.state, matchHero(match, id).side);
-  const { veins } = runMoment(match, d, allies.map((h) => ({ unit: h.id, ally: id, ...(fell ? { fell } : {}) })), ['ally-fell']);
-  placeVeins(match, d, veins);
+/** Las Divine Veins que ponen los aliados de quien cae en ese combate. */
+function veinsOfFallen(match: Match, d: Draft, id: string, fell: NonNullable<MapActor['fell']>): readonly VeinPlaced[] {
+  const allies = livingHeroes(match, d.state, matchHero(match, id).side).filter((h) => h.id !== id);
+  return runMoment(match, d, allies.map((h) => ({ unit: h.id, ally: id, fell })), ['ally-fell']).veins;
 }
 
 function finish(d: Draft, result: MatchResult): void {
@@ -561,6 +559,9 @@ const keepOpen = (d: Draft, { hero: _hero, ...open }: Action): void => {
 const goesOn = (match: Match, d: Draft, { hero }: Action): boolean =>
   isAlive(d.state, hero.id) && livingHeroes(match, d.state, otherSide(hero.side)).length > 0;
 
+/** Ya combatió en este mapa, o le alcanzó un Special de área en este turno. */
+const hasFought = (u: MatchUnit): boolean => u.foughtBefore || u.attacks + u.defenses > 0 || u.areaHit;
+
 /** Con el combate hecho: si se activa Cadenza, la acción queda abierta. */
 function afterCombat(match: Match, d: Draft, action: Action, fought: Fought, byHand: boolean): void {
   const next = { ...action, fought: true, again: [...action.again, ...fought.again] };
@@ -570,7 +571,11 @@ function afterCombat(match: Match, d: Draft, action: Action, fought: Fought, byH
   if (goesOn(match, d, action) && reaches.length > 0) {
     // Sin rivales a su alcance no hay Cadenza: sigue directamente con Canto.
     const squares = cadenzaSquares(match, d.state, action.unit, reaches, fought.target);
-    const cadenza = livingHeroes(match, d.state, otherSide(side)).filter((foe) => squares.includes(squareOf(match, d.state, foe.id))).map((foe) => foe.id);
+    // Las que solo valen contra quien ya combatió (Decisive Strike) dejan fuera a los demás, aunque estén cerca.
+    const known = cadenzaSquares(match, d.state, action.unit, reaches.filter((c) => !('foughtOnly' in c && c.foughtOnly)), fought.target);
+    const cadenza = livingHeroes(match, d.state, otherSide(side))
+      .filter(({ id }) => (hasFought(matchUnit(d.state, id)) ? squares : known).includes(squareOf(match, d.state, id)))
+      .map((foe) => foe.id);
     if (cadenza.length > 0) {
       setSide(d, side, { cadenzas: cadenzas + 1 });
       return keepOpen(d, { ...next, cadenza, cadenzaSquares: squares, byHand });
@@ -677,7 +682,7 @@ function assist(match: Match, d: Draft, step: Extract<MatchStep, { type: 'assist
   const special = matchUnit(d.state, unit).specialCount;
   const accepts = (as: 'used' | 'received') => (b: MapBlock) => (b.assist?.as ?? as) === as && (!b.assist?.kinds || b.assist.kinds.some((k) => kinds.includes(k))) && helps(match, d, b, ally);
   const outcome = runMoment(match, d, [{ unit, ally, style: used !== null, accepts: accepts('used') }, { unit: ally, ally: unit, accepts: accepts('received') }], ['assist'], [],
-    // Lo que cura cuenta aún sus penalizaciones (visto en el juego: Genny, con Atk −7, cura 20 con Physic+).
+    // Lo que cura y Great Talent cuentan aún sus penalizaciones (docs/mecanicas/mapa.md §7).
     () => clearPenalties(match, d, unit));
   placeVeins(match, d, outcome.veins);
   if (kinds.includes('staff') && propertiesOf(own, 'no-assist-charge').length === 0) chargeWithStaff(match, d, unit, special);
@@ -727,6 +732,7 @@ function startTurn(match: Match, d: Draft): void {
       defenses: 0,
       farDefenses: 0,
       foughtBefore: u.foughtBefore || u.attacks + u.defenses > 0,
+      areaHit: false,
       bonuses: {},
       statuses: without(match, u.statuses, 'bonus'),
       assisted: false,

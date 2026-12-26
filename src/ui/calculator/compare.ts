@@ -164,6 +164,7 @@ export interface GoldenSideJson {
   blessingBonus?: Partial<Record<StatKey, number>>;
   pairUp?: Partial<Record<CombatStatKey, number>>;
   engageMerges?: number;
+  chosenMerges?: number;
   greatTalent?: Partial<Record<CombatStatKey, number>>;
   skills: Record<string, string>;
   hp?: number;
@@ -227,6 +228,7 @@ function sideJson(s: SideState): GoldenSideJson {
     ...(Object.keys(s.blessingBonus).length > 0 ? { blessingBonus: { ...s.blessingBonus } } : {}),
     ...(Object.keys(s.pairUp).length > 0 ? { pairUp: { ...s.pairUp } } : {}),
     ...(s.skills.emblem && s.engageMerges ? { engageMerges: s.engageMerges } : {}),
+    ...(s.chosenMerges ? { chosenMerges: s.chosenMerges } : {}),
     ...(Object.keys(greatTalent).length > 0 ? { greatTalent } : {}),
     skills,
     ...(s.hp !== null ? { hp: s.hp } : {}),

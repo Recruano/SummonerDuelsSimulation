@@ -7,7 +7,7 @@ Fuentes:
   consultada el 2026-12-19.
 - El **aviso oficial** del juego "Summoner Duels Has Begun!", en la wiki (página
   "Summoner Duels Has Begun! (Notification)", consultada el 2026-12-23).
-- **15 partidas reales** enteras, comparadas acción por acción con el motor (no están en el repositorio).
+- **26 partidas reales** enteras, comparadas acción por acción con el motor (no están en el repositorio).
 - Tres videos públicos (`tests/golden/web.json`).
 
 Las reglas están escritas con nuestras palabras.

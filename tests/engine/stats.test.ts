@@ -181,6 +181,18 @@ describe('build completa', () => {
     expect(heroStats(withResplendent, build)).toEqual({ hp: 59, atk: 48, spd: 37, def: 45, res: 34 });
   });
 
+  it('los merges del Chosen Hero suman como las flores, aparte de los del anillo', () => {
+    // Orden de Alfonse: HP, Atk (el más alto a nivel 1), Def, Spd, Res.
+    const gain = (build: Partial<UnitBuild>) => {
+      const [now, before] = [heroStats(alfonse, { ...baseBuild, ...build }), heroStats(alfonse, baseBuild)];
+      return [now.hp - before.hp, now.atk - before.atk, now.spd - before.spd, now.def - before.def, now.res - before.res];
+    };
+    expect(gain({ chosenMerges: 10 })).toEqual([2, 2, 2, 2, 2]);
+    expect(gain({ chosenMerges: 2 })).toEqual([1, 1, 0, 0, 0]);
+    expect(gain({ chosenMerges: 2 })).toEqual(gain({ engageMerges: 2 }));
+    expect(gain({ chosenMerges: 2, engageMerges: 2 })).toEqual([2, 2, 0, 0, 0]);
+  });
+
   it('los stats visibles suman los statModifiers (que en las armas ya incluyen el poder)', () => {
     const weapon: WeaponSkillData = {
       id: 'example-sword',
@@ -210,6 +222,7 @@ describe('validación de la build', () => {
     ['merges con decimales', { merges: 1.5 }],
     ['más flores que el máximo', { dragonflowers: 46 }],
     ['Resplendent en una unidad que no lo tiene', { resplendent: true }],
+    ['11 merges del Chosen Hero', { chosenMerges: 11 }],
     ['build de otra unidad', { unitId: 'nowi-eternal-youth' }],
   ])('detecta: %s', (_desc, patch) => {
     expect(buildProblems(alfonse, { ...baseBuild, ...patch })).not.toEqual([]);

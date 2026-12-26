@@ -100,8 +100,9 @@ el aliado objetivo de quien la lleva ·
 `follows()` / `follows('foe')` = "si la unidad / el rival puede hacer ataque doble" · `hasEff('breath')` = el rival es efectivo contra dragones ·
 `turn('<=', 4)`, `odd`, `even` · `first` = su primer combate del turno ("una vez por
 turno", "primer combate"; combinar con `init`/`foeInit` si lo dice) · `captain` ·
-`trig('offensive')` = "si su ataque puede activar su Special";
-`trig('before-combat')` = lleva Special de área; `trig('offensive', 'foe')` =
+`trig('attack')` = "si su ataque puede activar su Special", que cuenta también los de área; `trig('offensive')`,
+solo si añade "(excluding area-of-effect Specials)" o dice "Special that triggers when unit attacks";
+`trig('before-combat')` = lleva Special de área; `trig('attack', 'foe')` =
 "si el ataque del rival puede activar su Special"; `trig('defensive')` = "si el ataque del
 rival puede activar el Special **de la unidad**" · `ready()` / `ready('foe')` = Special listo al
 empezar o ya usado antes · `fired()` = su Special se activó, `attacked()` = "si la unidad atacó" y `belowMax(1)` = a su contador le falta
@@ -116,7 +117,8 @@ por un efecto que no es de Special (solo en `P`) · `penNulled('atk')` = algún 
 `flag('terrain-nearby')`, `flag('own-divine-vein')`, `flag('second-combat')`,
 `flag('fought')` (ya combatió este turno), `flag('team-fought')` (ella o un aliado ya combatieron este turno), `flag('foe-in-line')` (rival en su
 fila o columna), `flag('ally-pair-nearby')` (dos aliados que son pareja entre sí a 3 casillas), `flag('ally-pair')` (en el equipo), `flag('s-plus-pair')`,
-`flag('partner-in-team')` ("su pareja de apoyo está en el equipo"), `flag('fought-before', 'foe')` (combatió en un turno anterior),
+`flag('partner-in-team')` ("su pareja de apoyo está en el equipo"), `flag('fought-before', 'foe')` (combatió en un turno anterior), `flag('area-hit', 'foe')` (le alcanzó un Special de área en este turno; el que la
+unidad activa al empezar este combate cuenta solo),
 `flag('team-lost')` / `flag('team-lost-twice')` (cayó alguien, o dos o más, de su equipo en este turno), `flag('team-lost-before')` (en un turno anterior), `flag('team-fought-twice')` (su equipo ya hizo dos combates este turno), `flag('map-effect-used')` (ya se gastó su "una vez por mapa") ·
 `flag('foe-in-3-lines')` (rival en sus 3 filas o 3 columnas), `flag('used-assist')` / `flag('got-assist')` (usó, o recibió, una asistencia este turno),
 `flag('used-special')` (activó su Special en combate este turno), `flag('special-hit-many')` (su Special de área alcanzó a 2 o más) y, solo en
@@ -200,7 +202,7 @@ breath; "mágico" ("magic") = solo tomos, `families: ['tome']`: los textos dicen
 - Daño extra: `dmg(cantidad, { on, aoe: true, target: 'foe' })`. `on`: all (por
   defecto), first-attack, first-strike (los dos, en el punto 13 de abajo), follow-up, first-follow-up, consecutive, special (al
   activarse su Special), special-ready, after-defensive-special (su siguiente ataque tras activar su Special defensivo),
-  after-special (su siguiente ataque tras activar su Special ofensivo), potent (solo el golpe de Potent Follow). `aoe: true` si dice "también con Specials de área".
+  after-special (su siguiente ataque tras activar su Special ofensivo), potent (solo el golpe de Potent Follow). `aoe: true` si dice "también con Specials de área"; `aoe: 'only'`, si solo suma a ese ("when area-of-effect Special triggers", sin `on`).
   "Si tiene 75 % de HP o menos y su ataque puede activar su Special, +10 de daño al activarlo" (Wrath) =
   `dmg(10, { on: 'special', aoe: true, hpAtMost: 75 })`, sin condición: esos HP se miran al dar el golpe (`hpAtLeast: 70`, con 70 % o más).
 - Reducciones de lo que recibe: `cut(40, { on: 'first-attack' })` = 40 % menos;
@@ -240,7 +242,7 @@ breath; "mágico" ("magic") = solo tomos, `families: ['tome']`: los textos dicen
   contra dragones) · `noTerrain` = la casilla defensiva no cuenta para nadie · `wrathful` (bastón con daño normal) ·
   `scaleFoeDmg(80)` = el rival hace el 80 % de su daño · `raisePotent(100)`, `raisePotent(100, { ifSpecialReady: true })` ("si su Special está listo o se activó en este combate") ·
   `noStaffFull` = anula que el rival calcule el daño de bastón como el de otras armas · `defSpecialTwice` = "unit's defensive Special triggers twice" (Shield Fighter) ·
-  `repeatSpecialCuts` = "Special… that can only trigger once per combat can trigger up to twice" (los Twin Save) ·
+  `repeatSpecialCuts` = "Special… that can only trigger once per combat can trigger up to twice" (los Twin Save); `unlimitedSpecialCuts` = "without limitation" (Fell Barrier) ·
   `lostHpDmg(perHp, min, max)` = daño extra por cada HP perdido en este combate,
   `lostHpCut(perHp, min, max)` = rebaja en ese % las reducciones % del rival (Resound) · `noAllySkills({ colors })` = no actúan las skills de los
   demás rivales · `noStatuses('bonus-doubler')`.
@@ -269,7 +271,7 @@ Las condiciones y las cantidades son las de arriba; van primero, como en `C` y `
 
 | Bloque | Momento |
 |---|---|
-| `T(…)` | al empezar el turno. `TP`: "al inicio de la fase del jugador o enemiga". `TT`: después de los efectos de inicio de turno. `TA`: al empezar el turno y después de actuar |
+| `T(…)` | al empezar el turno. `TP`: "al inicio de la fase del jugador o enemiga". `TT`: después de los efectos de inicio de turno. `TV`: igual, pero mirando las Divine Veins recién puestas. `TA`: al empezar el turno y después de actuar |
 | `H(…)` | con una asistencia, la use o la reciba; `HU`, solo si la usa. `withAssist({ as: 'received', kinds: ['rally'] })` afina |
 | `onCanto` · `AA` · `onAllyFell` · `B` | al activarse Canto · después de actuar · al caer un aliado · botón Duo o Harmonized |
 | `AC(…)` | después de un combate que inicia la unidad, cuando ya se movió quien tenía que moverse |
@@ -379,7 +381,7 @@ fr('M0a1b2', (N, S, E) => TP(hp(N[0]), give(S[0], N[1], us(N[2])), leaves(E, us(
 | if there is a foe within 4 spaces | `foes(4)` |
 | if unit's Special cooldown count is at its maximum value | `cmp(cdNow(1), '=', cd(1))` |
 | grants Special cooldown count-2 | `postCount(-2)`; a otros, `postCount(-2, mAllies(1))` |
-| if unit's attack can trigger unit's Special | `any(trig('offensive'), trig('before-combat'))` |
+| if unit's attack can trigger unit's Special | `trig('attack')` |
 | if foe's attack can trigger unit's Special | `trig('defensive')` |
 | unit can move 1 extra space (that turn only…) | `leave('mobility-increased', 'unit')` |
 | if unit transforms / if unit is transformed | `flag('transformed')` |
@@ -422,6 +424,7 @@ fr('M0a1b2', (N, S, E) => TP(hp(N[0]), give(S[0], N[1], us(N[2])), leaves(E, us(
 | Foes with Range = 1 cannot warp into spaces within 3 spaces and foes with Range = 2 … within 4 spaces | `can(blockWarps(3, 1), blockWarps(4, 2))` |
 | For each foe within 5 spaces of unit, unit can move to any of the nearest spaces that are 2 spaces away from (adjacent to) that foe | `can(approach(5))`: las casillas desde las que alcanza a ese rival |
 | enables Cadenza against any foe within 3 rows and 3 columns centered on target after combat | `P(init, cadenza({ square: 3 }))` |
+| enables Cadenza against foes within Y spaces of unit who have entered combat… or have been hit by an area-of-effect Special (Y = unit's range +1) | `P(init, cadenza({ beyond: 1, foughtOnly: true }))` |
 | that foe's action ends immediately (después del combate) | `P(…, endAct('foe'))` |
 
 **El formato no sabe decir** (va en `map`): un número de casillas o una cantidad que dependa de algo que no esté en Condiciones, Cantidades o
@@ -487,6 +490,10 @@ Con varias opciones: `sp.stat('atk', 40, { if: adv, step: step('foe-attacks', 10
 17. Transformada con "Atk/Def −X (X = casillas + 3; máx. 6)…, si X ≥ 5…": `const x = A({ base: 3, max: 6 }, moved(1))` y
     `C(flag('transformed'), up('atk', 2), down('atk/def', x))`,
     `C(all(flag('transformed'), cmp(x, '>=', 5)), cut(30, { on: 'first-strike' }))`.
+18. **Lo que explica un estado no es de la skill.** En la wiki, el texto de una skill lleva detrás el de los estados que nombra
+    (【Union】 y varios párrafos). Eso ya está en `data/statuses.json`: repetido en la skill, cuenta dos veces o actúa sin el estado.
+    Un párrafo marcado `[¿explicación de 【X】?]` puede ser de las dos cosas: es de la skill si es el texto de un refinado o si 【X】 no dice eso.
+    `tests/data/estados-repetidos.test.ts` avisa de los efectos iguales a los de un estado que la skill da; los que de verdad son suyos, en su lista.
 
 ## Ejemplo
 

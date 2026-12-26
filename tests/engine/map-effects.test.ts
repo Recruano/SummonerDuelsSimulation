@@ -420,11 +420,68 @@ describe('Divine Veins', () => {
     expect(nextTurn(m, second).veins).toEqual({});
   });
 
+  it('una detrás de otra, la última se queda siempre: sobre otra de su equipo, del rival, igual o de hielo, y con su duración', () => {
+    const ice = on('ice', 'start-of-turn', [{ type: 'divine-vein', vein: 'divine-vein-ice', area: { from: 1, within: 1 }, turns: 2 }]);
+    const m = setUp([{ at: 'c4', skills: [ice, vein('flame', 2)] }, { at: 'd4', skills: [vein('stone', 1)] }], [{ at: 'd5', skills: [vein('flame', 1)] }]);
+    expect(m.start.veins.c5).toMatchObject({ status: 'divine-vein-ice', side: 'blue' });
+    const first = run(m, [move('blue-0', 'c4')]);
+    expect([first.veins.c5, first.veins.d4]).toEqual(Array(2).fill({ status: 'divine-vein-flame', side: 'blue', until: 2 }));
+    const foe = run(m, [move('blue-0', 'c4'), move('red-0', 'd5')]);
+    expect([foe.veins.c5, foe.veins.d4]).toEqual(Array(2).fill({ status: 'divine-vein-flame', side: 'red', until: 1 }));
+    expect(foe.veins.b4).toEqual(first.veins.b4);
+    const last = run(m, [move('blue-0', 'c4'), move('red-0', 'd5'), move('blue-1', 'd4')]);
+    expect([last.veins.d4, last.veins.d5]).toEqual(Array(2).fill({ status: 'divine-vein-stone', side: 'blue', until: 1 }));
+  });
+
   it('dos equipos a la vez en la misma casilla: no queda ninguna', () => {
     const start = (id: string) => on(id, 'start-of-turn', [{ type: 'divine-vein', vein: `divine-vein-${id}`, area: { within: 1 }, turns: 1 }]);
     const m = setUp([{ at: 'c4', skills: [start('stone')] }], [{ at: 'c6', skills: [start('flame')] }]);
     expect(m.start.veins.c5).toBeUndefined();
     expect([m.start.veins.c4?.side, m.start.veins.c6?.side]).toEqual(['blue', 'red']);
+  });
+
+  it('las de un mismo ataque cumplen la misma regla: solo se queda la misma vena del mismo equipo', () => {
+    const hit = (id: string, vein: string, area: object = { within: 1, around: 'target' }) => afterCombat(id, [{ type: 'divine-vein', vein: `divine-vein-${vein}`, area, turns: 1 }]);
+    const left = (blue: SkillData[], red: SkillData[] = []) => {
+      const m = setUp([{ at: 'c4', skills: [SWORD, ...blue] }, { at: 'a1', skills: [vein('stone', 2, 10)] }], [{ at: 'c6', skills: [SWORD, ...red] }]);
+      const s = run(m, [move('blue-1', 'a1'), { type: 'end-turn' }, attack('blue-0', 'c5', 'red-0')]);
+      return (['c6', 'b6', 'c4'] as const).map((q) => s.veins[q] && `${s.veins[q]!.side} ${s.veins[q]!.status.slice(12)}`);
+    };
+    // La de antes (Stone) solo sigue donde no cae ninguna nueva; donde chocan dos, se va también.
+    expect(left([hit('una', 'haze')])).toEqual(['blue haze', 'blue haze', 'blue stone']);
+    expect(left([hit('una', 'haze'), hit('otra', 'haze')])).toEqual(['blue haze', 'blue haze', 'blue stone']);
+    expect(left([hit('una', 'haze'), hit('otra', 'flame', { within: 0, around: 'target' })])).toEqual([undefined, 'blue haze', 'blue stone']);
+    // En la del rival, 'target' es quien ataca: su cruz alcanza c6 y c4, no b6.
+    expect(left([hit('una', 'haze')], [hit('suya', 'haze')])).toEqual([undefined, 'blue haze', 'red haze']);
+  });
+
+  it('"después del combate" es justo al acabar el combate; "después de actuar", tras Canto y desde donde acaba, y tapa lo anterior', () => {
+    const haze = afterCombat('haze', [{ type: 'divine-vein', vein: 'divine-vein-haze', area: { within: 1, around: 'target' }, turns: 1 }]);
+    const m = setUp([{ at: 'c4', skills: [SWORD, haze, vein('stone', 1), can('canto', [{ type: 'canto', spaces: 1 }])] }], [{ at: 'c6' }]);
+    const seen = (s: MatchState) => (['c6', 'b6', 'c5', 'a5', 'd5'] as const).map((q) => s.veins[q]?.status.slice(12));
+    const fought = run(m, [attack('blue-0', 'c5', 'red-0')]);
+    expect(seen(fought)).toEqual(['haze', 'haze', 'haze', undefined, undefined]);
+    expect(seen(run(m, [{ type: 'canto', to: 'b5' }], fought))).toEqual(['haze', 'stone', 'stone', 'stone', undefined]);
+  });
+
+  it('The Human Heart: el hielo por el aliado que cae va a la vez que las demás venas de ese combate', () => {
+    const haze = afterCombat('haze', [{ type: 'divine-vein', vein: 'divine-vein-haze', area: { within: 0, around: 'target' }, turns: 1 }]);
+    const after = (skills: SkillData[]) => {
+      const m = setUp([{ at: 'a1' }, { at: 'c6' }, { at: 'g8', skills: [skill('the-human-heart')] }], [{ at: 'c4', skills: [SWORD, ...skills] }]);
+      const s = run(m, [adjust({ unit: 'blue-1', hp: 1 }), { type: 'end-turn' }, attack('red-0', 'c5', 'blue-1')]);
+      expect(at(m, 'blue-1', s).square).toBeNull();
+      return [s.veins.c6?.status, s.veins.g8?.status];
+    };
+    expect(after([])).toEqual(['divine-vein-ice', 'divine-vein-ice']);
+    expect(after([haze])).toEqual([undefined, 'divine-vein-ice']);
+  });
+
+  it('The Human Heart: al empezar el turno pone hielo después de las demás venas, y solo si no está sobre una de su equipo', () => {
+    const start = on('start', 'start-of-turn', [{ type: 'divine-vein', vein: 'divine-vein-vert', area: { within: 1 }, turns: 1 }]);
+    const own = setUp([{ at: 'c4', skills: [skill('the-human-heart')] }, { at: 'd4', skills: [start] }], [{ at: 'g8' }]);
+    expect(own.start.veins.c4).toMatchObject({ status: 'divine-vein-vert', side: 'blue' });
+    const foe = setUp([{ at: 'c4', skills: [skill('the-human-heart')] }], [{ at: 'c5', skills: [start] }]);
+    expect([foe.start.veins.c4, foe.start.veins.c5]).toMatchObject([{ status: 'divine-vein-ice', side: 'blue' }, { status: 'divine-vein-vert', side: 'red' }]);
   });
 
   it('la de fuego hace 7 de daño al empezar el turno y frena a los de alcance 2', () => {

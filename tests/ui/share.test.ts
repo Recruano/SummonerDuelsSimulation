@@ -11,6 +11,7 @@ import { teamShelf } from '../../src/ui/teams/savedTeams';
 import { MAX_NAME_LENGTH } from '../../src/ui/teams/shelf';
 import { MAX_CODE_LENGTH, MAX_JSON_BYTES, codeInHash, codeInText, hashOf, readCode, writeCode, type NamedTeam, type Received, type ReceivedDuel, type ReceivedTeam, type Share } from '../../src/ui/teams/share';
 import links from './enlaces-v1.json';
+import newer from './enlaces-v2.json';
 import { exampleTeams } from './examples';
 
 const { skills, descriptions } = await loadCatalog();
@@ -40,7 +41,7 @@ async function team(code: string): Promise<ReceivedTeam> {
 }
 
 /** Un código hecho a mano, con la suma de comprobación bien puesta. */
-const forge = (wire: unknown): string => `1.${deflateSync(typeof wire === 'string' ? wire : JSON.stringify(wire)).toString('base64url')}`;
+const forge = (wire: unknown, version = 1): string => `${version}.${deflateSync(typeof wire === 'string' ? wire : JSON.stringify(wire)).toString('base64url')}`;
 const NOBODY = [0, 0, 0, 0, 0];
 
 describe('compartir: ida y vuelta', () => {
@@ -84,7 +85,7 @@ describe('compartir: ida y vuelta', () => {
     const full = (from: number): NamedTeam => ({
       name: '🏹'.repeat(MAX_NAME_LENGTH),
       units: [0, 1, 2, 3, 4].map((i) => ({
-        ...plainBuild(heroes[from + i]!), merges: 10, dragonflowers: 45, summonerSupport: 'S+', asset: 'atk', flaw: 'res', ascended: 'spd', resplendent: true, vignettes: 2, aidesEssence: true, engageMerges: 10, pairUp: { atk: 4, spd: 3, def: 2, res: 1 },
+        ...plainBuild(heroes[from + i]!), merges: 10, dragonflowers: 45, summonerSupport: 'S+', asset: 'atk', flaw: 'res', ascended: 'spd', resplendent: true, vignettes: 2, aidesEssence: true, engageMerges: 10, chosenMerges: 10, blessing: 'water', pairUp: { atk: 4, spd: 3, def: 2, res: 1 },
         skills: Object.fromEntries(bySlot.map(([slot, ids]) => [slot, ids[from + i] ?? ids[0]!])),
       })),
       supports: [{ heroes: [0, 1], rank: 'S+', bouquet: ['atk', 'spd'] }, { heroes: [2, 3], rank: 'S+', bouquet: ['def', 'res'] }],
@@ -107,6 +108,40 @@ describe('compartir: los enlaces de la versión 1 se siguen abriendo', () => {
     const { code, share } = fixed.duelo;
     const { blue, red } = (share as Extract<Share, { kind: 'duel' }>).teams;
     expect(await received(code)).toEqual({ ...share, teams: { blue: { ...blue, lost: [] }, red: { ...red, name: 'Equipo de Gullveig', lost: [] } }, lost: [] });
+  });
+});
+
+describe('compartir: la versión 2 (merges del Chosen Hero y bendición de un mítico)', () => {
+  const one = { ...plainBuild('sigurd-legacy-of-justice'), chosenMerges: 7 };
+  const mythic = { ...plainBuild('alfador-celestial-king'), blessing: 'fire' as const };
+  const content: NamedTeam = { name: 'x', units: [one, mythic, null, null, null], supports: [] };
+
+  it('solo se usa si hace falta; un equipo, un héroe y un duelo llegan enteros', async () => {
+    const code = await writeCode({ kind: 'team', team: content });
+    expect(code).toMatch(/^2\./);
+    expect(await team(code)).toEqual({ ...content, lost: [] });
+    for (const build of [one, mythic]) expect(await received(await writeCode({ kind: 'hero', hero: { name: 'x', build } }))).toMatchObject({ kind: 'hero', hero: { build } });
+    const inRed = await writeCode({ ...duel, teams: { blue: sigurd, red: content } });
+    expect(inRed).toMatch(/^2\./);
+    expect((await received(inRed) as ReceivedDuel).teams.red.units).toEqual(content.units);
+    expect(await writeCode(duel)).toMatch(/^1\./);
+  });
+
+  it('la versión 1 sigue sin leerlos, y lo que no vale se quita', async () => {
+    const id = mythic.unitId;
+    const slot = [id, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 'fire'];
+    expect((await team(forge(['t', 'x', [slot, 0, 0, 0, 0], []]))).units[0]).toEqual(plainBuild(id));
+    expect((await team(forge(['t', 'x', [slot, 0, 0, 0, 0], []], 2))).units[0]).toEqual({ ...mythic, chosenMerges: 7 });
+    for (const bad of [[id, 99, 'fire'], [id, 3, 'light'], [one.unitId, 3, 'fire'], [id, 'x', {}]]) {
+      const arrived = await team(forge(['t', 'x', [[bad[0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, bad[1], bad[2]], 0, 0, 0, 0], []], 2));
+      expect(arrived.lost, JSON.stringify(bad)).toHaveLength(1);
+      expect(readTeam(arrived, calc)).toMatchObject({ units: arrived.units, lost: [] });
+    }
+  });
+
+  it('este enlace ya puede estar mandado', async () => {
+    const { code, share } = newer as unknown as { readonly code: string; readonly share: { readonly team: NamedTeam } };
+    expect(await team(code)).toEqual({ ...share.team, lost: [] });
   });
 });
 
@@ -144,11 +179,11 @@ describe('compartir: lo que no se puede leer', () => {
   it('inventado', async () => {
     const wires = [null, 3, 'hola', '[', {}, [], [3], ['t'], ['t', 'x'], ['t', 'x', [], []], ['t', 'x', [0, 0], []], ['t', 7, NOBODY, []], ['t', 'x', 'nada', []], ['t', 'x', NOBODY], ['d'], ['d', 'underwater', ['fire'], 0], ['d', 'underwater', 'fire', 0, ['a', NOBODY, []], ['b', NOBODY, []]], ['d', 4, [], 0, ['a', NOBODY, []], ['b', NOBODY, []]]];
     for (const wire of wires) expect(await read(forge(wire)), JSON.stringify(wire)).toEqual({ ok: false, error: 'unreadable' });
-    for (const code of ['', '1', '1.', '1.hola', '0.abc', 'x.abc', '.', '-1.abc', '1.<script>', `1.${Buffer.from('["t"]').toString('base64url')}`]) expect(await read(code), code).toEqual({ ok: false, error: 'unreadable' });
+    for (const code of ['', '1', '1.', '1.hola', '0.abc', '2.abc', 'x.abc', '.', '-1.abc', '1.<script>', `1.${Buffer.from('["t"]').toString('base64url')}`]) expect(await read(code), code).toEqual({ ok: false, error: 'unreadable' });
   });
 
   it('de una versión posterior: lo dice, en lugar de darlo por roto', async () => {
-    for (const code of ['2.abc', '12.', `3.${'x'.repeat(MAX_CODE_LENGTH)}`, forge(['z', 'algo que aún no existe'])]) expect(await read(code), code.slice(0, 20)).toEqual({ ok: false, error: 'newer' });
+    for (const code of ['3.abc', '12.', `3.${'x'.repeat(MAX_CODE_LENGTH)}`, forge(['z', 'algo que aún no existe'])]) expect(await read(code), code.slice(0, 20)).toEqual({ ok: false, error: 'newer' });
   });
 
   it('demasiado grande, también si solo lo es al descomprimirlo', async () => {

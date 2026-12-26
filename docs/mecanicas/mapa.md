@@ -148,8 +148,21 @@ con qué arma sale igual que en el juego.
 Fuentes: página "Divine Vein" de la wiki y The Summoning Stone (§8).
 
 - Son de la casilla. **Stone** ayuda al equipo que la puso; las demás perjudican al
-  rival. Una nueva sustituye a la que hubiera; si los dos equipos ponen una en la
-  misma casilla a la vez, no queda ninguna.
+  rival. **Una puesta después sustituye siempre a la que hubiera**, sea de quien sea y
+  con su propia duración (confirmado por quien juega, 2026-12-25). Lo que sigue es solo para las puestas a la vez: si **dos skills ponen a la vez dos
+  distintas en la misma casilla, no queda ninguna, aunque sean del mismo equipo** (texto de las skills y página
+  "Divine Vein"; visto en una partida, al empezar el turno 2: la Haze de Camilla y las Icicle y Vert de
+  Emblem Corrin, las dos en el rojo, se borran entre sí). **Dos iguales del mismo
+  equipo no se borran**: queda una. La de un equipo y la del otro cuentan como distintas aunque sean la misma, y se
+  borran (las dos cosas, confirmadas por quien juega, 2026-12-25).
+- **A la vez** quiere decir en el mismo momento: al empezar el turno, los dos equipos; después de un combate, todas las
+  skills de los dos que pelean (también si son del mismo héroe) y las de los aliados de quien cae (The Human Heart).
+  Donde chocan se va también la que hubiera antes. "Después del combate" es justo al acabar el combate; "después de
+  actuar", al terminar la acción, tras Canto: es otro momento, y tapa lo del combate (confirmado por quien juega, 2026-12-25).
+- The Human Heart, al empezar el turno, va "después de los efectos de inicio de turno": pone su hielo cuando ya están las demás
+  Divine Veins, sobre una del rival o en una casilla vacía, pero no si ya hay una de su equipo (texto de la skill).
+  Así se ve en el tráiler oficial de Camilla: Of Revelation: su Haze cubre lo que hay a 2 casillas de Ike, menos la casilla de
+  Fimbulvetr, que tiene su hielo (`trailer.test.ts`).
 - **Cuánto duran**: el número de turnos que dice la skill, contando el actual. "1 turno" =
   hasta que empieza el siguiente; "2 turnos" = ese y el siguiente, también las de un botón Duo o
   Harmonized (confirmado jugando).
@@ -176,8 +189,8 @@ Fuentes: página "Divine Vein" de la wiki y The Summoning Stone (§8).
 - **Ice e Icicle** (hielo) no hacen nada en el combate. Los **rivales** de quien las puso no pasan, no se
   paran en ellas ni se teletransportan a ellas, y las rompen con un golpe desde su alcance, que gasta la
   acción como romper un muro. Los aliados pasan y se quedan encima.
-  - No se ponen donde hay un rival ni sobre un muro. Si el mismo equipo ya tiene hielo en la casilla, otra
-    Divine Vein suya puesta a la vez no lo tapa.
+  - No se ponen donde hay un rival ni sobre un muro. El hielo que pone una skill no lo tapan las demás
+    Divine Veins de esa misma skill (Emblem Corrin: Icicle a 2 casillas y Vert en las demás).
   - Al romper una **Icicle** queda una Divine Vein (Vert) del mismo equipo; al romper una Ice, nada.
 
 ## 8. Efectos de mapa: momentos y orden
@@ -224,8 +237,12 @@ el juego). Los pasos son:
 
 ### Los demás momentos
 
-- **Asistencia**: cuando los dos ya están en su sitio. Las cantidades ("50 % del Atk") cuentan las
-  penalizaciones que aún tiene quien asiste; después se le quitan.
+- **Alcance de una asistencia**: 1 casilla, salvo las que dicen otro (`assist-range`: 2 en Physic, Ice Lock, Guardian y
+  Songful Essence; 3 en Foul Play). Es la columna de alcance de la tabla de la wiki, y una prueba compara todas.
+- **Asistencia**: cuando los dos ya están en su sitio. Las cantidades ("50 % del Atk") y la
+  comparación de stats de **Great Talent** (Instruct 4) cuentan las penalizaciones que aún tiene
+  quien asiste; después se le quitan. Visto en una partida: Leonie, con 62 de Atk por una
+  penalización de 7, no da Great Talent de Atk a Dimitri, que tiene 75 (sin ella serían 69 y sí).
 - **Después de actuar**: al terminar la acción y tras Canto, desde la casilla donde acabó.
 - **Después del combate** que inicia la unidad: cuando ya se movió quien tenía que moverse. Así,
   Raging Storm II cuenta a los aliados desde la casilla nueva.
@@ -346,11 +363,15 @@ el juego). Los pasos son:
 - Sin Special de área, sin Style y sin movimientos de después del combate.
 - **Canto llega después**: mientras se puede usar Cadenza no hay casillas de Canto. Se activa al usarla o al terminarla sin atacar
   («End Cadenza» en el juego). Comprobado con el juego.
+- **Decisive Strike 4** solo la da contra rivales que ya combatieron en este mapa, en cualquier turno, o a los que alcanzó un Special
+  de área en este turno, lo activara quien lo activara (`foughtOnly`). El objetivo del combate siempre cuenta: acaba de combatir.
+  Comprobado con el tráiler oficial de Camilla: Of Revelation (`trailer.test.ts`).
 - Si no hay ningún rival a su alcance, no se activa: la acción pasa directamente a Canto y el equipo conserva la Cadenza del turno.
 
 ### Styles
 - Se elige al atacar. Cada uno dice a qué distancia ataca, desde qué turno sirve y cuántos turnos
-  descansa. Sin movimientos de después del combate ni Specials de área.
+  descansa. Sin movimientos de después del combate. El Special de área solo lo impiden los que atacan de lejos sin moverse
+  (`combate.md` §8).
 - **Emblem Lyn**: solo con alcance 2 y desde el turno 2; a 5 casillas o menos, en sus 3 filas o 3 columnas, sin
   moverse antes, y descansa 2 turnos (el del uso cuenta: del 2 al 4). A su Canto (Rem.) no le queda movimiento. `TODO(verificar)`: si también
   deja sin movimiento los demás Canto.

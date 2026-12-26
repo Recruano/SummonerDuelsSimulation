@@ -10,6 +10,7 @@ entran en el repositorio** (tienen arte oficial).
   con la lista de lo que falta; al implementarlas, pasa a probarse solo.
 - `cases.ts` y `formato.test.ts`: lectura, validación y comparación.
 - `origenes.test.ts`: lo que la página explica de cada número, sumado, da lo que calcula el motor.
+- `trailer.test.ts`: los combates del tráiler oficial de Camilla: Of Revelation (abajo).
 - `web.json` y `web.test.ts`: lecturas de tres videos públicos (abajo).
 - `gameData.ts`: los datos del juego como los pide una partida.
 - `teams/*.json`, `teams.ts` y `teams.test.ts`: tres equipos inventados. Solo son para las pruebas: la
@@ -112,8 +113,8 @@ Más en `docs/mecanicas/combate.md` §4:
   `docs/mecanicas/estados.md` §2; `firstCombatThisTurn` = primer combate
   del turno, para Collapsed/Deep/Fallen Star).
 - También opcionales: `ascended` (ventaja ascendida),
-  `vignettes`, `aidesEssence`, `engageMerges` (merges del Emblem del anillo) y
-  `greatTalent`. El anillo va en `skills.emblem` (`"emblem-marth"`), la X en
+  `vignettes`, `aidesEssence`, `engageMerges` (merges del Emblem del anillo),
+  `chosenMerges` (merges del Chosen Hero que lo eligió: el número de la mano junto al retrato) y `greatTalent`. El anillo va en `skills.emblem` (`"emblem-marth"`), la X en
   `skills.x` y la Captain Skill en `skills.captain` (con `isCaptain`).
   En `situation`: `flags` y, en cada unidad cercana, `skills` (ids de las que
   alcanzan a otros), `statuses`, `bonuses`, `penalties`, `hpPercent`, `acted`,
@@ -159,6 +160,12 @@ Más en `docs/mecanicas/combate.md` §4:
 combate. Hasta saberlo, se anota como `hpAfterCombat`.
 
 El número de daño del golpe final es el **completo**: no se corta en los HP que quedaban.
+
+## El tráiler de Camilla (`trailer.test.ts`)
+
+Cuatro combates de Camilla: Of Revelation y uno con su anillo, leídos en su tráiler oficial. Todos los héroes llevan sus skills de serie,
+neutrales y sin mejoras, así que se sabe todo de los dos lados; las fichas que se ven coinciden. Es Aether Raids: sin el +7 de Summoner Duels, y
+los que defienden no han tenido su inicio de turno. En la secuencia de daño, de quien sobrevive con 1 HP el juego enseña los HP que pierde.
 
 ## Lecturas de videos públicos (`web.json`)
 

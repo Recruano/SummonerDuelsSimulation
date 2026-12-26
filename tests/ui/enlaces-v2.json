@@ -1,0 +1,40 @@
+{
+  "code": "2.eJxVjEEKAjEQBP_S5wlkEV_gM4Y5DOtkDQmJTKLg78VVQalbddGMCcLp0oc1EDO0pt6GhavntlroKegoDmKkXstd2-aguIN080c4QGiJdHwJnQUEt_FN3ixRaH_Wc_ewWrUxs9ZQcttALH_xL0jZDZ9diEWeH5cxmA",
+  "share": {
+    "kind": "team",
+    "team": {
+      "name": "Chosen",
+      "units": [
+        {
+          "unitId": "alfonse-prince-of-askr",
+          "asset": "atk",
+          "flaw": "res",
+          "merges": 10,
+          "dragonflowers": 5,
+          "resplendent": false,
+          "summonerSupport": "none",
+          "chosenMerges": 10,
+          "skills": {
+            "weapon": "folkvangr",
+            "a": "fury-3"
+          }
+        },
+        {
+          "unitId": "alfador-celestial-king",
+          "asset": null,
+          "flaw": null,
+          "merges": 0,
+          "dragonflowers": 0,
+          "resplendent": false,
+          "summonerSupport": "none",
+          "blessing": "fire",
+          "skills": {}
+        },
+        null,
+        null,
+        null
+      ],
+      "supports": []
+    }
+  }
+}

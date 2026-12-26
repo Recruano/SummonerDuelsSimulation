@@ -32,41 +32,64 @@ const heading = (l) => /^【[^】]*】$/.test(l);
  * Líneas que explican cada estado o término («【Panic】» y lo que sigue): la
  * primera, siempre; las demás hasta la línea en blanco, si salen en la mayoría
  * de las veces o son un punto de una lista que solo sale ahí (si no, son texto
- * de la skill pegado detrás).
+ * de la skill pegado detrás). Tras la línea en blanco puede seguir la explicación
+ * (varios párrafos) o empezar el texto de un refinado: es explicación si sale
+ * detrás del mismo título en dos páginas o más y nunca antes del primero.
  */
-function definitions(texts) {
+function definitions(texts, rows) {
   const seen = new Map();
   const outside = new Set();
-  for (const lines of texts) {
+  const before = new Set();
+  const pages = new Map();
+  for (const [page, , , text] of rows) pages.set(text, page);
+  for (const [i, lines] of texts.entries()) {
     let h = null;
+    let last = null;
     for (const l of lines) {
       if (heading(l)) {
-        h = seen.get(l) ?? { times: 0, lines: new Map() };
+        h = seen.get(l) ?? { times: 0, lines: new Map(), later: new Map() };
         seen.set(l, h);
         h.times++;
+        last = h;
       } else if (l === '') h = null;
       else if (h) h.lines.set(l, (h.lines.get(l) ?? 0) + 1);
-      else outside.add(l);
+      else {
+        outside.add(l);
+        if (last && !pages.has(i)) continue;
+        if (last) last.later.set(l, (last.later.get(l) ?? new Set()).add(pages.get(i)));
+        else before.add(l);
+      }
     }
   }
   const under = new Map();
   for (const d of seen.values()) for (const l of d.lines.keys()) under.set(l, (under.get(l) ?? 0) + 1);
   const isDefinition = (d, l, n) => (n >= 3 && n > d.times / 3) || (n >= 2 && l.startsWith('- ') && under.get(l) === 1 && !outside.has(l));
-  return new Map([...seen].map(([k, d]) => [k, new Set([...d.lines].filter(([l, n]) => isDefinition(d, l, n)).map(([l]) => l))]));
+  return new Map([...seen].map(([k, d]) => [k, {
+    lines: new Set([...d.lines].filter(([l, n]) => isDefinition(d, l, n)).map(([l]) => l)),
+    later: new Set([...d.later].filter(([l, on]) => on.size >= 2 && !before.has(l)).map(([l]) => l)),
+  }]));
 }
+
+/** Lo que va detrás de un título y no se sabe si es suyo o de la skill: hay que mirarlo a mano (GUIA.md, criterio 18). */
+const doubt = (title, l) => `[¿explicación de ${title}?] ${l}`;
 
 /** El texto sin explicaciones de estados ni coletillas. */
 function clean(lines, defs, all) {
   const out = [];
+  let title = null;
   let def = null;
   let firstLine = false;
   for (const l of lines) {
     if (l === '') def = null;
     else if (heading(l)) {
+      title = l;
       def = defs.get(l);
       firstLine = true;
       continue;
-    } else if (!def || (!firstLine && !def.has(l))) out.push(CUT.reduce((s, re) => s.replace(re, ''), l.normalize('NFKC')).trim());
+    } else if (def ? !firstLine && !def.lines.has(l) : !title || !defs.get(title).later.has(l)) {
+      const text = CUT.reduce((s, re) => s.replace(re, ''), l.normalize('NFKC')).trim();
+      out.push(title && !def && !all && text && !SKIP.test(l) ? doubt(title, text) : text);
+    }
     firstLine = false;
   }
   return out.filter((l) => l && (all || !SKIP.test(l)));
@@ -75,7 +98,7 @@ function clean(lines, defs, all) {
 /** `lines: true` (mapa.mjs): cada parte como lista de líneas, sin saltarse las que hablan del mapa. */
 export function loadWiki(file, { lines = false } = {}) {
   const { texts, rows } = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const defs = definitions(texts);
+  const defs = definitions(texts, rows);
   const by = new Map();
   for (const [page, name, refine, text] of rows) {
     const key = `${page}|${name}`;

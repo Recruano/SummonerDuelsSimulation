@@ -155,6 +155,13 @@ describe('daño', () => {
     expect(damages(fight({ damage: { damageScales: [80] } }))).toEqual(['a16', 'd10']);
   });
 
+  it('"el daño se calcula al X %" va después de las reducciones, como Potent Follow', () => {
+    // 20 − 10 % = 18; menos 6 = 12; la mitad, 6. Con la mitad antes daría 3.
+    const cuts = { damage: { percentReductions: [{ on: 'all' as const, percent: 10 }], flatReductions: [{ on: 'all' as const, amount: 600 }] } };
+    const hit = fight({ damage: { damageScales: [50] } }, cuts).strikes[0]!;
+    expect([hit.damage, hit.detail.beforeReductions, hit.detail.scaled]).toEqual([6, 20, -6]);
+  });
+
   it('daño extra por los HP que le faltan en ese momento, con tope', () => {
     const boost = { damage: { missingHpBoosts: [{ percent: 100, max: 30, on: 'all' as const }] } };
     // Empieza con 5 HP menos; el contraataque le quita 10 antes de su doble.

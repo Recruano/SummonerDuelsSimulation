@@ -410,7 +410,8 @@ interface Accumulator {
   surviveNullifiesDamage: boolean;
   defensiveSpecialTwice: boolean;
   allySkillsDisabled: boolean;
-  repeatSpecialReductions: boolean;
+  /** Veces que pueden actuar las de su Special que tienen límite; 1 = las suyas. */
+  specialReductionTimes: number;
   effectiveAgainst: EffectivenessTarget[];
   effectivenessNeutralized: EffectivenessTarget[];
   special: SpecialEffect | null;
@@ -485,7 +486,7 @@ function newAccumulator(stats: CombatStats, maxHp: number): Accumulator {
     surviveNullifiesDamage: false,
     defensiveSpecialTwice: false,
     allySkillsDisabled: false,
-    repeatSpecialReductions: false,
+    specialReductionTimes: 1,
     effectiveAgainst: [],
     effectivenessNeutralized: [],
     special: null,
@@ -856,6 +857,7 @@ function resolveStep(step: LiveStep | undefined, ev: Evaluators, scale = 1): { s
 function actsOnArea(effect: CombatEffect): boolean {
   switch (effect.type) {
     case 'damage-boost':
+      return effect.aoe === true || effect.aoe === 'only';
     case 'lower-defense':
     case 'use-defense':
       return effect.aoe === true;
@@ -1108,6 +1110,7 @@ function applyCombatEffect(
   if (DAMAGE_EFFECTS.includes(effect.type)) {
     // Las reducciones solo de área no actúan en los golpes del combate.
     if ((effect.type === 'damage-reduction' || effect.type === 'flat-damage-reduction') && effect.applies === 'aoe') return;
+    if (effect.type === 'damage-boost' && effect.aoe === 'only') return;
     applyDamageEffect(effect, holder, foe, ev, mode, fromSpecial);
     return;
   }
@@ -1302,7 +1305,7 @@ function applyCombatEffect(
       // Ya se miraron antes de las demás fases (evaluateSides).
       break;
     case 'repeat-special-reductions':
-      holder.repeatSpecialReductions = true;
+      holder.specialReductionTimes = Math.max(holder.specialReductionTimes, effect.unlimited ? Infinity : 2);
       break;
     case 'effective-against':
       holder.effectiveAgainst.push(...effect.targets);
@@ -1474,9 +1477,12 @@ function finish(acc: Accumulator, foe: Accumulator): ResolvedSkills {
     ),
     damage: {
       boosts: acc.boosts,
-      percentReductions: acc.repeatSpecialReductions
-        ? acc.percentReductions.map((r) => (r.fromSpecial && !r.fromEmblem && r.times === 1 ? { ...r, times: 2 } : r))
-        : acc.percentReductions,
+      // Lo normal es que valga para las de "una vez"; sin límite, para todas (también "dos veces").
+      percentReductions: acc.percentReductions.map((r) =>
+        r.fromSpecial && !r.fromEmblem && r.times !== undefined && (r.times === 1 || acc.specialReductionTimes === Infinity)
+          ? { ...r, times: Math.max(r.times, acc.specialReductionTimes) }
+          : r,
+      ),
       flatReductions: acc.flatReductions,
       caps: acc.caps,
       reductionReducers: acc.reductionReducers,

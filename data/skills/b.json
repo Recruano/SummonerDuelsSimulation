@@ -1557,7 +1557,7 @@
             {
               "type": "special-trigger",
               "who": "foe",
-              "trigger": "offensive"
+              "trigger": "attack"
             }
           ]
         },
@@ -1675,7 +1675,7 @@
             },
             {
               "type": "special-trigger",
-              "trigger": "offensive"
+              "trigger": "attack"
             }
           ]
         },
@@ -2619,7 +2619,7 @@
             },
             {
               "type": "special-trigger",
-              "trigger": "offensive"
+              "trigger": "attack"
             }
           ]
         },
@@ -3504,59 +3504,6 @@
         "at": [
           "start-of-phase"
         ],
-        "then": [
-          {
-            "type": "inflict-status",
-            "target": "unit",
-            "status": "union"
-          }
-        ]
-      },
-      {
-        "when": "on-map",
-        "at": [
-          "assist"
-        ],
-        "assist": {
-          "kinds": [
-            "rally",
-            "movement"
-          ]
-        },
-        "then": [
-          {
-            "type": "inflict-status",
-            "target": "ally",
-            "status": "union"
-          }
-        ]
-      },
-      {
-        "when": "after-combat",
-        "if": {
-          "type": "unit-initiates"
-        },
-        "then": [
-          {
-            "type": "inflict-status",
-            "target": {
-              "who": "allies",
-              "around": "unit",
-              "within": 3
-            },
-            "status": "union"
-          }
-        ]
-      },
-      {
-        "when": "after-combat",
-        "aura": {
-          "to": "allies",
-          "within": 3
-        },
-        "if": {
-          "type": "unit-initiates"
-        },
         "then": [
           {
             "type": "inflict-status",
@@ -5051,7 +4998,7 @@
             {
               "type": "special-trigger",
               "who": "foe",
-              "trigger": "offensive"
+              "trigger": "attack"
             }
           ]
         },

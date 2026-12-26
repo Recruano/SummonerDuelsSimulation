@@ -434,9 +434,6 @@ export function explain(outcome: Outcome, lookups: Lookups) {
     if (lost > 0) rows.push({ label: t('Never below 0', 'Nunca menos de 0'), value: signed(lost), kind: 'note' });
     rows.push(...extra);
     if (p.staffReduced > 0) rows.push({ label: t('Staff: half damage', 'Bastón: la mitad de daño'), value: `−${p.staffReduced}` });
-    if (p.scales.length > 0) {
-      rows.push({ label: t(`Calculated at ${p.scales.map((c) => percent(c.percent)).join(' × ')}`, `Calculado al ${p.scales.map((c) => percent(c.percent)).join(' × ')}`), ...withBy(origins(p.scales.map((c) => c.from), me)), value: signed(d.scaled) });
-    }
     if (d.raised > 0) rows.push({ label: t('Raised to the foe’s HP − 1', 'Sube hasta los HP del rival − 1'), ...withBy(origin(p.raisedBy, me)), value: signed(d.raised) });
 
     const flatTotal = Math.floor(total(p.flats) / 100);
@@ -464,6 +461,9 @@ export function explain(outcome: Outcome, lookups: Lookups) {
     const afterPercent = d.beforeReductions - d.percentReduced;
     const flat = Math.min(afterPercent, flatTotal);
     rows.push(...settle(-total(p.flats), -flat));
+    if (p.scales.length > 0) {
+      rows.push({ label: t(`Calculated at ${p.scales.map((c) => percent(c.percent)).join(' × ')}`, `Calculado al ${p.scales.map((c) => percent(c.percent)).join(' × ')}`), ...withBy(origins(p.scales.map((c) => c.from), me)), value: signed(d.scaled) });
+    }
     if (s.potent !== undefined) rows.push({ label: t(`${percent(s.potent)} of the damage`, `${percent(s.potent)} del daño`), by: mark('Potent Follow'), value: signed(d.potent) });
     if (p.cap) rows.push({ label: t(`Reduced to ${p.cap.max} at most`, `Reducido a ${p.cap.max} como máximo`), ...withBy(origin(p.cap.from, foe)), value: signed(flat - d.flatReduced) });
     if (d.floored > 0) rows.push({ label: t('Minimum damage', 'Daño mínimo'), ...withBy(givenBy(me, 'damage-floor')), value: signed(d.floored) });

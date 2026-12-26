@@ -3,6 +3,7 @@
  * hay. Las reglas, en docs/mecanicas/combate.md §3, §7, §8 y §10, estados.md, stats.md §7 y summoner-duels.md §2.
  */
 import { describe, expect, it } from 'vitest';
+import assists from '../../data/effects/assists.json';
 import bSkills from '../../data/effects/b.json';
 import specials from '../../data/effects/specials.json';
 import { areaSpecialDamage, matchMoves, unitStats, type SkillData, type SkillEffectBlock, type Square, type UnitChange } from '../../src/engine';
@@ -110,6 +111,39 @@ describe('estados', () => {
     const unit = side([], { statuses: st('anathema') });
     const lowered = (spacesApart?: number) => changes(resolveSkills(unit, foe(), { turn: 1, spacesMoved: 0, ...(spacesApart !== undefined && { spacesApart }) }).defender, STATS).stats;
     expect([lowered(), lowered(3), lowered(4)]).toEqual([[0, -4, -4, -4], [0, -4, -4, -4], undefined]);
+  });
+});
+
+describe('alcance de las asistencias', () => {
+  it('Ice Lock+ llega a 2 casillas, no a 1, y Foul Play cambia el sitio con un aliado a 3', () => {
+    const helps = (id: 'ice-lock-plus' | 'foul-play', ally: Square) => {
+      const assist = { ...skill('swap'), id, effects: assists[id].effects } as unknown as SkillData;
+      const m = setUp([{ at: 'a5', skills: [assist] }, { at: ally }]);
+      return () => run(m, [{ type: 'assist', unit: 'blue-0', to: 'a5', target: 'blue-1' }]);
+    };
+    expect(helps('ice-lock-plus', 'c5')).not.toThrow();
+    expect(helps('ice-lock-plus', 'b5')).toThrow('no está a 2 casillas');
+    expect(helps('foul-play', 'd5')().units['blue-0']!.square).toBe('d5');
+    expect(helps('foul-play', 'd5')().units['blue-1']!.square).toBe('a5');
+  });
+});
+
+describe('"su ataque puede activar su Special"', () => {
+  it('cuenta también los Specials de área: Awakening Voice sube el contador de Dark Inferno', () => {
+    const effects = [{ when: 'during-combat', if: { type: 'special-trigger', who: 'foe', trigger: 'attack' }, then: [{ type: 'special-count', target: 'foe', change: 1, before: 'foe-first-attack' }] }] as SkillEffectBlock[];
+    const count = (trigger: 'before-combat' | 'offensive' | 'defensive' | 'miracle') => resolveSkills(foe({ special: { trigger, maxCooldown: 3, baseCooldown: 3 } }), side([passive('ella', effects)])).attacker.specialCountChanges?.length ?? 0;
+    expect([count('before-combat'), count('offensive'), count('defensive'), count('miracle')]).toEqual([1, 1, 0, 0]);
+  });
+});
+
+describe('Great Talent de quien asiste', () => {
+  it('compara con las penalizaciones que aún tiene; luego se le quitan', () => {
+    // El aliado tiene 9 de Atk más: con −7 le faltan 16 y no llega al margen de 10; en Spd, sin penalización, sí.
+    const m = setUp([{ at: 'a1', skills: ['swap', 'instruct-4'] }, { at: 'b1' }]);
+    const start = run(m, [adjust({ unit: 'blue-0', penalties: { atk: 7 }, greatTalent: { atk: 0, spd: 0 } }, { unit: 'blue-1', bonuses: { atk: 9, spd: 9 }, greatTalent: { atk: 0, spd: 0 } })]);
+    const after = run(m, [{ type: 'assist', unit: 'blue-0', to: 'a1', target: 'blue-1' }], start);
+    expect(at(m, 'blue-1', after).greatTalent).toMatchObject({ atk: 0, spd: 3 });
+    expect(at(m, 'blue-0', after).penalties).toEqual({});
   });
 });
 

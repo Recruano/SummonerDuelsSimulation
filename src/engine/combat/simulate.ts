@@ -182,7 +182,7 @@ export interface StrikeDetail {
   readonly special: number;
   /** Daño extra de skills y estados (incluido el daño reducido que se devuelve). */
   readonly extra: number;
-  /** Lo que cambió "el daño se calcula al X %" (antes de las reducciones). */
+  /** Lo que cambió "el daño se calcula al X %" (después de las reducciones). */
   readonly scaled: number;
   /** Lo que cambió el % de Potent Follow (después de las reducciones). */
   readonly potent: number;

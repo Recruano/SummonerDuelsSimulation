@@ -126,6 +126,8 @@ export interface MatchUnit {
   readonly farDefenses: number;
   /** Combatió en algún turno anterior. */
   readonly foughtBefore: boolean;
+  /** Le alcanzó un Special de área en este turno. */
+  readonly areaHit: boolean;
   readonly bonuses: StatValues;
   readonly penalties: StatValues;
   /** Ids de data/statuses.json, positivos y negativos. */
@@ -283,7 +285,7 @@ export const otherSide = (side: TeamSide): TeamSide => (side === 'blue' ? 'red' 
 export const heroId = (side: TeamSide, index: number): string => `${side}-${index}`;
 
 /** Stats que dan a su equipo los legendarios de la temporada; si hay varios, se suman (confirmado jugando). */
-export function seasonBonus(units: readonly UnitData[], season: readonly SeasonElement[]): Partial<Stats> {
+export function seasonBonus(units: readonly Pick<UnitData, 'legendary'>[], season: readonly SeasonElement[]): Partial<Stats> {
   const total: Partial<Record<StatKey, number>> = {};
   for (const { legendary } of units) {
     if (!legendary || !season.includes(legendary.element)) continue;
@@ -294,13 +296,15 @@ export function seasonBonus(units: readonly UnitData[], season: readonly SeasonE
 
 /**
  * La build con lo que cambia la temporada: en Summoner Duels los legendarios de
- * la temporada dan sus stats a todo el equipo menos a legendarios y míticos,
- * lleven o no la bendición, y ellos tienen los de Pair Up (stats.md §6c).
+ * la temporada dan sus stats a todo el equipo menos a los legendarios, lleven o no
+ * la bendición, y ellos tienen los de Pair Up. A los míticos, solo los del elemento
+ * de su bendición (stats.md §6c).
  */
-function seasonBuild(unit: UnitData, build: UnitBuild, bonus: Partial<Stats>, season: readonly SeasonElement[]): UnitBuild {
+function seasonBuild(unit: UnitData, build: UnitBuild, team: readonly UnitData[], season: readonly SeasonElement[]): UnitBuild {
   const { blessingBonus: _blessing, pairUp, ...rest } = build;
   if (unit.legendary) return pairUp && season.includes(unit.legendary.element) ? { ...rest, pairUp } : rest;
-  return unit.mythic || Object.keys(bonus).length === 0 ? rest : { ...rest, blessingBonus: bonus };
+  const bonus = seasonBonus(team, unit.mythic ? season.filter((e) => e === build.blessing) : season);
+  return Object.keys(bonus).length === 0 ? rest : { ...rest, blessingBonus: bonus };
 }
 
 /** Un stat "al empezar la batalla": no cuenta lo que dan los legendarios (wiki, Mighty Roar). */
@@ -320,8 +324,8 @@ export function duelBuilds(
   team: readonly { readonly unit: UnitData; readonly build: UnitBuild }[],
   { season = [], noSupport = false }: Pick<MatchSetup, 'season' | 'noSupport'>,
 ): UnitBuild[] {
-  const bonus = seasonBonus(team.map((h) => h.unit), season);
-  return team.map(({ unit, build }) => ({ ...seasonBuild(unit, build, bonus, season), ...(noSupport && { noSupport }) }));
+  const units = team.map((h) => h.unit);
+  return team.map(({ unit, build }) => ({ ...seasonBuild(unit, build, units, season), ...(noSupport && { noSupport }) }));
 }
 
 /** Los dos equipos en su sitio, antes de lo que hacen las skills al empezar el turno 1. */
@@ -372,6 +376,7 @@ export function placeTeams(setup: MatchSetup, lookup: MatchLookup): Omit<Match, 
         defenses: 0,
         farDefenses: 0,
         foughtBefore: false,
+        areaHit: false,
         bonuses: {},
         penalties: {},
         statuses: [],

@@ -142,6 +142,12 @@ ficha, solo da bonus en combate (combate.md §10).
   dan stats a quien lleva su anillo, uno por merge y en el mismo orden que las
   flores (HP y luego los demás de mayor a menor): +1 a todo con +5 y +2 a
   todo con +10. Con el Emblem a +0 no da stats.
+- **Chosen Hero** (`chosenMerges`, 0 a 10): un Chosen Hero elige a otro héroe ("Grant Powers") y le da stats por
+  sus merges, uno por merge y en el orden de las flores, hasta +2 a todo con +10. Vale en cualquier temporada y se
+  suma al del anillo. En el juego es el icono con una mano junto a la bendición; su número son los merges, y sin
+  número no da stats. Fuente: aviso oficial "What Are Chosen Heroes?" (2025-12-04). Visto en una partida: con +10, +10,
+  +9 y +2, las cuatro fichas solo salen con estos stats. Lo demás que da (20 de daño más y 20 menos con
+  ventaja de color) es solo de Arena, Arena Assault y Allegiance Battles.
 - Comprobado con **19 fichas reales** a nivel 40: salen iguales, incluidas las
   que llevan anillo.
 - **Great Talent**: no es parte de la ficha. Se gana en el mapa, sube el stat
@@ -154,7 +160,11 @@ ficha, solo da bonus en combate (combate.md §10).
   - La temporada son **dos elementos** (Fuego, Agua, Tierra o Viento) y cambia con el
     tiempo. En la pantalla se elige; de inicio, Fuego y Viento.
   - En Summoner Duels la reciben **todos los del equipo, lleven o no esa
-    bendición**, menos los legendarios y los míticos.
+    bendición**, menos los legendarios.
+  - A un **mítico** le llegan solo los de los legendarios de la temporada cuyo elemento es el
+    de la bendición que se le puso (aviso oficial "About Mythic Heroes"; visto en una partida:
+    un Alfaðör con Alear de Fuego tiene HP +3 y Def +4). Es `blessing` en su build; sin ella,
+    ninguno. Se elige al editar el equipo; en la calculadora, esos stats se escriben a mano.
   - Comprobado en el juego: con Dimitri (Viento), los demás tienen HP +3 y Spd +3.
   - **Dos legendarios de la temporada se suman** (confirmado jugando).
   - En la calculadora se sigue dando a mano.

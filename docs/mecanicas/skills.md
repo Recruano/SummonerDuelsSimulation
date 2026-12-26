@@ -79,7 +79,7 @@ stats, no hace falta nada.
 | `foe-weapon` / `unit-weapon` | `families`, `colors`, `damage`, `range` | el arma del rival (o de la unidad) encaja con todos los campos dados |
 | `stat-compare` | `stat`, `op`, `foeStat?`, `plus?` | stat de la unidad `op` stat del rival + plus |
 | `allies-within` / `foes-within`, `turn`, `is-captain`, `has-status`, `compare`, `turn-parity`, `flag`, `weapon-triangle`, `special-ready`, `has-assist`, `engaged`, `combat-distance` | ver `estados.md` §3 | situación del combate, turno, capitán, estados y valores calculados |
-| `special-trigger` | `who?`, `trigger` | el Special de la unidad (o del rival) es de ese tipo (`offensive`, `defensive`, `miracle`, `aoe`…) |
+| `special-trigger` | `who?`, `trigger` | el Special de la unidad (o del rival) se activa así. `attack` = "si su ataque puede activar su Special", **también los de área**; `offensive`, lo mismo si el texto los excluye; `before-combat`, solo los de área; `defensive`, `miracle`… Visto en una partida: Awakening Voice sube el contador de Dark Inferno |
 | `special-accelerated` | `who?` | su cooldown máximo es menor que el base del Special (lo acelera el arma u otra skill) |
 | `attacks-twice` | `who?` | la unidad (o el rival) ataca dos veces en este combate |
 | `special-triggered` | `who?` | su Special se activó en este combate (solo en bloques `after-combat`) |
@@ -130,7 +130,7 @@ stats, no hace falta nada.
 | `prevent-counter` | `target` | la unidad (`unit`) o el rival (`foe`) no puede contraatacar (Firesweep: los dos) |
 | `attacks-twice` | — | cada ataque son dos golpes |
 | `special-charge` | `target`, `amount` (±1), `on` | carga extra o menor del Special |
-| `damage-boost` | `amount`, `target?`, `on?`, `aoe?` | daño extra en los golpes de la unidad (`target: 'foe'`: en los del rival, como Exposure); `aoe`: también en su Special de área; `hpAtMost` / `hpAtLeast`: solo si en el momento del golpe tiene ese % de HP o menos (o más) |
+| `damage-boost` | `amount`, `target?`, `on?`, `aoe?` | daño extra en los golpes de la unidad (`target: 'foe'`: en los del rival, como Exposure); `aoe`: también en su Special de área (`only`, solo en ese); `hpAtMost` / `hpAtLeast`: solo si en el momento del golpe tiene ese % de HP o menos (o más) |
 | `damage-reduction` | `percent`, `on?`, `applies?` | reduce un % el daño que recibe; `applies`: `combat` (por defecto), `aoe` (solo el área) o `both` |
 | `flat-damage-reduction` | `amount`, `on?`, `applies?` | reduce en X el daño que recibe |
 | `damage-cap` | `max?` (1), `on?`, `once?`, `of?` | el daño que recibe queda en `max` como mucho, después de todas las reducciones (Collapsed Star); con `of: 'foe'`, el que hace ella (Oath Dagger) |
@@ -170,7 +170,7 @@ stats, no hace falta nada.
 | `disable-statuses` | `statuses` | anula esos estados de la unidad (Ploy, Schism). En un bloque propio |
 | `repeat-special-reductions` | — | las reducciones "una vez por combate" de su Special pueden actuar dos veces (Twin Save) |
 | `effective-against` / `neutralize-effectiveness` | `targets` | da efectividad, o anula la del rival |
-| `scale-foe-damage` / `scale-damage` | `percent` | el daño del rival (o el propio) se calcula al X %; el propio, hasta el 200 % (Veteran's Axe) |
+| `scale-foe-damage` / `scale-damage` | `percent` | el daño del rival (o el propio) se calcula al X %, después de las reducciones; el propio, hasta el 200 % (Veteran's Axe) |
 | `raise-potent-follow` | `percent`, `ifSpecialReady?` | su Potent Follow es al menos del X % |
 | `lost-hp-damage` / `lost-hp-cut-reduction` | `perHp`, `min`, `max` | Resonance: según los HP perdidos en el combate |
 | `defensive-special-twice` | — | su Special defensivo reduce dos veces (Shield Fighter) |
@@ -282,12 +282,13 @@ Van en la misma lista `effects`; `runBattle` no los mira. Los tipos, en
 |---|---|
 | `start-of-turn`, `start-of-phase` | al empezar el turno. Pasan a la vez; False Start solo frena el primero |
 | `after-start-of-turn` | justo después de lo anterior |
+| `after-start-veins` | después de ponerse las Divine Veins de los momentos de arriba (The Human Heart) |
 | `assist` | con una asistencia; `assist` dice si la usa o la recibe y de qué clase |
 | `canto` | al activarse Canto, antes de moverse |
 | `after-acting` | al terminar la acción, tras Canto |
 | `after-combat` | después de un combate que inicia la unidad, ya en su casilla nueva |
 | `ally-combat`, `ally-assist` | después del combate, o de la asistencia, de **otro** aliado; `by` dice cuáles valen |
-| `ally-fell` | cuando cae un aliado |
+| `ally-fell` | después del combate en que cae un aliado, a la vez que las demás Divine Veins de ese combate |
 | `button` | al pulsar su botón Duo o Harmonized |
 
 | `then` | Qué hace |
@@ -299,7 +300,7 @@ Van en la misma lista `effects`; `runBattle` no los mira. Los tipos, en
 | `neutralize-effects` | quita efectos Bonus o Penalty: todos o los N primeros de la lista (`estados.md` §6) |
 | `another-action`, `renew-canto` | puede volver a actuar; puede usar Canto otra vez |
 | `divine-vein` | pone una Divine Vein 1 o 2 turnos |
-| `cadenza` | (después del combate) activa Cadenza |
+| `cadenza` | (después del combate) activa Cadenza; con `foughtOnly`, solo contra quien ya combatió o recibió un Special de área |
 | `share-bonuses`, `spread-highest-bonus`, `penalties-to-bonuses` | reparte o convierte efectos |
 | `resist` | en ese momento no le llegan esos estados o penalizaciones |
 | `end-action` | termina la acción de quien aún no actuó |
@@ -364,14 +365,15 @@ Hero** da un anillo que lleva otra unidad (una a la vez; se cambia cuando se
 quiera). Tiene dos partes:
 
 1. **Stats** según los merges del Emblem: `stats.md` §6b.
-2. **Efectos añadidos al Special** (el texto verde del juego): 14 anillos en
+2. **Efectos añadidos al Special** (el texto verde del juego): 15 anillos en
    `data/skills/emblems.json`, ranura `emblem`. No están en el catálogo porque no
-   son skills. Once de ellos dan "4 de daño por punto de cooldown al activar
+   son skills. Doce de ellos dan "4 de daño por punto de cooldown al activar
    el Special" y además lo suyo.
 
 - Sus efectos cuentan **como del Special** (sus reducciones no se rebajan).
 - En el mapa (tabla `EmblemHero` de la wiki): lo demás de Byleth, Celica y Micaiah, el Canto de Sigurd, la
-  acción extra de Edelgard (que anula las demás), el Style de Lyn y las Divine Veins (Vert e Icicle) de Corrin.
+  acción extra de Edelgard (que anula las demás), el Style de Lyn, las Divine Veins (Vert e Icicle) de Corrin, y el
+  Leap, la casilla de más, el terreno que no frena y las penalizaciones que se quita Camilla al empezar el turno.
 - "Una vez por turno" (Hector, Leif, Lucina y Roy): la partida sabe si ya se gastó (`mapa.md` §8, "Cuántas
   veces"); en la calculadora, casilla «Ya gastó su efecto de "una vez por turno"». El de Eirika mira si es
   su primer combate del turno.
@@ -417,7 +419,7 @@ Cuando la tabla deja CanUseWeapon en blanco, se lee la plantilla `WeaponList`
 de la página. Las marcadas con (S) existen también como Sacred Seal.
 
 Escritas a mano en `data/skills/` (las demás, en `data/effects/`): las **28 Captain
-Skills** (`summoner-duels.md` §4), los **14 anillos** y las de veinte héroes
+Skills** (`summoner-duels.md` §4), los **15 anillos** y las de veinte héroes
 modernos. Un * = también con sus refinados de efecto:
 
 - **Armas** (19): Alvíg, Arcane Parasol, Bitter Winter, Blade of Renais*, Blue

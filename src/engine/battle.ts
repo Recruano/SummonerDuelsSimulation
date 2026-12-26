@@ -477,9 +477,12 @@ function beforeCombat(attackerInput: BattleUnit, defenderInput: BattleUnit, rule
     a.specialCount === null || a.maxCooldown === null
       ? null
       : Math.min(a.maxCooldown, Math.max(0, a.specialCount + (areaMods?.countChange ?? 0)));
-  // Ni en un combate de Cadenza ni con un Style se activan los Specials de área.
-  // TODO(verificar): que ningún Style lo permita.
-  const style = a.input.situation?.flags?.includes('style') ?? false;
+  // En un combate de Cadenza no se activan los Specials de área, ni con los Styles que atacan de lejos sin
+  // moverse (Emblem Lyn, Blessed Bow…): lo dice su texto. El de los que solo cambian el alcance no lo dice.
+  // TODO(verificar): que con esos (Bolt Axe, Alcance 2…) sí se active.
+  const style =
+    (a.input.situation?.flags?.includes('style') ?? false) &&
+    a.input.skills.some((s) => s.effects.some((b) => b.when === 'always' && b.then.some((p) => p.type === 'style' && p.still)));
   const area =
     cadenza || style
       ? null
@@ -509,8 +512,13 @@ export function runBattle(attackerInput: BattleUnit, defenderInput: BattleUnit, 
   const dHp = area?.defenderHp ?? dHpStart;
   const aCount = area?.attackerCount ?? countBeforeArea;
 
-  // 3. Skills (y estados).
-  const resolved = resolveSkills(aSide(aStart, area !== null || aCount === 0, aCount), dSide(dHp), options);
+  // 3. Skills (y estados). A quien defiende le acaba de alcanzar el Special de área, si se activó.
+  const defending = dSide(dHp);
+  const struck: SkillSide =
+    area && !outOfArea
+      ? { ...defending, situation: { ...defending.situation, flags: [...(defending.situation?.flags ?? []), 'area-hit'] } }
+      : defending;
+  const resolved = resolveSkills(aSide(aStart, area !== null || aCount === 0, aCount), struck, options);
   const ra = resolved.attacker;
   const rd = resolved.defender;
 

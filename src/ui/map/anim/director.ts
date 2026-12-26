@@ -225,7 +225,9 @@ export class Director {
           const [x, y] = cornerOf(e.wall);
           void stage.effect(MS.shards, (c, t) => fx.shards(c, x, y, t, e.ice === true));
           await stage.wait(run, 260);
-          delete view.veins[e.wall];
+          // Una Icicle rota deja una Divine Vein (Vert).
+          if (after.veins[e.wall]) view.veins[e.wall] = after.veins[e.wall];
+          else delete view.veins[e.wall];
           view.board = null;
           stage.refresh();
           break;
@@ -244,7 +246,7 @@ export class Director {
           await stage.wait(run, 300);
           break;
         case 'captured':
-          if (e.side) await this.capture(run, e.side);
+          if (e.side) await this.capture(run, e.side, after.status === 'finished');
           break;
         case 'turn-started':
           // Las que ya acabaron desaparecen; las que se ponen al empezar el turno salen en su momento.
@@ -348,10 +350,11 @@ export class Director {
     delete stage.view!.units[id];
     stage.refresh();
   }
-  private async capture(run: number, side: TeamSide) {
+  private async capture(run: number, side: TeamSide, last: boolean) {
     const { stage } = this;
     const view = stage.view!;
-    for (const u of Object.values(view.units)) u.acted = false;
+    // Si con esos puntos acaba la partida, ya no hay otro turno para nadie.
+    if (!last) for (const u of Object.values(view.units)) u.acted = false;
     stage.refresh();
     // Sale del centro de la zona, esté donde esté.
     const corners = [...view.capture].map(cornerOf);
@@ -380,6 +383,8 @@ export class Director {
     const { side } = placed[0]![1];
     void stage.effect(MS.veins, (c, t) => fx.veins(c, tiles, t, side), 'under');
     await stage.wait(run, MS.veins / 2);
+    // Si dos se anulan en una casilla, tampoco queda la que hubiera.
+    for (const s of squares) if (!after.veins[s]) delete stage.view!.veins[s];
     for (const [s, vein] of placed) stage.view!.veins[s] = vein;
     stage.refresh();
     await stage.wait(run, MS.veins / 2);

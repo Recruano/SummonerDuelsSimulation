@@ -35,6 +35,11 @@ describe('skills con efectos (data/effects/)', () => {
     expect(game.skills.filter((s) => s.mapPart !== undefined || s.pending !== undefined).map((s) => s.id)).toEqual([]);
   });
 
+  it('las asistencias llegan tan lejos como dice el catálogo', () => {
+    const reach = (s: SkillData) => s.effects.flatMap((b) => (b.when === 'always' ? b.then : [])).find((p) => p.type === 'assist-range')?.spaces ?? 1;
+    expect(game.skills.filter((s) => s.slot === 'assist' && reach(s) !== catalogById.get(s.id)!.range).map((s) => s.id)).toEqual([]);
+  });
+
   it('todos los refinados saben qué efectos tienen', () => {
     const unknown = game.skills.flatMap((s) =>
       s.slot === 'weapon'

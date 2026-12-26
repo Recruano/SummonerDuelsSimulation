@@ -290,9 +290,10 @@ mano: `tests/engine/piezas-b2.test.ts`.
   menor entre Def y Res"; los efectos que anulan lo segundo (Mystic Boost…) no lo
   tocan. `TODO(verificar)`: con los dos a la vez se usa la menor, y si vale
   también con Specials de área (solo si el texto lo dice).
-- **Daño al 150 %** (Veteran's Axe): se multiplica en el mismo sitio que el 80 %
-  de Hunter's Volley y el 50 % de Black Eagle Reign, antes de las reducciones. No es el sitio del % de
-  Potent Follow. `TODO(verificar)`: ninguno de los tres se ha visto en el juego.
+- **"El daño se calcula al X %"** (50 % de Black Eagle Reign, Fell Barrier, Masterful Aura y Royal Resolve; 60 % de Pious Offering;
+  80 % de Hunter's Volley; 150 % de Veteran's Axe): va **después** de las reducciones, en el mismo sitio que el % de Potent Follow. Sus
+  textos dicen que se combina con él, y en el tráiler oficial de Camilla: Of Revelation Fell Barrier da 23 y 30 (`trailer.test.ts`):
+  158 − 40 % = 95; 95 − 49 = 46; la mitad, 23. `TODO(verificar)`: con varios a la vez, si se redondea una vez o en cada uno.
 - **Tras activar Miracle, nadie hace daño** (Vengeful God): como los
   "sobrevive con 1 HP y anula el daño" (§9), pero lo dispara Miracle.
 
@@ -661,7 +662,10 @@ Special en `data/skills/specials.json`) se escriben así:
   pero no le hace daño.
   Los dos casos se han visto en el juego.
 - **En Cadenza no se activa** (página "Cadenza"): el contador se queda en 0,
-  listo para la próxima acción (visto en el juego). Con un Style, tampoco.
+  listo para la próxima acción (visto en el juego). Con los Styles que atacan de lejos sin moverse
+  (Emblem Lyn, Blessed Bow, Ennea Fire EX…), tampoco: lo dice su texto. Con los que solo cambian el alcance (Bolt Axe,
+  Alcance 2, Wind Sword…) sí: su texto no lo impide, y así se ve en el tráiler oficial de Camilla: Of Revelation (Bolt Axe Style
+  a 2 casillas: `19+99×3`).
 
 ## 9. Después del combate
 - Orden según §1: primero daño y curación, luego estados, luego bonus,
@@ -736,8 +740,10 @@ mano: `tests/engine/teams.test.ts` y `tests/engine/team-battles.test.ts`.
   esos HP perdidos. Los dos valores cambian golpe a golpe.
 - **Potent Follow "sube a 100 %"** (Lady Knight): si se activa un Potent
   Follow de menos, pasa a ser del 100 %.
-- **El daño del rival se calcula al X %** (Black Eagle Reign, 50 %): va antes de las
-  reducciones. `TODO(verificar)`: el % de Potent Follow va después; puede que este también.
+- **El daño del rival se calcula al X %** (Black Eagle Reign, 50 %): va después de las
+  reducciones, como el % de Potent Follow (§3).
+- **Sin límite de veces** (Fell Barrier): las reducciones % del Special que actúan una o dos veces por combate actúan siempre; visto en el
+  tráiler oficial de Camilla (el 40 % de Armored Ice Cap, en los tres golpes). No vale para las del anillo ni para las de "primer ataque".
 - **Reducciones "N veces por combate"**: las del Special que actúan una vez
   pueden actuar dos con Prof's Guidance, Fell Spirit o los Twin Save. No vale
   para las del anillo.

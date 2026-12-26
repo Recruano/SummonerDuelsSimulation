@@ -16,6 +16,7 @@ import { KIT_SLOTS, type Kit } from '../../data/kits';
 import {
   ALLY_SUPPORT_RANKS,
   COMBAT_STAT_KEYS,
+  SEASON_ELEMENTS,
   STAT_KEYS,
   SUMMONER_SUPPORT_RANKS,
   asSacredSeal,
@@ -28,6 +29,7 @@ import {
   type CombatStatKey,
   type MoveType,
   type NearbyUnit,
+  type SeasonElement,
   type SituationFlag,
   type SkillData,
   type SpecialSkillData,
@@ -55,6 +57,8 @@ export { COMBAT_STAT_KEYS };
  */
 export const PICK_SLOTS = ['weapon', 'assist', 'special', 'emblem', 'a', 'b', 'c', 'seal', 'x', 'captain'] as const;
 export type PickSlot = (typeof PICK_SLOTS)[number];
+
+export const ELEMENT_NAME = table<SeasonElement>({ fire: 'Fire', water: 'Water', earth: 'Earth', wind: 'Wind' }, { fire: 'Fuego', water: 'Agua', earth: 'Tierra', wind: 'Viento' });
 
 export const SLOT_NAME = table<PickSlot>({
   weapon: 'Weapon',
@@ -104,6 +108,10 @@ export interface SideState {
   readonly pairUp: Readonly<Partial<Record<CombatStatKey, number>>>;
   /** Merges del Emblem Hero del anillo. */
   readonly engageMerges: number;
+  /** Merges del Chosen Hero que lo eligió. */
+  readonly chosenMerges: number;
+  /** Solo míticos: el elemento de su bendición. Cuenta en un equipo; en la calculadora se escribe `blessingBonus`. */
+  readonly blessing: SeasonElement | null;
   /** Juega con la opción "Lv.40, No Support" (la pone el combate o el duelo, no la build). */
   readonly noSupport: boolean;
   /** Great Talent que ya tiene (se gana en el mapa). */
@@ -197,6 +205,8 @@ export function defaultSide(unitId: string, skills: Partial<Record<PickSlot, str
     blessingBonus: {},
     pairUp: {},
     engageMerges: 0,
+    chosenMerges: 0,
+    blessing: null,
     noSupport: false,
     greatTalent: {},
     skills: { ...NO_SKILLS, ...skills },
@@ -233,6 +243,8 @@ export function sideFromBuild(build: UnitBuild, isCaptain = false): SideState {
     blessingBonus: build.blessingBonus ?? {},
     pairUp: build.pairUp ?? {},
     engageMerges: build.engageMerges ?? 0,
+    chosenMerges: build.chosenMerges ?? 0,
+    blessing: build.blessing ?? null,
     noSupport: build.noSupport ?? false,
     skills: { ...skills, weapon: weapon || null },
     refine: refine ?? null,
@@ -260,6 +272,8 @@ export function buildFromSide(side: SideState): UnitBuild {
     ...(Object.keys(side.blessingBonus).length > 0 ? { blessingBonus: side.blessingBonus } : {}),
     ...(Object.keys(side.pairUp).length > 0 ? { pairUp: side.pairUp } : {}),
     ...(side.engageMerges > 0 ? { engageMerges: side.engageMerges } : {}),
+    ...(side.chosenMerges > 0 ? { chosenMerges: side.chosenMerges } : {}),
+    ...(side.blessing ? { blessing: side.blessing } : {}),
     ...(side.noSupport ? { noSupport: true } : {}),
     skills: Object.fromEntries(skills),
   };
@@ -475,6 +489,8 @@ export function resolveSide(side: SideState, ctx: CalcContext): ResolvedSide {
     ...(Object.keys(side.pairUp).length > 0 ? { pairUp: side.pairUp } : {}),
     // Sin anillo no hay stats del Emblem.
     engageMerges: side.skills.emblem ? side.engageMerges : 0,
+    chosenMerges: side.chosenMerges,
+    ...(side.blessing ? { blessing: side.blessing } : {}),
     ...(side.noSupport ? { noSupport: true } : {}),
     skills: {},
   };
@@ -594,6 +610,7 @@ export function changeUnit(side: SideState, unitId: string, ctx: CalcContext): S
     dragonflowers: Math.min(side.dragonflowers, maxDragonflowers(unit)),
     resplendent: side.resplendent && unit.hasResplendent,
     pairUp: {},
+    blessing: unit.mythic ? side.blessing : null,
     hp: null,
     specialCount: null,
   };
@@ -743,6 +760,8 @@ export function parseSide(raw: unknown, ctx: CalcContext): SideState | null {
     blessingBonus: { ...hpValue(raw.blessingBonus), ...statValues(raw.blessingBonus) },
     pairUp: unit.legendary ? Object.fromEntries(Object.entries(statValues(raw.pairUp)).map(([k, v]) => [k, Math.min(v, MAX_PAIR_UP_STAT)])) : {},
     engageMerges: clamp(intOr(raw.engageMerges, 0), 0, 10),
+    chosenMerges: clamp(intOr(raw.chosenMerges, 0), 0, 10),
+    blessing: (unit.mythic && SEASON_ELEMENTS.find((e) => e === raw.blessing)) || null,
     noSupport: raw.noSupport === true,
     greatTalent: statValues(raw.greatTalent),
     skills,

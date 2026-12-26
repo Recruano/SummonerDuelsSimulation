@@ -2,11 +2,10 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { TEAM_SIDES, TEAM_SIZE, type MapData, type TeamSide } from '../../engine';
 import { STAT_LABEL } from '../calculator/BuildFields';
-import { CALC_ROLES, ROLE_NAME, type CalcContext, type CalcRole } from '../calculator/model';
+import { CALC_ROLES, ELEMENT_NAME, ROLE_NAME, type CalcContext, type CalcRole } from '../calculator/model';
 import { EmptyToken } from '../components/UnitToken';
 import { SIDE_NAME } from '../map/BoardView';
 import { MapThumbnail } from '../map/MapGallery';
-import { ELEMENT_NAME } from '../map/SeasonAndSupport';
 import { refId, unitAt, type MapState, type UnitRef } from '../map/model';
 import { HeroSummary } from './HeroSummary';
 import { Lost } from './Lost';

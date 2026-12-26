@@ -21,6 +21,7 @@ import type { Amount, AfterCombatTarget, AssistKind, CombatStatAmounts, CombatSt
  *   Summoner Duels las dos fases son una y actúa a la vez que el anterior, una
  *   sola vez; la diferencia es que False Start no lo frena.
  * - 'after-start-of-turn': justo después de todo lo anterior.
+ * - 'after-start-veins': después de ponerse las Divine Veins de los momentos de antes.
  * - 'after-acting': al terminar la acción, después de Canto si lo hay.
  * - 'assist': con una asistencia (ver AssistTrigger), ya con todos en su sitio.
  * - 'after-combat': después de un combate que inició la unidad, ya con los
@@ -31,11 +32,11 @@ import type { Amount, AfterCombatTarget, AssistKind, CombatStatAmounts, CombatSt
  * - 'ally-acted': cuando un aliado ('ally') termina su acción, después de su Canto y de su
  *   'after-acting'; no si se la acabó un efecto.
  * - 'canto': al activarse Canto, antes de moverse.
- * - 'ally-fell': cuando cae un aliado ('ally'; solo sirve para la casilla de una Divine Vein). Aquí
- *   'foe-initiates' dice que cayó en un combate que inició el rival.
+ * - 'ally-fell': después del combate en que cae un aliado ('ally'; solo sirve para poner Divine Veins, a la
+ *   vez que las demás de después de ese combate). Aquí 'foe-initiates' dice que lo inició el rival.
  * - 'button': al pulsar el botón Duo o Harmonized.
  */
-export const MAP_MOMENTS = ['start-of-turn', 'start-of-phase', 'after-start-of-turn', 'after-acting', 'assist', 'after-combat', 'ally-combat', 'ally-assist', 'ally-acted', 'canto', 'ally-fell', 'button'] as const;
+export const MAP_MOMENTS = ['start-of-turn', 'start-of-phase', 'after-start-of-turn', 'after-start-veins', 'after-acting', 'assist', 'after-combat', 'ally-combat', 'ally-assist', 'ally-acted', 'canto', 'ally-fell', 'button'] as const;
 export type MapMoment = (typeof MAP_MOMENTS)[number];
 
 /** Con qué asistencias actúa un bloque del momento 'assist'. */
@@ -53,7 +54,7 @@ export const VEIN_ALLY_MOMENTS: readonly MapMoment[] = [...PAIR_MOMENTS, 'ally-f
 
 /** Marcas que se pueden mirar fuera del combate; las demás dependen del rival. */
 export const MAP_FLAGS: readonly SituationFlag[] = [
-  'transformed', 'map-effect-used', 'acted', 'fought', 'fought-before', 'used-assist', 'used-special', 'got-assist', 'just-fought', 'special-hit-many', 'canto', 'other-savior', 'style', 'style-resting', 'in-zone', 'team-icicle', 'team-ice', 'team-any-ice',
+  'transformed', 'map-effect-used', 'acted', 'fought', 'fought-before', 'area-hit', 'used-assist', 'used-special', 'got-assist', 'just-fought', 'special-hit-many', 'canto', 'other-savior', 'style', 'style-resting', 'in-zone', 'team-icicle', 'team-ice', 'team-any-ice',
   'rough-nearby', 'own-divine-vein', 'any-divine-vein', 'partner-in-team', 's-plus-pair', 'ally-pair', 'ally-pair-nearby',
   'team-fought', 'team-fought-twice', 'team-lost', 'team-lost-twice', 'team-lost-before',
 ];
@@ -242,9 +243,11 @@ export type MapOnlyEffect<Target> =
    * del objetivo (`fromTarget`) o en el cuadro de N × N centrado en ella (`square`).
    * Una vez por turno y equipo; con `times`, hasta N veces, y con `again` también
    * después de un combate de Cadenza contra un rival a `within` casillas o menos.
+   * `foughtOnly`: solo contra rivales que ya combatieron en este mapa o a los que
+   * alcanzó un Special de área en este turno (Decisive Strike).
    */
   | { readonly type: 'cadenza'; readonly within: number; readonly times?: number; readonly again?: true }
-  | { readonly type: 'cadenza'; readonly beyond: number; readonly times?: number }
+  | { readonly type: 'cadenza'; readonly beyond: number; readonly times?: number; readonly foughtOnly?: true }
   | { readonly type: 'cadenza'; readonly fromTarget: number }
   | { readonly type: 'cadenza'; readonly square: number }
   /** Termina la acción de quien aún no ha actuado. */

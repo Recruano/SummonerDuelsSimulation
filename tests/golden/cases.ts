@@ -47,6 +47,8 @@ export interface GoldenSide {
   readonly blessingBonus?: Readonly<Partial<Stats>>;
   readonly pairUp?: Readonly<Partial<Record<CombatStatKey, number>>>;
   readonly engageMerges?: number;
+  /** Merges del Chosen Hero que lo eligió (el "+N" del icono junto a la bendición). */
+  readonly chosenMerges?: number;
   /** Great Talent que ya tenía al empezar el combate. */
   readonly greatTalent?: Readonly<Partial<Record<CombatStatKey, number>>>;
   /** Id de cada skill; un arma refinada va como "arma#ruta" (ej. "missiletainn-tome#atk"). */
@@ -226,7 +228,7 @@ function checkSide(v: unknown, where: string, problems: string[]): void {
   checkKeys(
     v,
     ['unit', 'asset', 'flaw', 'merges', 'dragonflowers', 'resplendent', 'summonerSupport', 'ascended', 'vignettes',
-      'aidesEssence', 'blessingBonus', 'pairUp', 'engageMerges', 'greatTalent', 'skills', 'outOfCombat',
+      'aidesEssence', 'blessingBonus', 'pairUp', 'engageMerges', 'chosenMerges', 'greatTalent', 'skills', 'outOfCombat',
       'hp', 'specialCount', 'bonuses', 'penalties', 'defensiveTerrain', 'statuses', 'situation'],
     where,
     problems,
@@ -238,7 +240,7 @@ function checkSide(v: unknown, where: string, problems: string[]): void {
   if (!isInt(v.merges)) problems.push(`${where}.merges: entero`);
   if (!isInt(v.dragonflowers)) problems.push(`${where}.dragonflowers: entero`);
   if (v.ascended !== undefined && !STAT_KEYS.includes(v.ascended as StatKey)) problems.push(`${where}.ascended: stat`);
-  for (const k of ['vignettes', 'engageMerges'] as const) if (v[k] !== undefined && !isInt(v[k])) problems.push(`${where}.${k}: entero`);
+  for (const k of ['vignettes', 'engageMerges', 'chosenMerges'] as const) if (v[k] !== undefined && !isInt(v[k])) problems.push(`${where}.${k}: entero`);
   if (v.aidesEssence !== undefined && typeof v.aidesEssence !== 'boolean') problems.push(`${where}.aidesEssence: true o false`);
   checkStatMap(v.blessingBonus, STAT_KEYS, `${where}.blessingBonus`, problems);
   checkStatMap(v.pairUp, COMBAT_STAT_KEYS, `${where}.pairUp`, problems);
@@ -393,6 +395,7 @@ export function prepareCase(c: GoldenCase, lookup: GoldenLookup): Prepared {
       ...(side.blessingBonus !== undefined && { blessingBonus: side.blessingBonus }),
       ...(side.pairUp !== undefined && { pairUp: side.pairUp }),
       ...(side.engageMerges !== undefined && { engageMerges: side.engageMerges }),
+      ...(side.chosenMerges !== undefined && { chosenMerges: side.chosenMerges }),
       ...(c.noSupport && { noSupport: true }),
       skills: used,
     };

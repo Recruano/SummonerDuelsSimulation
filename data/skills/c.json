@@ -778,7 +778,7 @@
         },
         "if": {
           "type": "special-trigger",
-          "trigger": "offensive"
+          "trigger": "attack"
         },
         "then": [
           {

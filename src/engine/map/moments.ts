@@ -111,6 +111,8 @@ const VEIN_DAMAGE: Readonly<Record<string, number>> = { 'divine-vein-flame': 7, 
 
 export interface VeinPlaced {
   readonly unit: string;
+  /** Skill, estado o botón que la pone. */
+  readonly source: string;
   readonly vein: string;
   readonly area: VeinArea;
   /** El otro de la asistencia, o el que cayó, con la casilla que tenía. */
@@ -170,15 +172,18 @@ function veinSquares(match: Match, state: MatchState, { unit: id, area, target, 
 }
 
 /**
- * Pone a la vez unas Divine Veins. Una nueva sustituye a la que hubiera; si los
- * dos equipos ponen una en la misma casilla a la vez, no queda ninguna. El hielo
- * no se pone donde haya un rival ni en un muro, y las demás que su equipo ponga
- * a la vez no lo tapan. Ninguna se pone en un muro que no se rompe (wiki, "Divine Vein"
- * y Emblem Corrin).
+ * Pone a la vez unas Divine Veins. Una nueva sustituye a la que hubiera; si dos
+ * skills ponen a la vez dos distintas en la misma casilla, no queda ninguna, aunque
+ * sean del mismo equipo. Dos iguales del mismo equipo no se borran; de equipos
+ * distintos, sí (docs/mecanicas/mapa.md §7). El hielo no se pone donde haya un rival ni
+ * en un muro, y las demás de su misma skill no lo tapan (Emblem Corrin). Ninguna se
+ * pone en un muro que no se rompe.
  */
 export function placeVeins(match: Match, d: Draft, placed: readonly VeinPlaced[]): void {
   if (placed.length === 0) return;
   const fresh = new Map<Square, Vein | null>();
+  /** Dónde ha puesto hielo cada skill de cada unidad. */
+  const iced = new Set<string>();
   const board = matchBoard(match, d.state);
   const isIce = (p: VeinPlaced) => ICE_VEINS.has(p.vein);
   for (const p of [...placed.filter(isIce), ...placed.filter((v) => !isIce(v))]) {
@@ -190,9 +195,13 @@ export function placeVeins(match: Match, d: Draft, placed: readonly VeinPlaced[]
       return !isIce(p) || (!foes.has(s) && terrain !== 'wall');
     });
     for (const s of squares) {
+      const own = `${p.unit} ${p.source} ${s}`;
+      if (isIce(p)) iced.add(own);
+      else if (iced.has(own)) continue;
+      const until = d.state.turn + p.turns - 1;
       const other = fresh.get(s);
-      if (!isIce(p) && other?.side === side && ICE_VEINS.has(other.status)) continue;
-      fresh.set(s, other === null || (other && other.side !== side) ? null : { status: p.vein, side, until: d.state.turn + p.turns - 1 });
+      const same = other && other.status === p.vein && other.side === side;
+      fresh.set(s, other === undefined ? { status: p.vein, side, until } : same ? { ...other, until: Math.max(until, other.until) } : null);
     }
     d.events.push({ type: 'veins', unit: p.unit, vein: p.vein, squares });
   }
@@ -227,10 +236,10 @@ function commit(d: Draft, moment: MapMoment, outcome: MapOutcome): void {
 }
 
 /** Momentos en que el daño y la curación van después de los estados (applyMapEffects). */
-const HP_LAST_MOMENTS: ReadonlySet<MapMoment> = new Set(['start-of-turn', 'start-of-phase', 'after-start-of-turn', 'button']);
+const HP_LAST_MOMENTS: ReadonlySet<MapMoment> = new Set(['start-of-turn', 'start-of-phase', 'after-start-of-turn', 'after-start-veins', 'button']);
 
 /** Momentos en que 'guards-bonuses' protege los Bonus: el inicio de turno y los botones de los rivales. */
-const GUARDED_MOMENTS: ReadonlySet<MapMoment> = new Set(['start-of-turn', 'start-of-phase', 'after-start-of-turn', 'button']);
+const GUARDED_MOMENTS: ReadonlySet<MapMoment> = new Set(['start-of-turn', 'start-of-phase', 'after-start-of-turn', 'after-start-veins', 'button']);
 
 /** Ella, o un aliado a su lado, protege los Bonus de esa unidad. */
 const guardsBonuses = (match: Match, state: MatchState, id: string): boolean =>
@@ -259,8 +268,9 @@ export function runMoment(match: Match, d: Draft, actors: readonly MomentActor[]
   );
   const effects = gathered.flatMap((g) => g.effects);
   const ready = moments.some((m) => GUARDED_MOMENTS.has(m)) ? guarded(match, d.state, effects) : effects;
+  const measured = d.state;
   between?.();
-  const outcome = applyMapEffects(match, d.state, [...extra, ...ready], moments.some((m) => HP_LAST_MOMENTS.has(m)));
+  const outcome = applyMapEffects(match, d.state, [...extra, ...ready], moments.some((m) => HP_LAST_MOMENTS.has(m)), measured);
   spend(match, d, gathered.flatMap((g) => g.spent));
   commit(d, moments[0]!, outcome);
   for (const id of outcome.renewed) setUnit(d, id, { cantoUsed: false });
@@ -397,7 +407,8 @@ const isHpEffect = (e: MapEffect): boolean => e.type === 'damage' || e.type === 
 
 /**
  * Lo que pasa al empezar el turno. En Summoner Duels las dos fases son una: los
- * efectos de los dos equipos actúan a la vez, y después las Divine Veins de los dos.
+ * efectos de los dos equipos actúan a la vez, y después las Divine Veins de los dos. Lo que
+ * va "después de los efectos de inicio de turno" y mira esas Divine Veins (The Human Heart), al final.
  */
 export function startOfTurn(match: Match, d: Draft): void {
   transformBeasts(match, d);
@@ -422,6 +433,7 @@ export function startOfTurn(match: Match, d: Draft): void {
   if (freed.length > 0) runMoment(match, d, freed.map((unit) => ({ unit, sources: startSources(match, d.state, unit, isHpEffect, false) })), ['start-of-turn']);
   const second = runMoment(match, d, actors(d.state), ['after-start-of-turn']);
   placeVeins(match, d, [...first.veins, ...second.veins]);
+  placeVeins(match, d, runMoment(match, d, actors(d.state), ['after-start-veins']).veins);
 }
 
 /** La "otra acción" que un momento da a los demás; quien actúa la recibe en su propio paso. */

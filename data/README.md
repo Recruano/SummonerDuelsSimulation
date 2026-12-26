@@ -22,8 +22,8 @@ Con las tablas Cargo de la wiki, exportadas en JSON desde
 `Special:CargoExport`. Cada unidad guarda el nombre de su página en la wiki
 (`wikiPage`) para poder rastrear y actualizar su origen.
 
-- `units.json`: **todas las unidades jugables** (1446 el 2026-12-18, incluidas
-  las 14 "emblem", que salen en la tabla de nivel 40 de la wiki). Tablas
+- `units.json`: **todas las unidades jugables** (1447 el 2026-12-25, incluidas
+  las 15 "emblem", que salen en la tabla de nivel 40 de la wiki). Tablas
   `Units` (nombre, título, arma, movimiento, fecha de salida `ReleaseDate`,
   propiedad `resplendent`, juegos de origen `origins`), `DuoHero` y `HarmonizedHero` (campo `duo`: qué botón
   tiene, 61 Duo y 43 Harmonized), `LegendaryHero` y `MythicHero` (`legendary`: elemento y stats que da a su
@@ -33,7 +33,7 @@ Con las tablas Cargo de la wiki, exportadas en JSON desde
   filas con propiedad `enemy` o `generic`. `tests/data/units.test.ts` compara
   **cada unidad** con las tablas de nivel 40 de la wiki, con y sin flores.
 - `catalog/skills/*.json`: **catálogo de todas las skills** de la tabla
-  `Skills` (4986 skills y 4632 refinados, que van dentro de su arma), solo con
+  `Skills` (4993 skills y 4632 refinados, que van dentro de su arma), solo con
   datos: nombre, página, categoría, exclusiva, poder, stats, alcance, Special
   (cooldown), armas y movimientos permitidos, efectividad. Un refinado lleva lo que cambia
   respecto a su arma: stats, cooldown (`specialCooldownChange`) y eficacia (`effectiveAgainst`). **Sin la
@@ -44,7 +44,7 @@ Con las tablas Cargo de la wiki, exportadas en JSON desde
   efectos están en `skills/` o en `effects/`.
 - `catalog/kits.json`: **skills de serie de cada unidad**, por `id`: la última que aprende en cada ranura (tabla
   `UnitSkills`, columna `skillPos`), sin refinar. Sin una ranura, no trae ninguna. `tests/ui/kits.test.ts` comprueba que
-  están las 1446 y que cada una puede llevar las suyas.
+  están las 1447 y que cada una puede llevar las suyas.
 - `catalog/descriptions/*.json`: **descripciones propias**, en español, de
   todas las skills del catálogo (clave = `id`, o `id#ruta` para un refinado;
   un refinado sin clave propia usa la descripción de su arma, porque su texto
