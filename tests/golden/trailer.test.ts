@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import kits from '../../data/catalog/kits.json';
 import { applyStep, createMatch, matchUnit, prepareBattle, runBattle, visibleStats, type BattleOrder, type BattleResult, type Match, type MatchState, type SkillEffectBlock, type Square } from '../../src/engine';
 import type { UnitBuild } from '../../src/engine/types';
+import { sequenceSteps } from '../../src/ui/calculator/sequenceSteps';
 import { neutralBuild, unit } from '../engine/fixtures';
 import { ctx } from './gameData';
 
@@ -40,17 +41,8 @@ const fight = (match: Match, state: MatchState, order: BattleOrder): BattleResul
   return runBattle(attacker, defender, { ...rules, summonerDuels: false });
 };
 
-/** La secuencia de daño como la enseña el juego: de quien sobrevive con 1 HP, los HP que pierde. */
-function sequence({ combat, aoeDamage }: BattleResult): number[] {
-  const { hpBefore, combatBeginsHeal, combatBeginsDamage } = combat.defender;
-  let hp = hpBefore + combatBeginsHeal - combatBeginsDamage;
-  const hits = combat.strikes.map((s) => {
-    const shown = s.survived ? hp - 1 : s.damage;
-    hp = s.defenderHp;
-    return shown;
-  });
-  return aoeDamage === null ? hits : [aoeDamage, ...hits];
-}
+/** Los daños de la fila «Sequence». */
+const sequence = (r: BattleResult) => sequenceSteps(r).flatMap((s) => s.damage ?? []);
 const planned = (r: BattleResult) => (['attacker', 'defender'] as const).map((side) => r.combat.plan.strikes.filter((s) => s.side === side).length);
 const hpOf = (match: Match, state: MatchState) => Object.fromEntries(Object.keys(match.start.units).filter((id) => id.startsWith('red')).map((id) => [id, matchUnit(state, id).hp]));
 

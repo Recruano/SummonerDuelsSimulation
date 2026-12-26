@@ -338,6 +338,9 @@ export function explain(outcome: Outcome, lookups: Lookups) {
   }
 
   /** Daño y curación al empezar el combate. */
+  /** Quién cura a esa unidad al empezar el combate: cuenta la mayor. */
+  const beginsHealer = (side: Side): string => origin([...factsOf(side, 'begins-heal')].sort((x, y) => y.amount - x.amount)[0]?.from, side);
+
   function beginsOf(side: Side): Fact[] {
     const { combatBeginsDamage: damage, combatBeginsHeal: heal } = combat[side];
     const out: Fact[] = [];
@@ -349,8 +352,8 @@ export function explain(outcome: Outcome, lookups: Lookups) {
       out.push({ label: 'HP', value: `−${damage}`, why: used.map((f) => `${origin(f.from, side)}: ${f.amount}`) });
     }
     if (heal > 0) {
-      const best = factsOf(side, 'begins-heal').sort((x, y) => y.amount - x.amount)[0];
-      out.push({ label: 'HP', value: `+${heal}`, why: best ? [origin(best.from, side)] : [] });
+      const healer = beginsHealer(side);
+      out.push({ label: 'HP', value: `+${heal}`, why: healer ? [healer] : [] });
     }
     return out;
   }
@@ -578,6 +581,7 @@ export function explain(outcome: Outcome, lookups: Lookups) {
     statsOf,
     areaRows,
     beginsOf,
+    beginsHealer,
     hits: () => combat.strikes.map((_, i) => hitOf(i)),
     afterOf,
     activeOf,

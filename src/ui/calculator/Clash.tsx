@@ -5,6 +5,7 @@ import { UnitToken } from '../components/UnitToken';
 import { WeaponIcon } from '../components/icons';
 import { clashRows, type ClashCell, type ClashRow } from './clashRows';
 import { hasName, nameParts, type Lookups, type Outcome, type Side } from './explain';
+import { Sequence } from './Sequence';
 import { t } from '../i18n';
 
 /** De qué equipo es cada uno, para darle su color. En la calculadora no hay equipos. */
@@ -99,6 +100,13 @@ export function Clash({ outcome, teams, full = false, children, ...lookups }: Pr
             </tr>
           ))}
       </tbody>
+      <tfoot>
+        <tr>
+          <td colSpan={3}>
+            <Sequence outcome={outcome} lookups={lookups} colorOf={(side) => tone(side, teams)} />
+          </td>
+        </tr>
+      </tfoot>
     </table>
   );
 }

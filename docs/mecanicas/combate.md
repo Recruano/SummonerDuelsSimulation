@@ -54,6 +54,15 @@ Las skills pueden cambiar el orden de los pasos 4 a 7 (ver §7).
 
 Si una unidad llega a 0 HP, el combate termina en ese momento.
 
+**La fila "Sequence" del pronóstico** enseña en orden cada daño y cada curación: Special de área, daño al
+empezar el combate, curación al empezar y golpes. En los dos pasos de "al empezar" va primero lo que le pasa a
+quien ataca y después lo de quien defiende; ninguna skill cambia ese orden, solo el de los golpes. El color es
+el de quien hace el daño (en una curación, el de quien se cura) y la curación sale entre paréntesis, entera,
+aunque pase de los HP máximos. De quien sobrevive con 1 HP salen los HP que pierde. Fuentes: la ayuda oficial
+("About Combat Forecast Assist") y pronósticos del juego. El ícono de Special sale solo con el de quien golpea: con
+Pavise y Shield Fighter activos no hay ninguno. Dos daños al empezar sobre la misma unidad salen sumados: 8 de una
+skill y 7 de una casilla en llamas son un 15.
+
 ## 2. Stats que entran al combate
 Para cada stat:
 

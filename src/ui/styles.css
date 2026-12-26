@@ -595,6 +595,72 @@ input[type='number'] {
   }
 }
 
+/* Cada daño y cada curación, en orden. Si no cabe, sigue en otra línea. */
+.clash tfoot td {
+  padding: 0.35rem 0.6rem 0.45rem;
+  border-top: 1px solid var(--border);
+}
+
+.sequence {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.15rem 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sequence li {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+}
+
+.sequence li + li {
+  grid-template-columns: auto auto;
+  column-gap: 0.35rem;
+}
+
+.sequence li + li::before {
+  content: '→';
+  color: var(--text-muted);
+}
+
+.sequence li + li > * {
+  grid-column: 2;
+}
+
+.sequence li.blue,
+.sequence li.red {
+  background: none;
+}
+
+.sequence li.blue {
+  color: #5fd6ec;
+}
+
+.sequence li.red {
+  color: #ff7f8b;
+}
+
+.sequence .step {
+  display: inline-flex;
+  gap: 0.2rem;
+  align-items: center;
+}
+
+.sequence-icon {
+  flex: none;
+}
+
+.sequence .healed {
+  color: var(--hp-high);
+  font-size: 0.75rem;
+  line-height: 1.1;
+}
+
 /* A quién más alcanza el Special de área. */
 .area-hits {
   width: 100%;

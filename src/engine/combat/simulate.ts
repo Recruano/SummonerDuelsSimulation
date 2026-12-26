@@ -234,6 +234,8 @@ export interface CombatantResult {
   /** Daño y curación que recibió al empezar el combate (lo que cambió en sus HP). */
   readonly combatBeginsDamage: number;
   readonly combatBeginsHeal: number;
+  /** Esa curación sin contar sus HP máximos: es la que enseña el pronóstico del juego. */
+  readonly combatBeginsHealing: number;
   /** Sobrevivió con 1 HP por un efecto que no es un Special. */
   readonly survived: boolean;
 }
@@ -395,9 +397,9 @@ export function simulateCombat(input: CombatInput): CombatResult {
 
   // 2b. Al empezar el combate: primero el daño (nunca baja de 1 HP) y después
   // la curación (wiki: "triggers after effects that deal damage as combat begins").
-  const begins: Record<CombatSide, { damage: number; heal: number }> = {
-    attacker: { damage: 0, heal: 0 },
-    defender: { damage: 0, heal: 0 },
+  const begins: Record<CombatSide, { damage: number; heal: number; healing: number }> = {
+    attacker: { damage: 0, heal: 0, healing: 0 },
+    defender: { damage: 0, heal: 0, healing: 0 },
   };
   for (const side of ['attacker', 'defender'] as const) {
     const u = units[side];
@@ -420,6 +422,7 @@ export function simulateCombat(input: CombatInput): CombatResult {
     const heal = healAfterWounds(best, u.input.healingPrevented ?? false, u.input.healingReduction ?? 0);
     const hp = Math.min(u.input.maxHp, u.hp + heal);
     begins[side].heal = hp - u.hp;
+    begins[side].healing = heal;
     u.hp = hp;
   }
 
@@ -806,6 +809,7 @@ export function simulateCombat(input: CombatInput): CombatResult {
     specialTriggered: units[side].triggered,
     combatBeginsDamage: begins[side].damage,
     combatBeginsHeal: begins[side].heal,
+    combatBeginsHealing: begins[side].healing,
     survived: units[side].survived,
   });
   return { plan, aoeDamage: aoe, strikes, attacker: result('attacker'), defender: result('defender') };

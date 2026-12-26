@@ -158,6 +158,40 @@ const COLOR_NAMES = table<Color>(
   { red: 'rojo', blue: 'azul', green: 'verde', colorless: 'incoloro' },
 );
 
+const SEQUENCE_PATHS = {
+  // Estrella de cuatro puntas en un círculo.
+  special: (
+    <>
+      <circle cx="12" cy="12" r="10.5" fill="#7a4fc4" stroke="#d9c6ff" stroke-width="1.5" />
+      <path d="M12 3.6L14.1 9.9L20.4 12L14.1 14.1L12 20.4L9.9 14.1L3.6 12L9.9 9.9Z" fill="#fff" />
+    </>
+  ),
+  // Dos espadas cruzadas.
+  swords: (
+    <g {...line(2.4)} stroke="#e9ecf3">
+      <path d="M4 3L17.5 16.5M20 3L6.5 16.5" />
+      <path d="M14.4 19.6L20.6 13.4M9.6 19.6L3.4 13.4M18.4 17.4L21 20M5.6 17.4L3 20" />
+    </g>
+  ),
+  flame: <g style={{ color: '#ff9a3c' }}>{WEAPON_PATHS.breath}</g>,
+  // Una cruz.
+  heal: (
+    <>
+      <circle cx="12" cy="12" r="10.5" fill="#2f8f57" stroke="#bff0d2" stroke-width="1.5" />
+      <path d="M10 5.6H14V10H18.4V14H14V18.4H10V14H5.6V10H10Z" fill="#fff" />
+    </>
+  ),
+} as const;
+
+/** Qué clase de paso es, en la fila «Sequence». */
+export function SequenceIcon({ kind }: { readonly kind: keyof typeof SEQUENCE_PATHS }) {
+  return (
+    <svg class="sequence-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      {SEQUENCE_PATHS[kind]}
+    </svg>
+  );
+}
+
 export const weaponName = (f: WeaponFamily) => WEAPON_NAMES[f];
 export const moveName = (m: MoveType) => MOVE_NAMES[m];
 export const colorName = (c: Color) => COLOR_NAMES[c];
