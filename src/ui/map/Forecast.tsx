@@ -58,10 +58,12 @@ export function Forecast({ ctx, run, preview }: { readonly ctx: MatchContext; re
           </ul>
         </Section>
       ))}
-      {warnings > 0 && <p class="small muted">{t('The engine is missing part of some skill: see the details.', 'Alguna skill está incompleta en el motor: mira el detalle.')}</p>}
-      <button type="button" class="link" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? t('Hide the details', 'Cerrar el detalle') : t('See the details', 'Ver el detalle')}
-      </button>
+      {warnings > 0 && <p class="small muted">{t('The engine is missing part of some skill: view the combat information.', 'Alguna skill está incompleta en el motor: mira la información de combate.')}</p>}
+      <div class="row forecast-info">
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? t('Hide combat information', 'Ocultar información de combate') : t('View combat information', 'Ver información de combate')}
+        </button>
+      </div>
       {open && (
         <ResultView
           id="match-forecast"

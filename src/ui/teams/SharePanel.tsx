@@ -38,7 +38,7 @@ export function SharePanel({ id, share }: { readonly id: string; readonly share:
   return (
     <div class="share-panel">
       <CopyField id={`${id}-link`} label={t('Link', 'Enlace')} button={t('Copy link', 'Copiar enlace')} value={code && location.href.split('#')[0] + hashOf(code)} />
-      <CopyField id={`${id}-code`} label={t('Code, to paste on the Map, under “Links and backup”', 'Código, para pegarlo en el Mapa, en «Enlaces y copia de seguridad»')} button={t('Copy code', 'Copiar código')} value={code} />
+      <CopyField id={`${id}-code`} label={t('Code, to paste in Summoner Duels Simulation, under “Links and backup”', 'Código, para pegarlo en Simulación de Summoner Duels, en «Enlaces y copia de seguridad»')} button={t('Copy code', 'Copiar código')} value={code} />
       <p class="small muted">
         {t(<>{WHAT[share.kind]}, as it is now: if you change it later, make a new one.{isLocal ? ' While the page is only on this computer, the link only opens here.' : ''}</>, <>{WHAT[share.kind]}, tal como está ahora: si después lo cambias, haz otro.
         {isLocal && ' Mientras la página esté solo en este ordenador, el enlace solo se abre aquí.'}</>)}

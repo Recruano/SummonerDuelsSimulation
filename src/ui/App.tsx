@@ -17,7 +17,7 @@ type Loading = { status: 'loading' } | { status: 'ready'; data: CalcContext } | 
 /** Lo que va detrás de la almohadilla no se traduce: los enlaces de siempre tienen que seguir abriéndose. */
 const SCREENS = ['calculadora', 'mapa'] as const;
 type Screen = (typeof SCREENS)[number];
-const SCREEN_NAME = table<Screen>({ calculadora: 'Calculator', mapa: 'Map' }, { calculadora: 'Calculadora', mapa: 'Mapa' });
+const SCREEN_NAME = table<Screen>({ calculadora: 'Calculator', mapa: 'Summoner Duels Simulation' }, { calculadora: 'Calculadora', mapa: 'Simulación de Summoner Duels' });
 
 /** La pantalla va en la dirección (#mapa): se puede recargar y volver atrás. Un enlace compartido se abre en el mapa. */
 function readHash(): { readonly screen: Screen; readonly shared: string | null } {

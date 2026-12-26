@@ -71,6 +71,37 @@ describe('"una vez por turno" en el combate', () => {
   });
 });
 
+describe('Váli con otro efecto que deja con 1 HP sin ser un Special', () => {
+  /** Un rival la ataca con golpes mortales, con su Special listo: cómo acaba ella. */
+  const struck = (bow: string, own: UnitBuild['skills'], ally: Omit<Hero, 'at'>) => {
+    const vali = { at: 'c4', id: 'vali-god-of-vengeance', skills: { weapon: 'enraptured-god', special: 'invincible-sister', ...own } } as const;
+    const m = setUp([vali, { at: 'c3', ...ally }], [{ at: 'c6', id: ARCHER, skills: { weapon: bow } }]);
+    const dying = adjust({ unit: 'blue-0', hp: 20, specialCount: 0, penalties: { def: 40, res: 40 } }, { unit: 'red-0', greatTalent: { atk: 60, def: 60, res: 60 } });
+    const s = run(m, [move('blue-2', 'c1'), dying, attack('red-0', 'c6', 'blue-0')]);
+    return { max: at(m, 'blue-0').hp, special: used(m, 'blue-0', s), ...at(m, 'blue-0', s) };
+  };
+
+  it.each(['silver-bow-plus', 'brave-bow-plus'])('sin él, su Special la salva, anula el resto del daño y la cura (%s)', (bow) => {
+    const { hp, max, special, greatTalent } = struck(bow, {}, {});
+    expect(hp).toBe(Math.min(max, 41));
+    expect(greatTalent).toEqual({ atk: 10, spd: 10 });
+    expect(special).toEqual(['invincible-sister#combat']);
+  });
+
+  // Actúa antes que su Special, que con 1 HP ya no puede activarse (docs/mecanicas/combate.md §8).
+  it.each<[string, UnitBuild['skills'], Omit<Hero, 'at'>]>([
+    ['el anillo de Roy', { emblem: 'emblem-roy' }, {}],
+    ['Devoted Breath de un aliado', {}, { id: 'fae-divine-dragon', skills: { weapon: 'devoted-breath' } }],
+    ['Sacrifice Staff de un aliado', {}, { id: 'mist-helpful-sister', skills: { weapon: 'sacrifice-staff' } }],
+  ])('con %s, el primer golpe la deja en 1 HP y el segundo la derrota', (_, own, ally) => {
+    const one = struck('silver-bow-plus', own, ally);
+    // Sigue en pie, pero no por su Special: no gasta el contador ni gana Great Talent.
+    expect(one).toMatchObject({ square: 'c4', specialCount: 0, greatTalent: {} });
+    expect(one.special).not.toContain('invincible-sister#combat');
+    expect(struck('brave-bow-plus', own, ally)).toMatchObject({ hp: 0, square: null });
+  });
+});
+
 describe('Sing y Dance sobre un aliado que aún no ha actuado', () => {
   const team = (assist: string) => setUp([{ at: 'c4', skills: { assist } }, { at: 'c5' }]);
   const step = { type: 'assist', unit: 'blue-0', to: 'c4', target: 'blue-1' } as const;

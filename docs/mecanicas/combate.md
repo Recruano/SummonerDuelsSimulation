@@ -606,7 +606,9 @@ Special en `data/skills/specials.json`) se escriben así:
 - **Sobrevivir con 1 HP sin Special** (plantilla "Survive
   with 1 HP", Wild at Heart): una vez por combate y con más de 1 HP. Va antes
   que Miracle y no gasta su contador. Lo anula "neutraliza los efectos de
-  sobrevivir con 1 HP que no son Specials" (Fatal Smoke 4 y su estado).
+  sobrevivir con 1 HP que no son Specials" (Fatal Smoke 4 y su estado). Con Váli y el anillo de
+  Roy, o el mismo efecto dado por un aliado: el primer golpe mortal la deja en 1 HP sin activar su
+  Special (Invincible Sister), y un segundo la derrota (confirmado por quien juega, 2026-12-26).
 - La curación del Special (Sol) no funciona con Deep Wounds (§9). Comprobado
   con arcticsilverfox (Fatal Smoke 4 contra Sol).
 
