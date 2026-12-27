@@ -2185,7 +2185,8 @@
                     "terms": [
                       {
                         "maxHp": true,
-                        "who": "unit"
+                        "who": "unit",
+                        "moment": "battle"
                       }
                     ],
                     "min": 0

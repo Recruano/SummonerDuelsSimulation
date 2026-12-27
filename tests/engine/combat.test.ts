@@ -146,9 +146,9 @@ describe('Specials ofensivos', () => {
     expect(r.attacker.specialCount).toBe(2);
   });
 
-  it('Luna sobre casilla defensiva: Def ⌊30 × 1,3⌋ = 39 → 11 + ⌊39 × 50 %⌋ = 30 (TODO verificar)', () => {
+  it('Luna sobre casilla defensiva: Def ⌊30 × 1,3⌋ = 39 → 11 + ⌊30 × 50 %⌋ = 26 (el 50 % no cuenta la casilla)', () => {
     const r = fight({ special: special(LUNA, 3, 0) }, { defensiveTerrain: true });
-    expect(r.strikes[0]?.damage).toBe(30);
+    expect(r.strikes[0]?.damage).toBe(26);
   });
 
   it('Bonfire: 20 + ⌊31 × 50 %⌋ = 35', () => {

@@ -35,6 +35,7 @@ import {
   rechargesButton,
   refusesAgain,
   runMoment,
+  specialGivingActions,
   setSide,
   setUnit,
   startOfTurn,
@@ -83,7 +84,7 @@ export * from './state';
 export { alwaysFirst, captureCount, nextFirst, type CaptureCount } from './team';
 export { cadenzaSquares } from './aftermath';
 export { matchMoves, matchUnits, styleOf } from './mobility';
-export { canAct, canUseDuo, duoProblem } from './moments';
+export { canAct, canUseDuo, duoProblem, startOfTurn } from './moments';
 
 // ── Pasos ────────────────────────────────────────────────────────────────
 
@@ -437,7 +438,8 @@ function fight(match: Match, d: Draft, order: BattleOrder, free = false): Fought
     const u = matchUnit(d.state, id);
     setUnit(d, id, {
       hp: result.hpFinal,
-      specialCount: result.specialCountEnd,
+      // Si puede dar otra acción, su contador espera listo a que la dé (grantAgain).
+      specialCount: result.specialAfterCombat && specialGivingActions(match, id) ? 0 : result.specialCountEnd,
       ...(specialTriggered ? { usedSpecial: true } : {}),
       statuses: [...new Set([...u.statuses, ...result.statusesAfterCombat.filter((s) => result.hpFinal === 0 || !refusesStatus(match, before, id, s))])].filter((s) => !result.statusesRemoved.includes(s)),
       bonuses: highestStats(u.bonuses, result.bonusesAfterCombat),
@@ -482,7 +484,7 @@ function fight(match: Match, d: Draft, order: BattleOrder, free = false): Fought
   for (const { unit, ...offer } of left.again) if (unit !== attackerId && matchUnit(d.state, unit).acted) grantAgain(match, d, unit, [offer]);
   endActions(match, d, left.ends);
   const { attacker: own, defender: foe } = battle.combat;
-  const outcome: CombatOutcome = { unitSpecialTriggered: own.specialTriggered, foeSpecialTriggered: foe.specialTriggered, unitAttacked: false, foeAttacked: false };
+  const outcome: CombatOutcome = { unitSpecialTriggered: own.specialTriggered || battle.attacker.specialAfterCombat === true, foeSpecialTriggered: foe.specialTriggered, unitAttacked: false, foeAttacked: false };
   const moment = isAlive(d.state, attackerId) ? runMoment(match, d, [{ unit: attackerId, outcome, hitMany: (area?.hits.length ?? 0) > 1, style: order.style ?? false, accepts: acceptsAgain(match, d.state, attackerId) }], ['after-combat']) : null;
   placeVeins(match, d, moment?.veins ?? []);
   if (moment) grantOthers(match, d, moment, [attackerId]);

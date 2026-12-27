@@ -4,6 +4,7 @@ import { loadCatalog } from '../data/catalog';
 import { loadAllSkills } from '../data/effects';
 import { Calculator, type SentHero } from './calculator/Calculator';
 import type { CalcContext } from './calculator/model';
+import { withSquadAceNames } from './calculator/squadAce';
 import { Disclaimer } from './components/Disclaimer';
 import { LanguageSwitch } from './components/LanguageSwitch';
 import { loadTexts } from './dataText';
@@ -46,7 +47,7 @@ export function App() {
         const texts = loadTexts(lang()).catch(() => undefined);
         const { skills, descriptions } = await loadCatalog();
         const catalog = new Map(skills.map((s) => [s.id, s]));
-        const data: CalcContext = { game: await loadAllSkills(game, catalog, descriptions), catalog, descriptions };
+        const data: CalcContext = withSquadAceNames({ game: await loadAllSkills(game, catalog, descriptions), catalog, descriptions });
         await texts;
         if (!cancelled) setLoading({ status: 'ready', data });
       } catch (e) {

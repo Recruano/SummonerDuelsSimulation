@@ -204,6 +204,10 @@ export interface AgainOffer {
   readonly outside: boolean;
   /** Sus veces no se cuentan con las de la otra "otra acción" de esa skill. */
   readonly apart: boolean;
+  /** Quien la recibe solo mueve 1 casilla en esa acción. */
+  readonly slows: boolean;
+  /** Quien la da, si es otra unidad (Requiem Dance). */
+  readonly by?: string;
 }
 
 /** A quién se le acaba la acción si aún no había actuado; si ya actuó, le queda `orStatus`. */

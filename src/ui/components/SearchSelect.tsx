@@ -26,7 +26,8 @@ export interface SearchSelectProps {
   readonly noneLabel?: string;
 }
 
-const MAX_SHOWN = 60;
+/** Caben los 113 sellos Squad Ace. */
+const MAX_SHOWN = 150;
 
 const normalize = (s: string) =>
   s

@@ -35,6 +35,13 @@ describe('skills con efectos (data/effects/)', () => {
     expect(game.skills.filter((s) => s.mapPart !== undefined || s.pending !== undefined).map((s) => s.id)).toEqual([]);
   });
 
+  it('las que describen un Style lo tienen, o dan el estado que lo da', () => {
+    const has = (s: SkillData) => /"type":"style"|"range-2-style"/.test(JSON.stringify([s.effects, s.slot === 'weapon' ? s.refineEffects : null]));
+    const described = game.skills.filter((s) => /estilo [A-Z]|\bStyle\b/i.test([s.id, `${s.id}#skill1`].map((k) => catalog.descriptions.get(k) ?? '').join(' ')));
+    expect(described.length).toBeGreaterThan(50);
+    expect(described.filter((s) => !has(s)).map((s) => s.id)).toEqual([]);
+  });
+
   it('las asistencias llegan tan lejos como dice el catálogo', () => {
     const reach = (s: SkillData) => s.effects.flatMap((b) => (b.when === 'always' ? b.then : [])).find((p) => p.type === 'assist-range')?.spaces ?? 1;
     expect(game.skills.filter((s) => s.slot === 'assist' && reach(s) !== catalogById.get(s.id)!.range).map((s) => s.id)).toEqual([]);
@@ -180,4 +187,32 @@ describe('el motor hace un combate con cada skill', () => {
       expect(problems.slice(0, 30)).toEqual([]);
     });
   }
+
+  it('todos los Specials, menos los que se activan al curar, llegan a activarse en alguno', () => {
+    // Antes las que no hacen nada: así no cambian el contador.
+    const weapons = game.skills.filter((w) => w.slot === 'weapon' && !w.otherModes).sort((x, y) => x.effects.length - y.effects.length);
+    const armed = (s: SkillData): BattleUnit | null => {
+      for (const unit of game.units) {
+        if (skillUsageProblems(unit, [s]).length > 0) continue;
+        const weapon = weapons.find((w) => skillUsageProblems(unit, [w]).length === 0);
+        if (weapon) return { unit, build: { ...build, unitId: unit.id, skills: {} }, skills: [weapon, s], specialCount: 0 };
+      }
+      return null;
+    };
+    const [near, far] = ['distant-counter', 'moonbow'].map((id) => armed(game.skillsById.get(id)!)!) as [BattleUnit, BattleUnit];
+    const bow = game.skillsById.get('silver-bow-plus')!;
+    const archer: BattleUnit = { ...far, unit: carrier(bow)!, build: { ...build, unitId: carrier(bow)!.id, skills: {} }, skills: [bow] };
+    const fires = (me: BattleUnit): boolean =>
+      [me, { ...me, hp: 5 }].some((mine) =>
+        [near, archer].some((foe) => {
+          const [out, back] = [runBattle(mine, foe, { spacesMoved: 1 }), runBattle(foe, mine)];
+          return out.combat.attacker.specialTriggered || out.attacker.specialAfterCombat === true || back.combat.defender.specialTriggered;
+        }),
+      );
+    const specials = game.skills.filter((s) => s.slot === 'special');
+    const silent = specials.filter((s) => s.special.trigger !== 'map').filter((s) => !fires(armed(s)!));
+    expect(silent.map((s) => s.id)).toEqual([]);
+    const staves = specials.filter((s) => s.special.trigger === 'map');
+    expect(staves.filter((s) => !s.canUseWeapon?.every((w) => w.endsWith('staff'))).map((s) => s.id)).toEqual([]);
+  });
 });

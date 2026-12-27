@@ -239,8 +239,9 @@ y `tests/engine/cruce-dano-extra.test.ts`.
   daño extra al siguiente golpe de la unidad, y solo a ese.
   `TODO(verificar)`: con varios efectos de este tipo, el motor toma el mayor
   ("only highest value applied" en sus descripciones).
-  Lo que evita **sobrevivir con 1 HP** o Miracle también cuenta como reducido: si un golpe de 45 la deja en 1 HP
-  perdiendo solo 1, vuelven 44 (plantilla "DamageBoostFromDamageReduction").
+  Lo que evita **sobrevivir con 1 HP** o Miracle también cuenta como reducido: vuelve el golpe menos los HP que se
+  pierden de verdad. Visto en el juego: 119 contra 40 HP quita 39 y vuelven 80. La plantilla de la wiki
+  ("DamageBoostFromDamageReduction") dice "todo menos 1", 118.
 - **"El siguiente ataque hace + un X % del daño del rival antes de reducciones"** (los Briar Save, Brash
   Assault 4, Counter Roar 3): cuenta solo el **primer ataque** del rival, que con "ataca dos veces" son los dos
   golpes sumados si el texto lo aclara. Los golpes del doble no cuentan (visto en el juego).
@@ -326,9 +327,10 @@ hecho sumaría 1 de daño. El motor hará todas estas cuentas con enteros:
 `(100 − pᵢ)` dividido entre `100ⁿ`.
 
 ### `TODO(verificar)` en esta sección
-- Cómo se calcula exactamente el `DañoDelSpecial` de "trata la Def/Res del rival
-  como si fuera X % menor" (Luna, Moonbow). El motor usa `⌊D × X %⌋` con la D
-  de la casilla defensiva incluida; la wiki no lo detalla. Falta un caso real.
+- **Resuelto, visto en el juego (arena)**: el `DañoDelSpecial` de "trata la Def/Res del rival como si fuera X %
+  menor" (Luna, Moonbow, Magic Light) es `⌊D × X %⌋` con la Def o Res en combate **sin** lo que suma la casilla
+  defensiva: Res 63 en una casilla defensiva (81), Magic Light quita 31, no 40. Los mapas de Summoner Duels no tienen
+  casillas defensivas.
 - Fórmula y redondeo de cada familia de Specials: ver la tabla de §8.
 
 ## 4. Pronóstico de combate vs. combate real
@@ -368,6 +370,9 @@ cosas por separado y las pruebas indicarán cuál de las dos se compara.
   cambia solo el triángulo. "Contra un rival rojo" sigue mirando el color
   de su arma. Se decide antes que nada, para que lo vean las skills que preguntan
   "si tiene ventaja de triángulo".
+- **Al defenderse, en dos combates por turno** (Isaach's Brand y Quadruple Hit): lo que cambian en el triángulo solo vale en los
+  dos primeros combates del turno en que haga falta, si el rival está a 3 casillas o menos; a 4 o más, siempre. Con las dos
+  skills a la vez la cuenta es una sola, como dice su texto (límite `triangle`).
 - **Un escalón mejor** (Ruined Sky Style): desventaja → nada → ventaja. Los de una
   unidad y los de la otra se restan. `TODO(verificar)`: que una ventaja no pueda
   pasar de ahí.
@@ -429,7 +434,9 @@ Implementado en `src/engine/combat/order.ts`.
   Style" y "Cadenza"). La distancia se da en `BattleRules.distance`:
   - Con un **Style de alcance** contraatacan los rivales cuyo alcance es esa
     distancia, los que pueden a cualquier distancia y los **acorazados** con el
-    mismo alcance que el arma del atacante. Para los efectos de las skills, el
+    mismo alcance que el arma del atacante. En cuatro que atacan de lejos (Fell Surge, Blessed Bow, Distant Breath y
+    Mahadu's Spear) el texto dice «foe is armored», sin alcance: contraataca cualquier acorazado (`anyArmor` en el
+    Style). Para los efectos de las skills, el
     alcance sigue siendo el del arma; las zonas ("rivales a 3 casillas o menos") miden la distancia
     de verdad entre los dos (visto en el juego con Anathema).
   - En **Cadenza** contraatacan los que tienen el mismo alcance que el atacante,
@@ -604,7 +611,7 @@ Special en `data/skills/specials.json`) se escriben así:
 |----------------------------------------|-----------------------------------------------|-----------------|
 | Star: Glimmer, Night Sky, Astra        | + ⌊DañoBase × X %⌋                            | Ejemplo resuelto de Glimmer en "Damage calculation" |
 | Flame / Ice / Dragon / Wind: Bonfire, Iceberg, Draconic Aura… | + ⌊stat en combate de la unidad × X %⌋ | Descripción; redondeo `TODO(verificar)` |
-| Moon: Moonbow, Luna (y Aether)         | + ⌊Def/Res del golpe × X %⌋                   | `TODO(verificar)`: si cuenta la casilla defensiva y el redondeo |
+| Moon: Moonbow, Luna (y Aether)         | + ⌊Def/Res en combate × X %⌋, sin la casilla defensiva | Visto en el juego (Magic Light) |
 | Revenge: Reprisal, Vengeance           | + ⌊HP que le faltan × X %⌋ (al activarse)     | Nota de la página de Vengeance |
 | Sun: Noontime, Sol (y Aether)          | Cura ⌊daño final × X %⌋, sin pasar del máximo | "Daño final" según las notas de Sol/Aether; redondeo y daño sobrante `TODO(verificar)` |
 | Reducción: Buckler, Pavise / Holy Vestments, Aegis | Reducción porcentual de X % (se multiplica con las demás) si la distancia es 1 / 2 | Ejemplo completo de "Damage calculation" (Escutcheon) |
@@ -628,7 +635,7 @@ Special en `data/skills/specials.json`) se escriben así:
 | El mayor de los dos: Archrival | + ⌊X % del mayor entre el Atk de la unidad y el del rival⌋ | Descripción (2026-12-22) |
 | % según una condición: Archrival, Logic, Nimble / Sturdy Beast | una fórmula con `if`: 70 % + 10 % si se cumple = 80 %, sumados antes de redondear | Descripción (2026-12-22) |
 | Fija | + X | Para Specials de daño fijo |
-- Galeforce y los demás Specials de "después del combate": en el mapa (`mapa.md`).
+- Galeforce y los demás Specials de "después del combate": `mapa.md` §10.
 
 ### Specials de área (Blazing / Rising / Growing…)
 - Se activan **antes del combate que inicia la unidad**, si el contador está en 0.
@@ -686,8 +693,12 @@ Special en `data/skills/specials.json`) se escriben así:
   curación no pasa de los HP máximos.
 - Es **daño fuera de combate**: nunca deja a una unidad en 0 HP (como mucho,
   en 1). Confirmado en las páginas "Fury" y "Poison Strike" de la wiki.
-- Solo actúan las skills de una unidad que **sobrevive** al combate, salvo que el
-  texto diga lo contrario (Fire Emblem: `evenIfDefeated`).
+- Solo actúan las skills de una unidad que **sobrevive** al combate. Las partidas reales lo confirman para lo que se deja al rival y
+  a los que tiene cerca (Smoke, Seal). **La excepción es lo que un Special reparte entre los aliados** "si se activó"
+  (`evenIfDefeated`): lo dicen los textos de Fire Emblem, Hero's Blood, Shining Emblem, Chivalric Aura, Holy Knight Aura y II, Gifted Magic II, Sacred Wind y
+  Righteous Wind, y se ve en el juego con Ascendant King, que no lo dice: Alfonse cae y sus cuatro aliados reciben Great Talent +4
+  (`trailers.json`, "edelgard-alfonse"). Por la misma regla, también True Bane, Makings of a King, Crusader's Heir y Holy Knight Glow.
+  `TODO(verificar)`: si lo que un Special deja a los **rivales** (Great Aether, Holy Panic…) también llega cuando cae quien lo lleva; ahora, no.
 - Fury actúa aunque la unidad no haya atacado (p. ej. un tomo atacado a
   distancia 1 sin Close Counter). Poison Strike solo si la unidad inició.
 - Implementado en `src/engine/battle.ts` (paso 5 de `runBattle`).
@@ -807,6 +818,8 @@ este no cambia la ficha, solo da bonus **durante el combate**.
   combate, antes que las skills. Confirmado en el juego: con una
   pareja a S+ y el ramo de Sharena, +4/+4/+2/+2 en todos sus combates.
 
+- **Queensblade y Breezy Spear** desactivan «support effects» de las dos unidades: en ese combate nadie tiene los stats de
+  esta tabla ni los del ramo (efecto `disable-support`). El Summoner Support, que va en la ficha, se queda.
 - Solo cuenta si las dos unidades son del jugador.
 - Hay skills que usan al compañero de apoyo (por ejemplo, el estado Bonded de
   algunos Specials). Se documentan con cada skill.

@@ -65,6 +65,8 @@ export const turnN = (n) => withPct({ turn: true }, times(n));
 export const moved = (n) => withPct({ spacesMoved: true }, times(n));
 export const distN = (n) => withPct({ combatDistance: true }, times(n));
 export const maxHp = (percent, who = 'unit') => withPct({ maxHp: true, who }, percent);
+/** "Max HP before entering battle": sin los que dan los legendarios de la temporada. */
+export const maxHpBattle = (percent, who = 'unit') => withPct({ maxHp: true, who, moment: 'battle' }, percent);
 /** HP / contador de Special al empezar el combate (sin Special, 0). */
 export const hpNow = (percent, who = 'unit') => withPct({ hp: 'start', who }, percent);
 /** percent % de su % de HP al empezar el combate (75 % de HP × 50 % = 37). */
@@ -192,6 +194,8 @@ export const nullNoCounter = { type: 'neutralize-counter-prevention' };
 /** También los que impiden contraatacar al rival. */
 export const nullFoeNoCounter = { type: 'neutralize-counter-prevention', of: 'foe' };
 export const noTerrain = { type: 'disable-terrain' };
+/** "Disables support effects": sin los stats de Ally Support de nadie. En un bloque sin condición. */
+export const noSupport = { type: 'disable-support' };
 export const charge = (on = 'all-attacks') => ({ type: 'special-charge', target: 'unit', amount: 1, on });
 export const guard = (on = 'all-attacks') => ({ type: 'special-charge', target: 'foe', amount: -1, on });
 export const chargeSelfMinus = (on = 'all-attacks') => ({ type: 'special-charge', target: 'unit', amount: -1, on });
@@ -303,6 +307,8 @@ export const once = { combatLimit: 'turn' };
 export const rest = { combatLimit: 'rest' };
 /** Una vez por partida. */
 export const oncePerMap = { combatLimit: 'map' };
+/** "In up to 2 combat instances per turn", a medias con las demás skills que cambian así el triángulo. */
+export const twiceTriangle = { combatLimit: 'triangle' };
 
 function block(when, aura, args) {
   const items = args.flat(Infinity);
@@ -397,7 +403,7 @@ export const gt = (stats, amount, max, target = 'unit', margin, ownerMax) => cle
 /** neut('bonus', objetivo, { count: 2 }): los dos primeros; { only: 'statuses' | 'stats' }. */
 export const neut = (kind, target = 'unit', o = {}) => clean({ type: 'neutralize-effects', target, kind, ...o });
 /** Otra acción: again(), again({ times: 2 }), again({ target: 'ally' }), again({ priority: true }); again({ apart: true }) = sus veces, aparte de las de la otra de esa skill. */
-export const again = (o = {}) => (typeof o !== 'object' || o.who) ? fail('a quién va en again({ target: … })') : clean({ type: 'another-action', target: o.target ?? 'unit', times: o.times, rest: o.rest, team: o.team, priority: o.priority, alsoSpent: o.alsoSpent, apart: o.apart });
+export const again = (o = {}) => (typeof o !== 'object' || o.who) ? fail('a quién va en again({ target: … })') : clean({ type: 'another-action', target: o.target ?? 'unit', times: o.times, rest: o.rest, team: o.team, priority: o.priority, alsoSpent: o.alsoSpent, apart: o.apart, slows: o.slows });
 export const renewCanto = (target = 'unit') => ({ type: 'renew-canto', target });
 /**
  * vein('flame', { within: 2 }, 1); también { from: 2, within: 2 }, { within: 2, around: 'target' } en P,

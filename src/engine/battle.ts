@@ -38,13 +38,14 @@ import type {
   SkillData,
   SkillSlot,
   SpecialSkillData,
+  StatKey,
   Stats,
   StatusData,
   UnitBuild,
   UnitData,
   WeaponSkillData,
 } from './types';
-import { SKILL_SLOTS } from './types';
+import { SKILL_SLOTS, STAT_KEYS } from './types';
 import { isEffectiveAgainst, weaponTypeInfo } from './weapons';
 
 export interface BattleUnit {
@@ -129,6 +130,8 @@ export interface BattleSideResult {
   readonly specialCountStart: number | null;
   /** Contador al terminar, con los cambios de después del combate. */
   readonly specialCountEnd: number | null;
+  /** Su Special, de los que actúan después del combate, está cargado al terminar este (Galeforce). */
+  readonly specialAfterCombat?: true;
   /** Estados que le dejaron después del combate (ids de data/statuses.json). */
   readonly statusesAfterCombat: readonly string[];
   /** Estados que le quitaron después del combate. */
@@ -234,6 +237,8 @@ interface PreparedSide {
   readonly special: SpecialSkillData | undefined;
   readonly assist: AssistSkillData | undefined;
   readonly visible: Stats;
+  /** La ficha sin los stats de los legendarios de la temporada: "al empezar la batalla". */
+  readonly atBattleStart: Stats;
   readonly before: CombatStats;
   readonly beforeParts: BeforeCombatStats;
   /** Panic activo fuera del combate (ya aplicado en before). */
@@ -276,6 +281,10 @@ function prepare(unitInput: BattleUnit, label: string): PreparedSide {
   // Con Panic, los bonus cuentan como penalizaciones (estados.md §5). Las
   // penalizaciones no bajan un stat de 0.
   const panic = panicOutsideCombat(input.statuses);
+  // "Al empezar la batalla" no cuenta lo que se recibe al desplegarse (Legendary Effects…): visto en el juego
+  // con los HP de S/R Far Resound. TODO(verificar): si tampoco cuentan los stats de Pair Up (aquí, sí cuentan).
+  const blessing = input.build.blessingBonus ?? {};
+  const atBattleStart = Object.fromEntries(STAT_KEYS.map((k) => [k, visible[k] - (blessing[k] ?? 0)])) as Record<StatKey, number>;
   const own = (k: CombatStatKey) => visible[k] + (k === 'atk' ? transformed.atk : 0);
   const talent = (k: CombatStatKey) =>
     Math.max(own(k), Math.min(STAT_LIMIT, own(k) + (input.greatTalent?.[k] ?? 0)));
@@ -305,6 +314,7 @@ function prepare(unitInput: BattleUnit, label: string): PreparedSide {
     special,
     assist: input.skills.find((s): s is AssistSkillData => s.slot === 'assist'),
     visible,
+    atBattleStart,
     before: { atk: stat('atk'), spd: stat('spd'), def: stat('def'), res: stat('res') },
     beforeParts,
     panic,
@@ -397,11 +407,14 @@ function beforeCombat(attackerInput: BattleUnit, defenderInput: BattleUnit, rule
   // los que empiezan a calcular) y el Special de área.
   // TODO(verificar): si cuenta como bonus de combate para skills que lo anulan.
   const aRange1 = withRange1Bonus(a, aRange, dRange, rules);
-  const aStart = withAllySupport(aRange1, a);
+  // Queensblade y Breezy Spear desactivan el apoyo de las dos.
+  const noSupport = [a, d].some((p) => p.input.skills.some((s) => s.effects.some((b) => b.when === 'during-combat' && b.then.some((e) => e.type === 'disable-support'))));
+  const supported = (stats: CombatStats, p: PreparedSide) => (noSupport ? stats : withAllySupport(stats, p));
+  const aStart = supported(aRange1, a);
   // El Special de área va antes del combate: contra él vale el +7 del modo (summoner-duels.md §1), pero no
   // Ally Support, que es un bonus de durante el combate (combate.md §10).
   const dArea = withRange1Bonus(d, dRange, aRange, rules);
-  const dStart = withAllySupport(dArea, d);
+  const dStart = supported(dArea, d);
   const partner = (p: PreparedSide) => p.input.situation?.allies?.find((u) => u.allySupport)?.id;
   const rulesOf = {
     attacker: [...ruleChanges(a.before, aRange1, 'range-1', 'attacker'), ...ruleChanges(aRange1, aStart, 'ally-support', 'attacker', partner(a))],
@@ -420,7 +433,8 @@ function beforeCombat(attackerInput: BattleUnit, defenderInput: BattleUnit, rule
     mythic: p.input.unit.mythic !== undefined,
     dragonflowers: p.input.build.dragonflowers,
     ...(p.input.greatTalent ? { greatTalent: p.input.greatTalent } : {}),
-    battleStats: p.visible,
+    battleStats: p.atBattleStart,
+    battleMaxHp: p.atBattleStart.hp,
     panicApplied: p.panic,
     ...(p.assist ? { assist: p.assist.assistKind } : {}),
     ...(p.special && p.maxCooldown !== null
@@ -456,6 +470,9 @@ function beforeCombat(attackerInput: BattleUnit, defenderInput: BattleUnit, rule
   // del área y los stats de fuera del combate). Algunas skills bajan antes el
   // contador (Sacred Ambition): puede que así llegue a estar listo.
   const cadenza = a.input.situation?.flags?.includes('cadenza') ?? false;
+  const usesStyle = (which: 'still' | 'anyArmor') =>
+    (a.input.situation?.flags?.includes('style') ?? false) &&
+    a.input.skills.some((s) => s.effects.some((b) => b.when === 'always' && b.then.some((p) => p.type === 'style' && p[which])));
   const counterRanges =
     rules.distance === undefined
       ? {}
@@ -465,6 +482,7 @@ function beforeCombat(attackerInput: BattleUnit, defenderInput: BattleUnit, rule
             distance: rules.distance,
             cadenza,
             defenderArmored: d.input.unit.moveType === 'armored',
+            anyArmor: usesStyle('anyArmor'),
           }),
           spacesApart: rules.distance,
         };
@@ -480,11 +498,8 @@ function beforeCombat(attackerInput: BattleUnit, defenderInput: BattleUnit, rule
   // En un combate de Cadenza no se activan los Specials de área, ni con los Styles que atacan de lejos sin
   // moverse (Emblem Lyn, Blessed Bow…): lo dice su texto. El de los que solo cambian el alcance no lo dice.
   // TODO(verificar): que con esos (Bolt Axe, Alcance 2…) sí se active.
-  const style =
-    (a.input.situation?.flags?.includes('style') ?? false) &&
-    a.input.skills.some((s) => s.effects.some((b) => b.when === 'always' && b.then.some((p) => p.type === 'style' && p.still)));
   const area =
-    cadenza || style
+    cadenza || usesStyle('still')
       ? null
       : resolveBeforeCombatSpecial(
           { weaponType: aWeaponType, stats: a.before, ...specialState(a, countBeforeArea) },
@@ -622,13 +637,13 @@ export function runBattle(attackerInput: BattleUnit, defenderInput: BattleUnit, 
     const heal = (r.healingPrevented.after ? 0 : changes.heal) + changes.sureHeal;
     return applyAfterCombat(hpAfter, p.visible.hp, heal - damage);
   };
-  const collect = (r: ResolvedSkills, holderIsAttacker: boolean) => {
+  const outcomeOf = (holderIsAttacker: boolean) => {
     const attacked = (side: 'attacker' | 'defender') => combat.strikes.some((s) => s.side === side);
     const belowMax = (p: PreparedSide, count: number | null) =>
       p.maxCooldown === null || count === null ? null : p.maxCooldown - count;
     const aBelow = belowMax(a, combat.attacker.specialCount);
     const dBelow = belowMax(d, combat.defender.specialCount);
-    const outcome = {
+    return {
       unitSpecialBelowMax: holderIsAttacker ? aBelow : dBelow,
       foeSpecialBelowMax: holderIsAttacker ? dBelow : aBelow,
       unitAttacked: attacked(holderIsAttacker ? 'attacker' : 'defender'),
@@ -640,18 +655,23 @@ export function runBattle(attackerInput: BattleUnit, defenderInput: BattleUnit, 
       unitHpPercent: holderIsAttacker ? aHpPercent : dHpPercent,
       foeHpPercent: holderIsAttacker ? dHpPercent : aHpPercent,
     };
+  };
+  const collect = (r: ResolvedSkills, holderIsAttacker: boolean) => {
+    const outcome = outcomeOf(holderIsAttacker);
     const from = holderIsAttacker ? 'attacker' : 'defender';
     const alive = combat[from].hpAfter > 0;
     const pending = r.afterCombatPending.filter((b) => b.check(outcome));
     after[from].uses.push(...r.uses, ...(alive ? pending.flatMap((b) => b.use ?? []) : []), ...(outcome.unitSurvived ? r.surviveUses : []), ...(outcome.unitSpecialTriggered ? r.triggerUses : []), ...(outcome.foeAttacked ? r.attackedUses : []));
-    const effects = [
-      ...r.afterCombat.map((e, i) => ({ e, by: r.sources.afterCombat[i] })),
-      ...pending.flatMap((b) => b.effects.map((e) => ({ e, by: b.from }))),
-    ];
+    settle([...r.afterCombat.map((e, i) => ({ e, by: r.sources.afterCombat[i] })), ...pending.flatMap((b) => b.effects.map((e) => ({ e, by: b.from })))], holderIsAttacker);
+  };
+  const settle = (effects: readonly { readonly e: ResolvedAfterCombatEffect; readonly by: EffectOrigin | undefined }[], holderIsAttacker: boolean) => {
+    const from = holderIsAttacker ? 'attacker' : 'defender';
+    const alive = combat[from].hpAfter > 0;
     for (const { e, by } of effects) {
       if (isAfterCombatMapEffect(e)) {
-        // Quien cayó: Share Spoils da la otra acción al rival, y Blazing Lion aún pone su Divine Vein.
-        if (alive || (e.type === 'another-action' && e.target === 'foe') || (e.type === 'divine-vein' && e.evenIfDefeated)) mapEffects.push({ from, effect: e });
+        // Quien cayó: Share Spoils da la otra acción al rival, Blazing Lion aún pone su Divine Vein y Ascendant King reparte su Great Talent.
+        const always = e.type === 'divine-vein' ? e.evenIfDefeated : 'target' in e && typeof e.target === 'object' && e.target.evenIfDefeated;
+        if (alive || always || (e.type === 'another-action' && e.target === 'foe')) mapEffects.push({ from, effect: e });
         continue;
       }
       // Quien cayó solo deja lo que llega a los demás "aunque la unidad caiga".
@@ -720,6 +740,16 @@ export function runBattle(attackerInput: BattleUnit, defenderInput: BattleUnit, 
     }
   }
 
+  // Galeforce y los que son como él: después de los demás cambios del contador, si está a 0 (wiki, "Galeforce notes").
+  const late = a.special?.special.trigger === 'after-combat' && combat.attacker.hpAfter > 0 ? a.special.id : null;
+  const charged = late !== null && combat.attacker.specialCount !== null && combat.attacker.specialCount + after.attacker.count <= 0;
+  if (charged) {
+    const before = outcomeOf(true);
+    const own = ra.afterCombatPending.filter((b) => !b.isStatus && b.source === late && !b.check(before) && b.check({ ...before, unitSpecialTriggered: true }));
+    after.attacker.uses.push(...own.flatMap((b) => b.use ?? []));
+    settle(own.flatMap((b) => b.effects.map((e) => ({ e, by: b.from }))), true);
+  }
+
   const side = (
     p: PreparedSide,
     r: ResolvedSkills,
@@ -731,8 +761,7 @@ export function runBattle(attackerInput: BattleUnit, defenderInput: BattleUnit, 
   ): BattleSideResult => {
     const max = p.maxCooldown;
     let count = countEnd === null || max === null || hpAfter === 0 ? countEnd : Math.min(max, Math.max(0, countEnd + changes.count));
-    // Galeforce: después de los demás cambios del contador (wiki, "Galeforce notes").
-    if (p === a && hpAfter > 0 && count === 0 && p.special?.special.trigger === 'after-combat') count = max;
+    if (p === a && charged) count = max;
     return {
       visibleStats: p.visible,
       statsBeforeCombat: p.before,
@@ -750,6 +779,7 @@ export function runBattle(attackerInput: BattleUnit, defenderInput: BattleUnit, 
       specialMaxCooldown: max,
       specialCountStart: countStart,
       specialCountEnd: count,
+      ...(p === a && charged ? { specialAfterCombat: true as const } : {}),
       statusesAfterCombat: hpAfter === 0 ? [] : changes.statuses,
       statusesRemoved: changes.removed,
       bonusesAfterCombat: hpAfter === 0 ? {} : changes.bonuses,

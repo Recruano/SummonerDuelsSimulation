@@ -325,7 +325,7 @@ los de quien lleva el aura.
 - **Valor negativo**: un bonus calculado que da menos de 0 no resta (se
   queda en 0), salvo que la skill lo diga.
 - **Bonus y penalizaciones neutralizados no existen** para estos términos
-  (§5): con Lull Atk/Spd, el Bonus Doubler del rival no ve sus bonus de Atk
+  (§5; visto en el juego con D Bonus Doubler y Fringe Bonus, que sí ven los de sus aliados: `trailers.json`, "alfador-machyua"): con Lull Atk/Spd, el Bonus Doubler del rival no ve sus bonus de Atk
   y Spd (ejemplo de la wiki con Dull Close).
 - Ejemplos con datos: Shackle (= 4 + nº de efectos Penalty, máx. 8),
   Liberate (= 4 + nº de efectos Bonus, máx. 8), Discord (= 2 + aliados a 2

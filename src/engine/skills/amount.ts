@@ -263,7 +263,7 @@ function rawTermValue(term: AmountTerm, ctx: ConditionContext): number {
   if ('turn' in term) return ctx.turn ?? 1;
   if ('spacesMoved' in term) return ctx.spacesMoved ?? 0;
   if ('combatDistance' in term) return ctx.distance ?? 1;
-  if ('maxHp' in term) return who(term.who).maxHp;
+  if ('maxHp' in term) return (term.moment === 'battle' ? who(term.who).battleMaxHp : undefined) ?? who(term.who).maxHp;
   if ('hp' in term) return term.who === 'owner' && ctx.owner ? (ctx.owner.nearby?.hp ?? 0) : who(term.who).hp;
   if ('allyHp' in term) {
     const hps = (ctx.unit.situation?.allies ?? []).flatMap((u) => u.hp ?? []).sort((a, b) => a - b);

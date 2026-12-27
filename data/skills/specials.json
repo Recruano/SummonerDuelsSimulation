@@ -2739,7 +2739,8 @@
             "type": "inflict-status",
             "target": {
               "who": "allies",
-              "around": "unit"
+              "around": "unit",
+              "evenIfDefeated": true
             },
             "status": "mobility-increased"
           },
@@ -2747,7 +2748,8 @@
             "type": "remove-status",
             "target": {
               "who": "allies",
-              "around": "unit"
+              "around": "unit",
+              "evenIfDefeated": true
             },
             "status": "stall"
           }

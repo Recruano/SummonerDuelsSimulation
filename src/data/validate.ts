@@ -405,8 +405,9 @@ function checkAmountTerm(c: Checker, term: unknown, path: string): void {
     c.onlyKeys(term, [key, 'percent'], path);
     c.oneOf(term[key], [true], `${path}.${key}`);
   } else if ('maxHp' in term) {
-    c.onlyKeys(term, ['maxHp', 'who', 'percent'], path);
+    c.onlyKeys(term, ['maxHp', 'who', 'moment', 'percent'], path);
     c.oneOf(term.maxHp, [true], `${path}.maxHp`);
+    if (term.moment !== undefined) c.oneOf(term.moment, ['battle'], `${path}.moment`);
     c.oneOf(term.who, WHO, `${path}.who`);
   } else if ('hp' in term || 'hpPercent' in term || 'specialCount' in term) {
     const key = 'hp' in term ? 'hp' : 'hpPercent' in term ? 'hpPercent' : 'specialCount';
@@ -720,6 +721,7 @@ function checkCombatEffect(c: Checker, effect: unknown, path: string): void {
     case 'staff-full-damage':
     case 'nullify-out-of-combat-damage':
     case 'disable-terrain':
+    case 'disable-support':
     case 'nullify-damage-after-miracle':
     case 'triangle-stage':
     case 'defensive-special-twice':
@@ -1228,9 +1230,9 @@ function checkMapOnlyEffect(c: Checker, e: Obj, path: string): void {
       if (e.count !== undefined && e.only !== undefined) c.error(`${path}.only`, 'con count ya no cuentan los de stats');
       break;
     case 'another-action':
-      c.onlyKeys(e, ['type', 'target', 'times', 'rest', 'team', 'priority', 'alsoSpent', 'apart'], path);
+      c.onlyKeys(e, ['type', 'target', 'times', 'rest', 'team', 'priority', 'alsoSpent', 'apart', 'slows'], path);
       if (e.times !== undefined) c.int(e.times, `${path}.times`, 2, 9);
-      for (const k of ['rest', 'team', 'priority', 'alsoSpent', 'apart']) if (e[k] !== undefined) c.oneOf(e[k], k === 'alsoSpent' ? [true, 'unless-own'] : [true], `${path}.${k}`);
+      for (const k of ['rest', 'team', 'priority', 'alsoSpent', 'apart', 'slows']) if (e[k] !== undefined) c.oneOf(e[k], k === 'alsoSpent' ? [true, 'unless-own'] : [true], `${path}.${k}`);
       break;
     case 'end-action':
       c.onlyKeys(e, ['type', 'target', 'orStatus'], path);
@@ -1517,14 +1519,14 @@ function checkMapProperty(c: Checker, e: unknown, path: string): void {
       c.int(e.within, `${path}.within`, 0, 5);
       break;
     case 'style':
-      c.onlyKeys(e, ['type', 'name', 'from', 'to', 'fromTurn', 'rest', 'usesUp', 'yields', 'sharesUses', 'rowsColumns', 'still', 'alone', 'assist', 'restsIfGives'], path);
+      c.onlyKeys(e, ['type', 'name', 'from', 'to', 'fromTurn', 'rest', 'usesUp', 'yields', 'sharesUses', 'rowsColumns', 'still', 'alone', 'anyArmor', 'assist', 'restsIfGives'], path);
       c.string(e, 'name', path);
       if (e.restsIfGives !== undefined && !(typeof e.rest === 'number' && e.rest > 0)) c.error(`${path}.restsIfGives`, 'va con rest');
       if ((e.from === undefined) !== (e.to === undefined)) c.error(path, 'from y to van juntos');
       ints(['from', 'to', 'fromTurn', 'sharesUses'], 1, 9);
       ints(['rest'], 0, 9);
       if (e.usesUp !== undefined) c.id(e, 'usesUp', path);
-      flags(['yields', 'still', 'alone', 'assist', 'restsIfGives']);
+      flags(['yields', 'still', 'alone', 'anyArmor', 'assist', 'restsIfGives']);
       if (e.rowsColumns !== undefined) c.oneOf(e.rowsColumns, [1, 3, 5, 7], `${path}.rowsColumns`);
       break;
     case 'assist-range':
@@ -1596,11 +1598,14 @@ function checkEffectBlocks(c: Checker, blocks: unknown, path: string): void {
       return;
     }
     c.onlyKeys(block, ['when', 'aura', 'if', 'limit', 'teamLimit', 'then'], p);
-    if (block.limit !== undefined) c.oneOf(block.limit, ['turn', 'rest', 'map'], `${p}.limit`);
+    if (block.limit !== undefined) c.oneOf(block.limit, ['turn', 'rest', 'map', 'triangle'], `${p}.limit`);
     if (block.teamLimit !== undefined && (block.teamLimit !== true || block.limit === undefined || block.when !== 'during-combat')) c.error(`${p}.teamLimit`, 'solo true, con limit y en during-combat');
     if (block.aura !== undefined) checkAura(c, block.aura, `${p}.aura`);
     if (block.if !== undefined) checkCondition(c, block.if, `${p}.if`);
     if (block.when === 'during-combat') {
+      if ((block.if !== undefined || block.aura !== undefined) && Array.isArray(block.then) && block.then.some((e) => isObj(e) && e.type === 'disable-support')) {
+        c.error(`${p}.then`, 'disable-support va en un bloque sin condición ni aura');
+      }
       if (hasOutcomeCondition(block.if)) {
         c.error(`${p}.if`, 'special-triggered, survived y attacked solo se pueden usar en bloques after-combat');
       }

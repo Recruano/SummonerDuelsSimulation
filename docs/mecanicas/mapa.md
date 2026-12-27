@@ -235,6 +235,19 @@ el juego). Los pasos son:
   Copiarlos sí se puede, y también lo que pasa en el combate o después. `TODO(verificar)`: que Sun Sword, que los convierte en
   penalizaciones, siga valiendo.
 
+**En los modos con fases separadas** (Arena, Aether Raids…) cada equipo tiene su inicio de turno. Solo lo usa la calculadora, con
+«Start player phase» y «Start enemy phase» (`src/ui/calculator/phases.ts`):
+
+- **"Al empezar el turno" es solo al empezar la fase propia**; "al inicio de la fase del jugador o enemiga", en las dos. Lo dicen los
+  textos del juego: once skills actúan "al empezar el turno, y al empezar la fase enemiga (excepto en Summoner Duels)" (Quicken
+  Null, Blue Lion Reign…). Las bestias se transforman al empezar su fase.
+- **Los bonus duran hasta que vuelve a empezar la fase de quien los tiene, y las penalizaciones, hasta que actúa** (páginas
+  "Bonuses", "Penalties" y "Status effects"; la guía oficial de estados dice lo mismo de las penalizaciones). Por eso, desde el turno 2, el enemigo conserva
+  en la fase del jugador lo que recibió en la suya; en el turno 1 no ha tenido ninguna. Comprobado con
+  combates de arena del juego.
+- **"Al empezar la fase enemiga"** (Piercing Glare, Veteran's Axe…) es la fase del otro equipo: actúa en quien va a ser atacado.
+- Lo que solo pasa al defender en Aether Raids (transformarse en la primera fase enemiga, Divine Veins) no está.
+
 ### Los demás momentos
 
 - **Alcance de una asistencia**: 1 casilla, salvo las que dicen otro (`assist-range`: 2 en Physic, Ice Lock, Guardian y
@@ -317,8 +330,8 @@ el juego). Los pasos son:
 - **Guiar "al activarse Canto"**: solo entonces, y sin límite de distancia.
 - **Pathfinder**: los aliados pasan por la casilla de quien lo tiene sin gastar movimiento. **Schism** lo anula.
 - **Leap** (Brio y Black Eagle Claw; página "Leap"): la unidad pasa por encima de una casilla que solo pisan los voladores (agua,
-  montaña), sin quedarse en ella y sin cruzar dos seguidas. No vale con muros ni con hielo. `TODO(verificar)`: que cueste 1, como a un
-  volador, y que la caballería cruce así un bosque.
+  montaña), sin quedarse en ella y sin cruzar dos seguidas. No vale con muros ni con hielo. Entrar en ella cuesta 1, como a un volador, y salir,
+  lo de siempre: visto en el juego con Edelgard y dos montañas (`trailers.json`, `moves`). `TODO(verificar)`: que la caballería cruce así un bosque.
 - **Comprobado**: 24 movimientos reales salen iguales, 4 de ellos con Bulwark o Air Orders.
 
 ## 10. Canto, otra acción, Cadenza y Styles
@@ -351,6 +364,15 @@ el juego). Los pasos son:
   Share Spoils+ → las que tienen prioridad → las de skills → la del Special (Galeforce) → las de "después
   de Canto" (Light Eternal, Perform). Las que no se usaron siguen disponibles, salvo las que dicen que
   se gastan igual.
+- **Specials que actúan después del combate** (Galeforce, Galeforce Mist, los dos Njörun's Zeal y Requiem Dance; plantilla "Galeforce notes",
+  leída el 2026-12-27). Se activan si, después de un combate que inició la unidad, su contador está a 0, contando ya lo que lo cambia tras el combate
+  (Prof's Guidance, Pulse Smog…). **El contador solo vuelve al máximo si la acción la da el Special**: si la da antes otra skill, o ya se usó en ese turno,
+  sigue a 0 y sirve en el combate siguiente. Requiem Dance igual, si hay un solo aliado con más HP al que dársela. No cuentan como "se activó antes o
+  durante el combate". La Gravity de Njörun's Zeal y la de Requiem Dance (al aliado) llegan con esa acción (`slows`).
+  **Visto en el juego** con Njörun's Zeal (video oficial de Leif: Unifier of Thracia, https://www.youtube.com/watch?v=BalXKRYXWO4, 1:57 a 2:25): acaba el combate con el
+  contador a 0, llega el daño de después, puede volver a actuar, el contador está otra vez en 3 y solo mueve 1 casilla. **Y con Galeforce** (tráiler de Nerþuz: God of the Land,
+  https://www.youtube.com/watch?v=A1q-_WVkTLw, 0:24 a 1:17): la segunda vez que llega a 0 en el turno no recibe otra acción, el contador se queda en 0 y le sale su Canto.
+  `TODO(verificar)`: que tampoco valgan para otras skills que dicen "si activó su Special" después del combate.
 - **Perform**: después de actuar, si ningún otro efecto le dio ya otra acción. Se quita de todo su
   equipo.
 
@@ -373,8 +395,8 @@ el juego). Los pasos son:
   descansa. Sin movimientos de después del combate. El Special de área solo lo impiden los que atacan de lejos sin moverse
   (`combate.md` §8).
 - **Emblem Lyn**: solo con alcance 2 y desde el turno 2; a 5 casillas o menos, en sus 3 filas o 3 columnas, sin
-  moverse antes, y descansa 2 turnos (el del uso cuenta: del 2 al 4). A su Canto (Rem.) no le queda movimiento. `TODO(verificar)`: si también
-  deja sin movimiento los demás Canto.
+  moverse antes, y descansa 2 turnos (el del uso cuenta: del 2 al 4). A su Canto (Rem.) no le queda movimiento; los demás Canto no cambian (visto en el juego
+  con Yours to Climb y un Canto por distancia: `trailers.json`, "azura-canto-2").
 - **Styles de asistencia**: se eligen al asistir, no al atacar.
   - **Yours to Climb**: su asistencia llega a 5 casillas, dentro de sus 3 filas o 3 columnas, si la unidad no se mueve. Una vez por turno, sin
     descanso. A su Canto (Rem.) no le queda movimiento.

@@ -619,7 +619,7 @@ export function simulateCombat(input: CombatInput): CombatResult {
               const context = {
                 baseDamage,
                 unitStats: s.stats,
-                foeMitigation: mitigation,
+                foeMitigation: defense,
                 unitMaxHp: s.maxHp,
                 unitHp: source.hp,
                 foeStats: t.stats,
@@ -667,9 +667,9 @@ export function simulateCombat(input: CombatInput): CombatResult {
     if (fromReduction.length > 0) {
       // TODO(verificar): con varios efectos de este tipo se toma el mayor
       // valor de cada golpe ("only highest value applied" en sus descripciones).
-      // Sobrevivir con 1 HP también cuenta como daño reducido: todo el del rival menos 1 (wiki,
-      // DamageBoostFromDamageReduction: 45 de daño → 44).
-      const reduced = hit.beforeReductions - (survived || miracle ? Math.min(1, hit.damage) : hit.damage);
+      // Sobrevivir con 1 HP también cuenta como daño reducido: el del rival menos los HP que se pierden de verdad.
+      // Visto en el juego: 119 contra 40 HP le quita 39, y con Reflex vuelven 80. La wiki dice "todo menos 1", 118.
+      const reduced = hit.beforeReductions - (survived || miracle ? target.hp - 1 : hit.damage);
       const values = fromReduction.map((e) => ({
         ...e.by,
         amount: Math.max(e.min ?? 0, e.percent !== undefined ? Math.floor((hit.beforeReductions * e.percent) / 100) : reduced),

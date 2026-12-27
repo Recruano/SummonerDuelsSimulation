@@ -149,7 +149,7 @@ breath; "mágico" ("magic") = solo tomos, `families: ['tome']`: los textos dicen
   `bonusOf('atk', 'owner')` leen a quien la lleva.
 - `cd(2)` = cooldown máximo de su Special × 2; `cd(1, 'foe')` · `turnN(1)` ·
   `moved(2)` = casillas entre inicio y final de quien inició × 2 · `distN(2)` ·
-  `maxHp(20)` = 20 % de sus HP máximos; `maxHp(20, 'foe')` · `hpNow(50)` = 50 % de sus HP al empezar el combate
+  `maxHp(20)` = 20 % de sus HP máximos; `maxHp(20, 'foe')`; `maxHpBattle(20)`, si dice "max HP before entering battle" · `hpNow(50)` = 50 % de sus HP al empezar el combate
   ("HP máximos − HP actuales" = `A({ min: 0 }, maxHp(100), hpNow(-100))`) · `cdNow(1)` = su contador de Special al
   empezar el combate × 1 (`cd` es el máximo) · `hpNow(50, 'owner')`, `hpPct(100, 'owner')` = los de quien lleva el aura ·
   `nthAllyHp(2, 40)` = 40 % de los HP del segundo aliado con menos HP · `allyTop('atk', 3, { lessOwn: true })` = el mayor Atk de los aliados a 3 casillas
@@ -239,7 +239,7 @@ breath; "mágico" ("magic") = solo tomos, `families: ['tome']`: los textos dicen
 - Otros: `eff('flying')` y `noEff('flying')` (dados por un efecto, no por el
   arma) · `triangle(20)` · `cancelAffinity(3)` (`cancelAffinity(3, true)`, el estado: no anula la propia) · `nullAffinity` · `advantage` · `asColor('red')` = cuenta como roja en el triángulo (Styles) ·
   `stageUp` = un escalón mejor en el triángulo · `vulnerable()` = los golpes del rival son efectivos contra ella (`vulnerable('breath')`: solo si el rival es efectivo
-  contra dragones) · `noTerrain` = la casilla defensiva no cuenta para nadie · `wrathful` (bastón con daño normal) ·
+  contra dragones) · `noTerrain` = la casilla defensiva no cuenta para nadie · `noSupport` = "disables support effects", sin los stats de Ally Support de nadie (en un `C` sin condición) · `wrathful` (bastón con daño normal) ·
   `scaleFoeDmg(80)` = el rival hace el 80 % de su daño · `raisePotent(100)`, `raisePotent(100, { ifSpecialReady: true })` ("si su Special está listo o se activó en este combate") ·
   `noStaffFull` = anula que el rival calcule el daño de bastón como el de otras armas · `defSpecialTwice` = "unit's defensive Special triggers twice" (Shield Fighter) ·
   `repeatSpecialCuts` = "Special… that can only trigger once per combat can trigger up to twice" (los Twin Save); `unlimitedSpecialCuts` = "without limitation" (Fell Barrier) ·
@@ -308,7 +308,7 @@ Las condiciones y las cantidades son las de arriba; van primero, como en `C` y `
 - **Con `can`**: `canto(2)`, `canto('remaining', { plus: 1 })`, `canto('distance', { plus: 1, max: 4 })`,
   `mov(1)`, `pass`, `warp(mAllies(2), 1)` (junto a un aliado a 2 o menos), `guide(mAllies(2), 1)` (sus aliados, junto a
   ella), `obstruct(1, 2)`, `style('Nombre', { from: 2, to: 4, rest: 1 })`, `helpMove('swap')`, `helpRange(2)`,
-  `cantoAssist('sing')` (Sing/Dance con Canto; con `{ otherCanto: true }`, solo con el Canto de otra skill), `keepsAction(3)` (los rivales no acaban su acción), `style('Nombre', { alone: true })` (no sirve si otro aliado lo tiene),
+  `cantoAssist('sing')` (Sing/Dance con Canto; con `{ otherCanto: true }`, solo con el Canto de otra skill), `keepsAction(3)` (los rivales no acaban su acción), `style('Nombre', { alone: true })` (no sirve si otro aliado lo tiene), `style('Nombre', { anyArmor: true })` ("suffers a counterattack if foe is armored", sin decir el alcance),
   `style('Nombre', { assist: true, from: 1, to: 5, rowsColumns: 3, still: true, rest: 0 })` (Style para asistir; con `restsIfGives`, descansa
   solo si su skill dio otra acción), `leap`, `guardsBonuses(3)` (los rivales no les quitan los Bonus),
   `moreAgain('share-spoils-plus', 2)` (ese estado da otra acción dos veces por turno), `onlyThisAgain` (Emblem Edelgard), `movesFirst` (Quick Draw), `countsTwice` (Turmoil)…
@@ -494,6 +494,16 @@ Con varias opciones: `sp.stat('atk', 40, { if: adv, step: step('foe-attacks', 10
     (【Union】 y varios párrafos). Eso ya está en `data/statuses.json`: repetido en la skill, cuenta dos veces o actúa sin el estado.
     Un párrafo marcado `[¿explicación de 【X】?]` puede ser de las dos cosas: es de la skill si es el texto de un refinado o si 【X】 no dice eso.
     `tests/data/estados-repetidos.test.ts` avisa de los efectos iguales a los de un estado que la skill da; los que de verdad son suyos, en su lista.
+19. **Un bastón refinado** no tiene en la wiki un texto aparte para lo que comparten sus refinados: si el refinado cambia lo que hacía la base, hay que escribirlo en
+    `any`. Si no, actúan las dos cosas (pasó con Kia Staff).
+20. **"In up to 2 combat instances per turn"** al cambiar el triángulo = `twiceTriangle` en el bloque, con `combat-distance` ≤ 3; a 4 o más, otro bloque sin límite.
+21. **Specials de después del combate** (Galeforce): `trigger: 'after-combat'` y, en su bloque, la condición `special-triggered`; sin esa condición actúan aunque no
+    estén cargados. "Restricts movement to 1 space" a quien recibe la acción = `again({ slows: true })`.
+22. **"After combat, if unit's Special triggered, grants … to allies"** en un Special: a los aliados, con `evenIfDefeated: true`, lo diga o no el texto (`combate.md` §9). Si es a los
+    rivales, sin él.
+23. **Una condición que decide cambios de stats** ("if foe's Def ≤ unit's Def+5, inflicts penalty on foe's Atk/Spd…") mira los de antes del combate (`start`), lo diga o no el
+    texto. Y "first combat they initiate this turn **and** target foe's first combat initiated against them" pide las tres cosas: que ataque ella, su primer combate y el primero del
+    rival (`skills.md`).
 
 ## Ejemplo
 

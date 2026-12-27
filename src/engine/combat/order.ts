@@ -55,7 +55,8 @@ export function canCounterattack(input: CounterInput): boolean {
  * Alcances que contraatacan cuando la distancia no es el alcance del atacante
  * (combate.md §7; wiki, "Range: 2 Style" y "Cadenza"):
  * - Style de alcance: el rival con ese alcance; también los acorazados que
- *   tengan el alcance del arma del atacante.
+ *   tengan el alcance del arma del atacante. Con `anyArmor` (Fell Surge, Blessed Bow…), los acorazados de
+ *   cualquier alcance.
  * - Cadenza: el rival con el mismo alcance que el atacante o con el de la distancia.
  */
 export function counterRangesAt(input: {
@@ -63,7 +64,9 @@ export function counterRangesAt(input: {
   readonly distance: number;
   readonly cadenza: boolean;
   readonly defenderArmored: boolean;
+  readonly anyArmor?: boolean;
 }): readonly number[] {
+  if (input.anyArmor && input.defenderArmored) return [1, 2];
   if (input.cadenza) return [input.attackerRange, input.distance];
   if (input.distance === input.attackerRange) return [input.attackerRange];
   return input.defenderArmored ? [input.distance, input.attackerRange] : [input.distance];

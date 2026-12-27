@@ -41,8 +41,10 @@ export interface ConditionUnitView {
    * de combate (estados.md §4). Ausente = los mismos que stats.
    */
   readonly startStats?: Readonly<Record<CombatStatKey, number>>;
-  /** Stats al empezar la batalla: la ficha, sin Great Talent ni bonus del mapa. */
+  /** Stats al empezar la batalla: la ficha, sin Great Talent, bonus del mapa ni lo que dan los legendarios de la temporada. */
   readonly battleStats?: Readonly<Record<CombatStatKey, number>>;
+  /** Lo mismo con los HP máximos. */
+  readonly battleMaxHp?: number;
   /** Clase de su skill de asistencia, si lleva una. */
   readonly assist?: AssistKind | readonly AssistKind[];
   /** Su asistencia es exclusiva. */

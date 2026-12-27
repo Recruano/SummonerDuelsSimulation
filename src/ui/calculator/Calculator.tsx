@@ -16,12 +16,13 @@ import type { Lookups } from './explain';
 import { HideDescriptions } from './HideDescriptions';
 import { ResultView } from './ResultView';
 import { EmptySide, SidePanel } from './SidePanel';
+import { TURN_STARTS, type TurnStart } from './phases';
+import { gainsWithAlly, playCalc, turnGains } from './turnStart';
 import {
   CALC_ROLES,
   MAX_COMBAT_DISTANCE,
   MAX_SPACES_MOVED,
   ROLE_NAME,
-  computeBattle,
   emptyCalc,
   isReadyCalc,
   parseState,
@@ -36,7 +37,7 @@ import {
   type SideState,
 } from './model';
 import { errorText } from '../engineText';
-import { t } from '../i18n';
+import { t, table } from '../i18n';
 
 const STORAGE_KEY = 'feh-pvp-sim:calculadora';
 const OBSERVED_KEY = 'feh-pvp-sim:comparar';
@@ -98,7 +99,14 @@ export function Calculator({ ctx, sent, onTaken }: Props) {
   const unitOptions = useMemo(() => unitSearchOptions(ctx.game.units), [ctx]);
 
   const ready = isReadyCalc(state) ? state : null;
-  const outcome = useMemo(() => ready && computeBattle(ready, ctx), [ready, ctx]);
+  /** Si se empieza el turno, el combate lleva más de lo que hay escrito: lo que se ve y se copia sale de aquí. */
+  const played = useMemo(() => ready && playCalc(ready, ctx), [ready, ctx]);
+  const outcome = played?.outcome;
+  const turnStart = useMemo(() => {
+    if (!ready?.turnStart || !played?.outcome.ok) return null;
+    const of = (role: CalcRole) => ({ gains: turnGains(ready[role], played.state[role]), withAlly: gainsWithAlly(ready, played.state, role, ctx) });
+    return { attacker: of('attacker'), defender: of('defender') };
+  }, [ready, played, ctx]);
   const lookups: Lookups = {
     statusName: (id) => ctx.game.statusesById.get(id)?.name ?? id,
     skillName: (id) => ctx.game.skillsById.get(id)?.name ?? id,
@@ -151,6 +159,13 @@ export function Calculator({ ctx, sent, onTaken }: Props) {
               onChange={(v) => setState({ ...state, distance: v })}
             />
           </div>
+          <div class="turn-starts" role="group" aria-label={t('Bonuses and penalties at the start of the turn', 'Bonus y penalizaciones al empezar el turno')}>
+            {TURN_STARTS.map((start) => (
+              <button key={start} type="button" class="secondary" title={TURN_START_TITLE[start]} aria-pressed={state.turnStart === start} onClick={() => setState({ ...state, turnStart: state.turnStart === start ? null : start })}>
+                {TURN_START_NAME[start]}
+              </button>
+            ))}
+          </div>
         </section>
         <div class="setup-actions">
           <button
@@ -185,15 +200,15 @@ export function Calculator({ ctx, sent, onTaken }: Props) {
             const side = state[role];
             const onChange = (next: SideState) => setState({ ...state, [role]: next });
             const common = { role, onChange, ctx, unitOptions, heroes, place: placeOf(role) };
-            return side ? <SidePanel key={role} {...common} side={side} resolved={resolved[role]} /> : <EmptySide key={role} {...common} />;
+            return side ? <SidePanel key={role} {...common} side={side} resolved={resolved[role]} turnStart={turnStart?.[role] ?? null} /> : <EmptySide key={role} {...common} />;
           })}
         </div>
       </div>
 
-      {ready && outcome ? (
+      {played && outcome ? (
         <>
           <ResultView outcome={outcome} {...lookups} />
-          <ComparePanel ctx={ctx} state={ready} outcome={outcome} observed={observed} onChange={setObserved} />
+          <ComparePanel ctx={ctx} state={played.state} outcome={outcome} observed={observed} onChange={setObserved} />
         </>
       ) : (
         <p class="muted">{t('Choose both units to see the combat.', 'Elige las dos unidades para ver el combate.')}</p>
@@ -203,6 +218,24 @@ export function Calculator({ ctx, sent, onTaken }: Props) {
     </div>
   );
 }
+
+/** Los tres botones: otro toque en el que está puesto lo quita. */
+const TURN_START_NAME = table<TurnStart>(
+  { duel: 'Start turn (Summoner Duels)', player: 'Start player phase', enemy: 'Start enemy phase' },
+  { duel: 'Iniciar turno (Summoner Duels)', player: 'Iniciar fase jugador', enemy: 'Iniciar fase enemiga' },
+);
+const TURN_START_TITLE = table<TurnStart>(
+  {
+    duel: 'Both teams start their turn at the same time',
+    player: 'The player attacks. The defender only has what it got in its last enemy phase: nothing on turn 1',
+    enemy: 'The enemy attacks. The defender is the player’s, and keeps what it got in the player phase',
+  },
+  {
+    duel: 'Los dos equipos empiezan el turno a la vez',
+    player: 'Ataca el jugador. Quien defiende solo tiene lo que recibió en la fase enemiga anterior: en el turno 1, nada',
+    enemy: 'Ataca el enemigo. Quien defiende es del jugador, y conserva lo que recibió en la fase del jugador',
+  },
+);
 
 /** Si el resumen se queda en su sitio; si no, acompaña al bajar por la página. */
 const resultsPinned = setting('feh-pvp-sim:resumen-fijo', false);

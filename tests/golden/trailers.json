@@ -1,0 +1,664 @@
+{
+  "maps": {
+    "edelgard-leap": [
+      "xx...xxx",
+      "x.....xx",
+      "x.Mx.xxx",
+      ".....xxx",
+      "......xx",
+      "..MM..xx",
+      "......xx",
+      "xxxxxxxx",
+      "xxxxxxxx",
+      "xxxxxxxx"
+    ],
+    "azura-canto": [
+      "x....xxx",
+      "x.x.x.xx",
+      "x....xxx",
+      "x.....xx",
+      "x.x.x.xx",
+      "......xx",
+      "......xx",
+      "xxxxxxxx",
+      "xxxxxxxx",
+      "xxxxxxxx"
+    ]
+  },
+  "moves": [
+    {
+      "id": "edelgard-leap-1",
+      "video": "https://www.youtube.com/watch?v=K0fPPQmnDG4",
+      "minute": "3:04",
+      "what": "Leap: entrar en la montaña gasta 1 casilla y salir, otra; llega detrás de ella y no a los lados",
+      "map": "edelgard-leap",
+      "blue": [["edelgard-sharpest-claws", "7,3"], ["shea-guide-to-bounty", "6,5"], ["lyn-plains-wind", "6,6"], ["kurt-light-seekers", "7,6"]],
+      "red": [["alfonse-opening-miracle", "2,3"], ["baldr-new-years-elite", "1,3"], ["ash-divergent-brides", "1,4"], ["ike-full-tilt-merc", "2,5"], ["vali-god-of-vengeance", "2,6"]],
+      "unit": "blue-0",
+      "reach": ["4,3", "5,2", "5,3", "5,4", "6,1", "6,2", "7,1", "7,2", "7,4", "7,5"]
+    },
+    {
+      "id": "edelgard-leap-2",
+      "video": "https://www.youtube.com/watch?v=K0fPPQmnDG4",
+      "minute": "4:01",
+      "what": "en su otra acción, con las dos montañas a los lados",
+      "map": "edelgard-leap",
+      "blue": [["edelgard-sharpest-claws", "7,3", "4,3"], ["shea-guide-to-bounty", "6,5"], ["lyn-plains-wind", "6,6"], ["kurt-light-seekers", "7,6"]],
+      "red": [["ash-divergent-brides", "1,4"], ["ike-full-tilt-merc", "2,5"], ["vali-god-of-vengeance", "2,6"]],
+      "unit": "blue-0",
+      "reach": ["1,3", "2,2", "2,3", "2,4", "3,2", "3,5", "4,1", "4,2", "4,4", "4,5", "5,1", "5,2", "5,3", "5,4", "5,5", "6,2", "7,3"]
+    },
+    {
+      "id": "azura-canto-1",
+      "video": "https://www.youtube.com/watch?v=Y-VN4XP5SkU",
+      "minute": "2:35",
+      "what": "Yours to Climb a quien está al lado y Canto (Dist. +1; Min 2): 2 casillas",
+      "map": "azura-canto",
+      "blue": [["azura-lady-of-reflection", "7,4"], ["xander-gallant-king", "6,4"], ["ryoma-warrior-of-bonds", "3,3"], ["corrin-silent-bloodline", "6,2"]],
+      "red": [["ike-full-tilt-merc", "1,2"], ["laeradr-quieting-heart", "1,3"], ["athos-omniscient-one", "1,4"], ["elm-retainer-to-embla", "1,5"]],
+      "unit": "blue-0",
+      "acted": ["blue-1", "blue-2"],
+      "assist": { "target": "blue-1", "leaves": ["draconic-hex", "mobility-increased"] },
+      "reach": ["5,4", "6,3", "6,5", "7,2", "7,3", "7,5", "7,6"]
+    },
+    {
+      "id": "azura-canto-2",
+      "video": "https://www.youtube.com/watch?v=Y-VN4XP5SkU",
+      "minute": "3:10",
+      "what": "con su Style, a 5 casillas y sin moverse: el Canto por distancia sigue siendo de 2",
+      "map": "azura-canto",
+      "blue": [["azura-lady-of-reflection", "7,4"], ["xander-gallant-king", "3,4"], ["ryoma-warrior-of-bonds", "3,3"], ["corrin-silent-bloodline", "6,2"]],
+      "red": [["ike-full-tilt-merc", "1,2"], ["laeradr-quieting-heart", "1,3"], ["athos-omniscient-one", "1,4"], ["elm-retainer-to-embla", "1,5"]],
+      "unit": "blue-0",
+      "acted": ["blue-1", "blue-2"],
+      "assist": { "target": "blue-2", "style": true, "leaves": ["draconic-hex", "mobility-increased"] },
+      "reach": ["5,4", "6,3", "6,4", "6,5", "7,2", "7,3", "7,5", "7,6"]
+    }
+  ],
+  "combats": [
+    {
+      "id": "sombron-byleth",
+      "video": "https://www.youtube.com/watch?v=rIAH9-nRoAA",
+      "minute": "0:24",
+      "what": "Byleth ataca a Sombron a 3 casillas con su Style, y Sombron contraataca con Armored Ice Cap",
+      "blue": [["sombron-fell-dragon-king", "8,2", "7,2"], ["griss-indulging-pain", "8,3"], ["marni-pining-for-praise", "8,4"], ["zephia-scheming-dragon", "8,5"]],
+      "red": [["byleth-anchor-of-hope", "2,2"], ["micaiah-queen-of-dawn", "2,3"], ["naesala-skys-shadow", "3,4"], ["lucina-shadows-of-fate", "2,5"]],
+      "attack": { "unit": "red-0", "to": "4,2", "target": "blue-0", "style": true },
+      "seen": {
+        "sequence": [0, 59],
+        "attacker": { "changes": [26, 23, 25, 28], "forecast": 47, "planned": 3, "hp": 0 },
+        "defender": { "changes": [33, -4, 37, 37], "forecast": 99, "planned": 1, "hp": 50 }
+      }
+    },
+    {
+      "id": "sombron-howling-beam",
+      "video": "https://www.youtube.com/watch?v=rIAH9-nRoAA",
+      "minute": "1:06",
+      "what": "el Howling Beam de Sombron no hace daño en combate: después, 20 a todos y Haze a 2 casillas",
+      "blue": [["larachel-justice-armed", "7,2"], ["gullveig-hidden-in-time", "7,3"], ["nidavellir-founding-king", "7,4"], ["thjazi-ruthless-jotun", "7,5"], ["seidr-candlelit-hope", "6,4"]],
+      "red": [["sombron-fell-dragon-king", "2,3"], ["celica-of-echoes", "1,2"], ["marth-of-beginnings", "1,4"], ["micaiah-of-dawn", "2,6"]],
+      "changes": [
+        { "unit": "red-0", "penalties": { "atk": 7, "spd": 7, "res": 7 }, "add": ["exposure", "panic"] },
+        { "unit": "red-1", "penalties": { "atk": 7, "res": 7 }, "add": ["exposure", "panic"] },
+        { "unit": "red-2", "penalties": { "atk": 7, "spd": 7, "res": 7 }, "add": ["exposure", "panic"] }
+      ],
+      "attack": { "unit": "red-0", "to": "2,3", "target": "blue-1", "style": true },
+      "seen": {
+        "sequence": [0, 0],
+        "attacker": { "changes": [30, -7, 37, 30], "planned": 2, "hp": 50, "count": 0 },
+        "defender": { "changes": [14, 18, 19, 15], "planned": 0, "hp": 22, "count": 0 },
+        "others": { "blue-0": 20, "blue-1": 22, "blue-2": 20, "blue-3": 34, "blue-4": 18 },
+        "veins": { "haze": ["5,3", "6,2", "6,3", "6,4", "7,1", "7,2", "7,3", "7,4", "7,5", "8,2", "8,3", "8,4"] }
+      }
+    },
+    {
+      "id": "celica-larachel",
+      "video": "https://www.youtube.com/watch?v=rIAH9-nRoAA",
+      "minute": "1:32",
+      "what": "Celica pierde 5 por Resonance, Imbue cura 8 a L'Arachel con Deep Wounds, y Warp Ragnarok hace 31",
+      "blue": [["larachel-justice-armed", "7,2"], ["gullveig-hidden-in-time", "7,3"], ["nidavellir-founding-king", "7,4"], ["thjazi-ruthless-jotun", "7,5"], ["seidr-candlelit-hope", "6,4"]],
+      "red": [["sombron-fell-dragon-king", "2,3"], ["celica-of-echoes", "1,2"], ["marth-of-beginnings", "1,4"], ["micaiah-of-dawn", "2,6"]],
+      "changes": [
+        { "unit": "red-0", "penalties": {}, "specialCount": 0 },
+        { "unit": "red-1", "penalties": { "atk": 7, "res": 7 }, "add": ["exposure", "panic"] },
+        { "unit": "red-2", "penalties": { "atk": 7, "spd": 7, "res": 7 }, "add": ["exposure", "panic"] },
+        { "unit": "blue-0", "hp": 20, "add": ["deep-wounds"] }
+      ],
+      "veins": { "haze": { "side": "red", "squares": ["6,2", "6,3", "7,1", "7,2", "7,3", "7,4", "7,5"] } },
+      "attack": { "unit": "red-1", "to": "5,2", "target": "blue-0" },
+      "seen": {
+        "sequence": [5, 31],
+        "attacker": { "changes": [14, 5, -7, -18], "forecast": 36, "planned": 1, "hp": 45 },
+        "defender": { "changes": [23, 19, 24, 20], "planned": 3, "hp": 0 }
+      }
+    },
+    {
+      "id": "seidr-sombron",
+      "video": "https://www.youtube.com/watch?v=rIAH9-nRoAA",
+      "minute": "1:50",
+      "what": "el Special de área de Seiðr hace 16 a Sombron y a Marth; Sombron se cura con Imbue y le hace 133",
+      "blue": [["seidr-candlelit-hope", "6,4"], ["gullveig-hidden-in-time", "7,3"], ["nidavellir-founding-king", "7,4"], ["thjazi-ruthless-jotun", "7,5"]],
+      "red": [["sombron-fell-dragon-king", "2,3"], ["celica-of-echoes", "5,2"], ["marth-of-beginnings", "1,4"], ["micaiah-of-dawn", "3,6"]],
+      "waits": "red",
+      "changes": [
+        { "unit": "red-0", "specialCount": 0, "greatTalent": { "atk": 2, "res": 2 } },
+        { "unit": "blue-0", "hp": 18 },
+        { "unit": "blue-1", "hp": 22 },
+        { "unit": "blue-2", "hp": 20 },
+        { "unit": "blue-3", "hp": 34 }
+      ],
+      "attack": { "unit": "blue-0", "to": "4,3", "target": "red-0" },
+      "seen": {
+        "sequence": [16, 0, 133],
+        "attacker": { "changes": [10, 14, 20, 16], "forecast": 55, "planned": 2, "hp": 0 },
+        "defender": { "changes": [33, -4, 29, 29], "forecast": 75, "planned": 2, "hp": 50 },
+        "area": { "red-2": 16 }
+      }
+    },
+    {
+      "id": "lyon-heimdallr",
+      "video": "https://www.youtube.com/watch?v=rIAH9-nRoAA",
+      "minute": "3:10",
+      "what": "Lyon a Heimdallr: 33 al empezar y 51 con Comet, con el 8 % de Dodge",
+      "blue": [["lyon-twilight-amends", "7,3", "5,3"], ["eirika-anamnesis-lady", "7,2", "4,2"], ["ephraim-sacred-twin-lord", "7,4", "4,4"], ["vigarde-warmhearted-sire", "7,5", "5,4"]],
+      "red": [["heimdallr-new-years-vision", "1,3"], ["sothis-girl-on-the-throne", "1,2"], ["machyua-blade-of-gales", "2,4"], ["alear-red-days-past", "1,5"]],
+      "waits": "red",
+      "changes": [
+        { "unit": "blue-0", "penalties": { "atk": 2, "spd": 2 }, "specialCount": 0 },
+        { "unit": "red-0", "add": ["dodge", "halves-non-special-damage-reduction"] }
+      ],
+      "attack": { "unit": "blue-0", "to": "3,3", "target": "red-0" },
+      "seen": {
+        "sequence": [33, 51],
+        "attacker": { "changes": [14, -4, 7, 2], "forecast": 77, "planned": 1, "hp": 40, "count": 4 },
+        "defender": { "changes": [14, -4, 2, 5], "planned": 1, "hp": 0 }
+      }
+    },
+    {
+      "id": "lyon-machyua",
+      "video": "https://www.youtube.com/watch?v=rIAH9-nRoAA",
+      "minute": "3:38",
+      "what": "Machyua contraataca antes con Gust: 8 a Lyon, entre los 35 del principio y los 60 de Comet",
+      "blue": [["lyon-twilight-amends", "4,3"], ["eirika-anamnesis-lady", "4,2"], ["ephraim-sacred-twin-lord", "4,4"], ["vigarde-warmhearted-sire", "5,4"]],
+      "red": [["machyua-blade-of-gales", "2,4"], ["sothis-girl-on-the-throne", "2,3"], ["alear-red-days-past", "2,5"]],
+      "waits": "red",
+      "changes": [
+        { "unit": "blue-0", "penalties": { "atk": 2, "spd": 2 } },
+        { "unit": "red-0", "specialCount": 1, "add": ["dodge", "halves-non-special-damage-reduction"] }
+      ],
+      "attack": { "unit": "blue-0", "to": "3,3", "target": "red-0" },
+      "seen": {
+        "sequence": [35, 8, 60],
+        "attacker": { "forecast": 99, "planned": 1, "hp": 32, "count": 4 },
+        "defender": { "forecast": 43, "planned": 2, "hp": 0 }
+      }
+    },
+    {
+      "id": "ephraim-sothis",
+      "video": "https://www.youtube.com/watch?v=rIAH9-nRoAA",
+      "minute": "4:08",
+      "what": "Creation Pulse baja 2 el contador de Ephraim: Draconic Aura en el primer golpe, 56",
+      "blue": [["lyon-twilight-amends", "4,3"], ["eirika-anamnesis-lady", "4,2"], ["ephraim-sacred-twin-lord", "4,4"], ["vigarde-warmhearted-sire", "5,4"]],
+      "red": [["sothis-girl-on-the-throne", "2,3"], ["alear-red-days-past", "2,5"]],
+      "waits": "red",
+      "changes": [
+        { "unit": "blue-0", "hp": 32 },
+        { "unit": "blue-2", "specialCount": 2 },
+        { "unit": "red-0", "specialCount": 1, "add": ["atk-shackle", "res-shackle", "discord", "ploy", "exposure", "gravity", "share-spoils-plus", "dodge", "halves-non-special-damage-reduction"] }
+      ],
+      "attack": { "unit": "blue-2", "to": "3,3", "target": "red-0" },
+      "seen": {
+        "sequence": [56],
+        "attacker": { "forecast": 41, "planned": 2, "hp": 46 },
+        "defender": { "planned": 1, "hp": 0 }
+      }
+    },
+    {
+      "id": "vali-micaiah-1",
+      "video": "https://www.youtube.com/watch?v=rPxkfPIL-E0",
+      "minute": "0:27",
+      "what": "Invincible Sister: Váli sobrevive con 1 HP, deja a 0 los golpes que faltan y se cura 40",
+      "blue": [["micaiah-of-dawn", "6,3"], ["marth-love-and-courage", "6,5"], ["ike-desert-mercenary", "7,2"], ["lyn-plains-wind", "7,4"]],
+      "red": [["vali-god-of-vengeance", "2,3"], ["heimdallr-god-of-foresight", "1,2"], ["baldr-celestial-sun-god", "1,4"], ["hodr-dusk-shadow-god", "2,5"]],
+      "changes": [
+        { "unit": "blue-0", "bonuses": { "atk": 7, "spd": 7, "def": 7, "res": 7 }, "penalties": {} },
+        { "unit": "blue-1", "bonuses": { "atk": 7, "spd": 7, "def": 7, "res": 7 }, "penalties": { "atk": 6, "def": 6 } },
+        { "unit": "blue-2", "bonuses": { "spd": 6, "def": 6 }, "penalties": {} },
+        { "unit": "blue-3", "bonuses": { "atk": 7, "spd": 7, "def": 7, "res": 7 }, "penalties": { "atk": 6, "def": 6 } },
+        { "unit": "red-0", "bonuses": { "atk": 6, "res": 6 }, "penalties": { "atk": 7, "res": 7 }, "add": ["sabotage", "schism", "spd-shackle", "def-shackle"] },
+        { "unit": "red-3", "bonuses": { "res": 6 }, "penalties": { "atk": 7, "res": 7 }, "add": ["sabotage", "schism", "spd-shackle", "def-shackle"] }
+      ],
+      "attack": { "unit": "red-0", "to": "4,3", "target": "blue-0" },
+      "seen": {
+        "sequence": [22, 41, 0],
+        "attacker": { "changes": [26, 23, 6, 9], "forecast": 64, "planned": 2, "hp": 41, "count": 0 },
+        "defender": { "changes": [18, 8, 9, 2], "forecast": 90, "planned": 1, "hp": 28, "count": 1 }
+      }
+    },
+    {
+      "id": "vali-micaiah-2",
+      "video": "https://www.youtube.com/watch?v=rPxkfPIL-E0",
+      "minute": "1:21",
+      "what": "Váli vuelve a actuar, ya sin sus penalizaciones y con Great Talent +10: 51",
+      "blue": [["micaiah-of-dawn", "6,3"], ["marth-love-and-courage", "6,5"], ["ike-desert-mercenary", "7,2"], ["lyn-plains-wind", "7,4"]],
+      "red": [["vali-god-of-vengeance", "2,3", "4,3"], ["heimdallr-god-of-foresight", "1,2"], ["baldr-celestial-sun-god", "1,4"], ["hodr-dusk-shadow-god", "2,5"]],
+      "changes": [
+        { "unit": "blue-0", "hp": 28, "specialCount": 1, "bonuses": { "atk": 7, "spd": 7, "def": 7, "res": 7 }, "penalties": {} },
+        { "unit": "blue-1", "bonuses": { "atk": 7, "spd": 7, "def": 7, "res": 7 }, "penalties": { "atk": 6, "def": 6 } },
+        { "unit": "blue-2", "bonuses": { "spd": 6, "def": 6 }, "penalties": {} },
+        { "unit": "blue-3", "bonuses": { "atk": 7, "spd": 7, "def": 7, "res": 7 }, "penalties": { "atk": 6, "def": 6 } },
+        { "unit": "red-0", "hp": 41, "specialCount": 0, "bonuses": { "atk": 6, "res": 6 }, "penalties": {}, "greatTalent": { "atk": 10, "spd": 10 }, "statuses": ["halves-non-special-damage-reduction", "bonus-doubler"] },
+        { "unit": "red-3", "bonuses": { "res": 6 }, "penalties": { "atk": 7, "res": 7 }, "add": ["sabotage", "schism", "spd-shackle", "def-shackle"] }
+      ],
+      "attack": { "unit": "red-0", "to": "4,3", "target": "blue-0" },
+      "seen": {
+        "sequence": [51],
+        "attacker": { "changes": [33, 31, 14, 16], "forecast": 99, "planned": 2, "hp": 41 },
+        "defender": { "changes": [18, 8, 9, 2], "planned": 1, "hp": 0 }
+      }
+    },
+    {
+      "id": "hodr-marth",
+      "video": "https://www.youtube.com/watch?v=rPxkfPIL-E0",
+      "minute": "1:36",
+      "what": "Marth contraataca antes con Shield of Hope; Enraptured God deja a Höðr con 1 HP, que después hace 72",
+      "blue": [["micaiah-of-dawn", "6,3"], ["marth-love-and-courage", "6,5"], ["ike-desert-mercenary", "7,2"], ["lyn-plains-wind", "7,4"]],
+      "red": [["vali-god-of-vengeance", "2,3", "4,3"], ["heimdallr-god-of-foresight", "1,2"], ["baldr-celestial-sun-god", "1,4"], ["hodr-dusk-shadow-god", "2,5"]],
+      "changes": [
+        { "unit": "blue-1", "bonuses": { "atk": 7, "spd": 7, "def": 7, "res": 7 }, "penalties": { "atk": 6, "def": 6 } },
+        { "unit": "blue-2", "bonuses": { "spd": 6, "def": 6 }, "penalties": {} },
+        { "unit": "blue-3", "bonuses": { "atk": 7, "spd": 7, "def": 7, "res": 7 }, "penalties": { "atk": 6, "def": 6 } },
+        { "unit": "blue-0", "hp": 0 },
+        { "unit": "red-0", "hp": 41, "specialCount": 0, "penalties": {} },
+        { "unit": "red-3", "bonuses": { "res": 6 }, "penalties": { "atk": 7, "res": 7 }, "add": ["sabotage", "schism", "spd-shackle", "def-shackle"] }
+      ],
+      "attack": { "unit": "red-3", "to": "4,5", "target": "blue-1" },
+      "seen": {
+        "sequence": [38, 72],
+        "attacker": { "changes": [21, 4, -6, 22], "forecast": 96, "planned": 1, "hp": 39 },
+        "defender": { "changes": [15, 15, 7, 7], "forecast": 81, "planned": 3, "hp": 0 }
+      }
+    },
+    {
+      "id": "alfador-machyua",
+      "video": "https://www.youtube.com/watch?v=rPxkfPIL-E0",
+      "minute": "2:32",
+      "what": "Alfaðör copia los Bonus de todos; el bonus propio que le anulan a Machyua no se dobla, y el de su aliado sí",
+      "blue": [["alfador-celestial-king", "7,3", "4,3"], ["baldr-rays-of-judgment", "7,5", "6,5"], ["peony-fruitful-dream", "7,4"], ["elm-retainer-to-embla", "7,6"]],
+      "red": [["machyua-blade-of-gales", "2,3"], ["heidrun-healing-nectar", "2,1"], ["eikthyrnir-resolved-to-train", "1,4"], ["byleth-anchor-of-hope", "1,6"]],
+      "waits": "red",
+      "changes": [
+        { "unit": "blue-0", "penalties": { "def": 2, "res": 2 }, "add": ["profs-guidance", "dodge", "null-follow-up", "bulwark"] },
+        { "unit": "red-0", "specialCount": 1, "bonuses": { "atk": 9, "spd": 9, "def": 9 }, "add": ["dodge", "halves-non-special-damage-reduction"] },
+        { "unit": "red-2", "bonuses": { "atk": 9, "def": 9 } }
+      ],
+      "attack": { "unit": "blue-0", "to": "4,3", "target": "red-0" },
+      "seen": {
+        "sequence": [9, 0, 84],
+        "attacker": { "changes": [38, 23, 20, 40], "forecast": 99, "planned": 1, "hp": 38 },
+        "defender": { "changes": [23, -2, 0, -2], "forecast": 32, "planned": 1, "hp": 0 }
+      }
+    },
+    {
+      "id": "embla-lif",
+      "video": "https://www.youtube.com/watch?v=Y9_CADToG5M",
+      "minute": "0:29",
+      "what": "Closing Florets baja 2 el contador de Embla y el del aliado con más Spd; Open the Future cura 4",
+      "blue": [["embla-closed-off-bride", "7,4", "6,4"], ["elm-resolute-grouch", "7,3", "6,2"], ["veronica-princess-rising", "7,2"], ["letizia-curse-director", "7,5"]],
+      "red": [["lif-arcane-blade", "4,4"], ["duma-god-of-strength", "4,5"], ["triandra-nightmare", "2,6"], ["gustav-majestic-love", "1,4"], ["cordelia-unyielding-snow", "1,3"]],
+      "waits": "red",
+      "changes": [
+        { "unit": "red-0", "penalties": {}, "statuses": ["undefended", "feud"] }
+      ],
+      "deduced": { "red-0": { "hp": 5, "atk": 6, "def": 4 } },
+      "attack": { "unit": "blue-0", "to": "5,4", "target": "red-0" },
+      "seen": {
+        "start": { "blue-0": 1, "blue-1": 0 },
+        "sequence": [41, 19, 78],
+        "attacker": { "changes": [14, 25, 7, 18], "forecast": 41, "planned": 2, "hp": 28, "count": 3 },
+        "defender": { "changes": [7, -4, 3, 0], "forecast": 30, "planned": 1, "hp": 0 }
+      }
+    },
+    {
+      "id": "edelgard-alfonse",
+      "video": "https://www.youtube.com/watch?v=K0fPPQmnDG4",
+      "minute": "3:14",
+      "what": "Patience deja contraatacar antes a Alfonse; aunque cae, Ascendant King da su Great Talent +4 a los cuatro aliados",
+      "map": "edelgard-leap",
+      "blue": [["edelgard-sharpest-claws", "7,3"], ["shea-guide-to-bounty", "6,5"], ["lyn-plains-wind", "6,6"], ["kurt-light-seekers", "7,6"]],
+      "red": [["alfonse-opening-miracle", "2,3"], ["baldr-new-years-elite", "1,3"], ["ash-divergent-brides", "1,4"], ["ike-full-tilt-merc", "2,5"], ["vali-god-of-vengeance", "2,6"]],
+      "waits": "red",
+      "changes": [
+        { "unit": "red-0", "greatTalent": { "atk": 4, "def": 4, "res": 4 } },
+        { "unit": "red-1", "greatTalent": { "atk": 4, "def": 4, "res": 4 } },
+        { "unit": "red-2", "greatTalent": { "atk": 4, "def": 4, "res": 4 } },
+        { "unit": "red-3", "greatTalent": { "atk": 4, "def": 4, "res": 4 } },
+        { "unit": "red-4", "greatTalent": { "atk": 4, "def": 4, "res": 4 } }
+      ],
+      "attack": { "unit": "blue-0", "to": "4,3", "target": "red-0", "style": true },
+      "seen": {
+        "sequence": [0, 8, 23, 61],
+        "specials": [2, 4],
+        "attacker": { "forecast": 99, "planned": 3, "hp": 47, "count": 4 },
+        "defender": { "forecast": 53, "planned": 2, "hp": 0 },
+        "talents": { "red-1": { "atk": 8, "def": 8, "res": 8 }, "red-2": { "atk": 8, "def": 8, "res": 8 }, "red-3": { "atk": 8, "def": 8, "res": 8 }, "red-4": { "atk": 8, "def": 8, "res": 8 } }
+      }
+    },
+    {
+      "id": "edelgard-baldr",
+      "video": "https://www.youtube.com/watch?v=K0fPPQmnDG4",
+      "minute": "3:42",
+      "what": "Cadenza a Baldr, ya con el Great Talent +8 que le dio Alfonse",
+      "map": "edelgard-leap",
+      "blue": [["edelgard-sharpest-claws", "7,3", "4,3"], ["shea-guide-to-bounty", "6,5"], ["lyn-plains-wind", "6,6"], ["kurt-light-seekers", "7,6"]],
+      "red": [["alfonse-opening-miracle", "2,3"], ["baldr-new-years-elite", "1,3"], ["ash-divergent-brides", "1,4"], ["ike-full-tilt-merc", "2,5"], ["vali-god-of-vengeance", "2,6"]],
+      "waits": "red",
+      "changes": [
+        { "unit": "red-0", "hp": 0 },
+        { "unit": "blue-0", "penalties": {}, "statuses": ["gallop", "atk-liberate", "def-liberate", "anathema"] },
+        { "unit": "red-1", "greatTalent": { "atk": 8, "def": 8, "res": 8 } },
+        { "unit": "red-2", "greatTalent": { "atk": 8, "def": 8, "res": 8 } },
+        { "unit": "red-3", "greatTalent": { "atk": 8, "def": 8, "res": 8 } },
+        { "unit": "red-4", "greatTalent": { "atk": 8, "def": 8, "res": 8 } }
+      ],
+      "attack": { "unit": "blue-0", "to": "4,3", "target": "red-1", "cadenza": true, "spacesMoved": 3 },
+      "seen": {
+        "sequence": [0, 0, 22, 58],
+        "specials": [3, 4],
+        "attacker": { "forecast": 81, "planned": 2, "hp": 32 },
+        "defender": { "forecast": 63, "planned": 4, "hp": 0 }
+      }
+    },
+    {
+      "id": "edelgard-ash",
+      "video": "https://www.youtube.com/watch?v=K0fPPQmnDG4",
+      "minute": "4:03",
+      "what": "otra acción por Slashing Earth: a Ash, 117",
+      "map": "edelgard-leap",
+      "blue": [["edelgard-sharpest-claws", "7,3", "4,3"], ["shea-guide-to-bounty", "6,5"], ["lyn-plains-wind", "6,6"], ["kurt-light-seekers", "7,6"]],
+      "red": [["alfonse-opening-miracle", "2,3"], ["baldr-new-years-elite", "1,3"], ["ash-divergent-brides", "1,4"], ["ike-full-tilt-merc", "2,5"], ["vali-god-of-vengeance", "2,6"]],
+      "waits": "red",
+      "changes": [
+        { "unit": "red-0", "hp": 0 },
+        { "unit": "red-1", "hp": 0 },
+        { "unit": "blue-0", "penalties": {}, "statuses": ["gallop", "atk-liberate", "def-liberate", "anathema"], "hp": 32 },
+        { "unit": "red-2", "greatTalent": { "atk": 8, "def": 8, "res": 8 } },
+        { "unit": "red-3", "greatTalent": { "atk": 8, "def": 8, "res": 8 } },
+        { "unit": "red-4", "greatTalent": { "atk": 8, "def": 8, "res": 8 } }
+      ],
+      "attack": { "unit": "blue-0", "to": "2,4", "target": "red-2" },
+      "seen": {
+        "sequence": [0, 0, 117],
+        "specials": [3],
+        "attacker": { "forecast": 94, "planned": 3, "hp": 32 },
+        "defender": { "forecast": 66, "planned": 1, "hp": 0 }
+      }
+    },
+    {
+      "id": "alvig-style",
+      "video": "https://www.youtube.com/watch?v=K0fPPQmnDG4",
+      "minute": "5:53",
+      "what": "Future's Light a 6 casillas: 0×3 con Logic en el segundo golpe, y a Ivy se le acaba la acción",
+      "blue": [["alvig-past-trekker", "7,4"], ["gullveig-hidden-in-time", "5,1"], ["seidr-candlelit-hope", "7,1"], ["groa-future-daughter", "5,5"]],
+      "red": [["ivy-bewitching-ruler", "1,4"], ["machyua-blade-of-gales", "1,2"], ["laeradr-quieting-heart", "1,3"]],
+      "waits": "red",
+      "changes": [
+        { "unit": "red-0", "add": ["exposure"] }
+      ],
+      "attack": { "unit": "blue-0", "to": "7,4", "target": "red-0", "style": true },
+      "seen": {
+        "sequence": [0, 0, 0],
+        "specials": [2],
+        "attacker": { "planned": 3, "hp": 35 },
+        "defender": { "planned": 0, "hp": 40 },
+        "leaves": { "blue-0": { "acted": false }, "red-0": { "statuses": ["gravity", "times-grip"] } }
+      }
+    },
+    {
+      "id": "reinhardt-ike",
+      "video": "https://www.youtube.com/watch?v=YNOIY95CX_Q",
+      "minute": "1:04",
+      "what": "Great Aether: 30 % y 70 % según el golpe, Ike espera los cuatro de Reinhardt y hace 103; después, 5 a los de sus filas y columnas, y cura 20",
+      "blue": [["ike-of-radiance", "6,4"], ["alear-dragon-child", "6,2"], ["soren-radiant-confidant", "6,6"], ["timerra-trick-or-meat", "7,5"]],
+      "red": [["reinhardt-thrud-reborn", "1,4"], ["otr-kingsbrother", "1,3"], ["fomortiis-demon-king", "1,5"], ["sonya-vengeful-mage", "2,4"], ["laegjarn-flame-ascendant", "5,1"], ["freyr-dream-king", "5,6"]],
+      "skills": { "blue-0": { "special": "great-aether", "b": "laguz-friend-4" } },
+      "changes": [
+        { "unit": "blue-0", "penalties": { "atk": 7, "def": 2, "res": 7 }, "add": ["exposure"] },
+        { "unit": "red-5", "hp": 27 }
+      ],
+      "attack": { "unit": "red-0", "to": "4,4", "target": "blue-0" },
+      "seen": {
+        "sequence": [20, 7, 3, 7, 103],
+        "specials": [2, 4, 5],
+        "attacker": { "changes": [-6, 12, 12, 12], "forecast": 44, "planned": 4, "hp": 0 },
+        "defender": { "changes": [20, -10, 9, 10], "planned": 1, "hp": 31, "count": 3 },
+        "others": { "red-2": 41, "red-3": 31, "red-4": 35, "red-5": 22 }
+      }
+    },
+    {
+      "id": "lyn-theodora",
+      "video": "https://www.youtube.com/watch?v=RphHoOHNeTk",
+      "minute": "2:24",
+      "what": "Lyn a Theodora: sobrevive con 1 HP a un golpe de 119 y Reflex le devuelve 80, lo que no perdió",
+      "blue": [["theodora-mighty-queen", "6,3"], ["alfonse-prince-of-askr", "6,1"], ["sharena-princess-of-askr", "7,1"], ["anna-commander", "7,2"]],
+      "red": [["lyn-of-blazing", "1,3"], ["black-knight-mortal-legend", "1,4"], ["nergal-traitor-to-nabata", "1,5"], ["vali-god-of-vengeance", "2,4"], ["sigurd-of-the-holy-war", "2,5"]],
+      "waits": "blue",
+      "attack": { "unit": "red-0", "to": "4,3", "target": "blue-0" },
+      "seen": {
+        "sequence": [0, 39, 23, 0, 215],
+        "specials": [1, 3, 5],
+        "attacker": { "planned": 3, "hp": 0 },
+        "defender": { "forecast": 99, "planned": 2, "hp": 42 }
+      }
+    },
+    {
+      "id": "sigurd-theodora",
+      "video": "https://www.youtube.com/watch?v=RphHoOHNeTk",
+      "minute": "2:56",
+      "what": "Sigurd a Theodora: 7 de área, y Mahadu's Spear la cura 13 (Fatal Smoke lo deja a la mitad)",
+      "blue": [["theodora-mighty-queen", "6,3"], ["alfonse-prince-of-askr", "6,1"], ["sharena-princess-of-askr", "7,1"], ["anna-commander", "7,2"]],
+      "red": [["lyn-of-blazing", "1,3"], ["black-knight-mortal-legend", "1,4"], ["nergal-traitor-to-nabata", "1,5"], ["vali-god-of-vengeance", "2,4"], ["sigurd-of-the-holy-war", "2,5"]],
+      "waits": "blue",
+      "changes": [
+        { "unit": "red-0", "hp": 0 },
+        { "unit": "blue-0", "hp": 42, "specialCount": 4 }
+      ],
+      "attack": { "unit": "red-4", "to": "6,4", "target": "blue-0", "spacesMoved": 5 },
+      "seen": {
+        "sequence": [7, 0, 39, 9, 168],
+        "specials": [4],
+        "attacker": { "forecast": 39, "planned": 2, "hp": 0 },
+        "defender": { "forecast": 96, "planned": 2, "hp": 39 }
+      }
+    },
+    {
+      "id": "theodora-black-knight",
+      "video": "https://www.youtube.com/watch?v=RphHoOHNeTk",
+      "minute": "3:38",
+      "what": "Theodora a Black Knight a 5 casillas con su Style: se cura 26; 25, 20 y 72. Enraptured God ya se había gastado con Lyn",
+      "blue": [["theodora-mighty-queen", "6,3"], ["alfonse-prince-of-askr", "6,1"], ["sharena-princess-of-askr", "7,1"], ["anna-commander", "7,2"]],
+      "red": [["black-knight-mortal-legend", "1,3"], ["nergal-traitor-to-nabata", "2,3"], ["vali-god-of-vengeance", "3,3"]],
+      "changes": [
+        { "unit": "blue-0", "hp": 39, "specialCount": 4 }
+      ],
+      "spent": { "red-2": ["enraptured-god#combat#map"] },
+      "attack": { "unit": "blue-0", "to": "6,3", "target": "red-0", "style": true },
+      "seen": {
+        "sequence": [25, 20, 72],
+        "specials": [2, 3],
+        "attacker": { "forecast": 99, "planned": 3, "hp": 45 },
+        "defender": { "planned": 1, "hp": 0 }
+      }
+    },
+    {
+      "id": "dietrich-diamant",
+      "video": "https://www.youtube.com/watch?v=RphHoOHNeTk",
+      "minute": "4:42",
+      "what": "Dietrich, a 4 casillas con Moving Shadow, a Diamant: 43 con Shatter Slash",
+      "blue": [["dietrich-alluring-killer", "7,4"], ["sharena-princess-of-askr", "7,2"], ["alfonse-prince-of-askr", "7,3"], ["anna-commander", "7,5"]],
+      "red": [["diamant-fortified-king", "2,4"], ["lucina-of-awakening", "2,3"], ["jormungandr-dormant-god", "2,5"], ["baldr-celestial-sun-god", "2,2"], ["vali-devoted-sister", "1,4"]],
+      "waits": "red",
+      "deduced": { "blue-0": { "hp": 2, "atk": 2, "spd": 2, "def": 2, "res": 2 } },
+      "attack": { "unit": "blue-0", "to": "3,4", "target": "red-0", "spacesMoved": 4 },
+      "seen": {
+        "sequence": [43],
+        "specials": [1],
+        "attacker": { "planned": 1, "hp": 45 },
+        "defender": { "planned": 2, "hp": 0 }
+      }
+    },
+    {
+      "id": "dietrich-jormungandr",
+      "video": "https://www.youtube.com/watch?v=RphHoOHNeTk",
+      "minute": "5:04",
+      "what": "Dietrich a Jörmungandr, en su segunda Cadenza: 35, 27, 14 y 96",
+      "blue": [["dietrich-alluring-killer", "7,4", "3,4"], ["sharena-princess-of-askr", "7,2"], ["alfonse-prince-of-askr", "7,3"], ["anna-commander", "7,5"]],
+      "red": [["jormungandr-dormant-god", "2,5"], ["baldr-celestial-sun-god", "2,2"], ["vali-devoted-sister", "1,4"]],
+      "waits": "red",
+      "changes": [
+        { "unit": "blue-0", "hp": 43, "specialCount": 2 }
+      ],
+      "deduced": { "blue-0": { "hp": 2, "atk": 2, "spd": 2, "def": 2, "res": 2 } },
+      "attack": { "unit": "blue-0", "to": "3,4", "target": "red-0", "cadenza": true, "spacesMoved": 4 },
+      "seen": {
+        "sequence": [35, 27, 14, 96],
+        "specials": [1, 2, 4],
+        "attacker": { "forecast": 93, "planned": 3, "hp": 18 },
+        "defender": { "forecast": 68, "planned": 1, "hp": 0 }
+      }
+    },
+    {
+      "id": "cai-baldr",
+      "video": "https://www.youtube.com/watch?v=RphHoOHNeTk",
+      "minute": "0:28",
+      "what": "Cai a Baldr: 7, recibe 15 y 15, y 82 con Archrival",
+      "blue": [["cai-child-of-ribeira", "4,2"], ["alfonse-prince-of-askr", "5,3"], ["sharena-princess-of-askr", "7,2"], ["anna-commander", "7,3"]],
+      "red": [["baldr-new-years-elite", "2,4"], ["vali-god-of-vengeance", "2,5"], ["riev-blood-beryl", "1,3"], ["grima-tyrant-of-despair", "1,2"]],
+      "attack": { "unit": "blue-0", "to": "3,4", "target": "red-0", "spacesMoved": 3 },
+      "seen": {
+        "sequence": [7, 15, 15, 82],
+        "specials": [4],
+        "attacker": { "forecast": 99, "planned": 3, "hp": 10 },
+        "defender": { "forecast": 97, "planned": 2, "hp": 0 }
+      }
+    },
+    {
+      "id": "cai-edelgard",
+      "video": "https://www.youtube.com/watch?v=RphHoOHNeTk",
+      "minute": "1:22",
+      "what": "Cai a Edelgard con Underworld Burst: 10, 26, 40 y 15, y Divine Vein (Hell) en aspa",
+      "blue": [["cai-child-of-ribeira", "7,4"], ["sharena-princess-of-askr", "5,2"], ["anna-commander", "5,5"], ["alfonse-prince-of-askr", "6,2"]],
+      "red": [["edelgard-of-rivals", "2,3"], ["sigurd-of-the-holy-war", "1,3"], ["hodr-dusk-shadow-god", "1,5"], ["lowen-apprentice-knight", "2,4"]],
+      "waits": "red",
+      "changes": [
+        { "unit": "blue-0", "penalties": { "atk": 6, "def": 6 }, "add": ["discord"] }
+      ],
+      "attack": { "unit": "blue-0", "to": "4,4", "target": "red-0", "style": true, "spacesMoved": 3 },
+      "seen": {
+        "sequence": [10, 26, 40, 15],
+        "specials": [3],
+        "attacker": { "forecast": 72, "planned": 3, "hp": 14 },
+        "defender": { "forecast": 99, "planned": 2, "hp": 0 },
+        "veins": { "hell": ["2,3", "1,2", "1,4", "3,2", "3,4"] }
+      }
+    },
+    {
+      "id": "leda-gatekeeper",
+      "video": "https://www.youtube.com/watch?v=RphHoOHNeTk",
+      "minute": "6:26",
+      "what": "Leda, tras dar Perform a Alfonse con Improviso, a Heiðrún, y la protege Gatekeeper con Savior: 21, 2 y 74",
+      "blue": [["leda-rose-of-caelus", "7,4"], ["anna-commander", "7,2"], ["alfonse-prince-of-askr", "7,3", "5,3"], ["sharena-princess-of-askr", "7,5"]],
+      "red": [["heidrun-healing-nectar", "2,3"], ["gatekeeper-midwinter-toil", "1,4"], ["athos-omniscient-one", "1,3"], ["reginn-full-tilt-bride", "1,2"], ["celine-loves-aroma", "2,5"]],
+      "waits": "red",
+      "helped": { "unit": "blue-0", "to": "7,4", "target": "blue-2", "canto": "6,3" },
+      "deduced": { "blue-0": { "hp": 2, "atk": 2, "spd": 2, "def": 2, "res": 2 } },
+      "attack": { "unit": "blue-0", "to": "4,3", "target": "red-0" },
+      "seen": {
+        "had": { "blue-2": ["anathema", "perform", "creation-pulse", "exposure", "discord", "deep-wounds", "neutralize-survive-1-hp", "ploy"] },
+        "sequence": [21, 2, 74],
+        "specials": [1, 3],
+        "attacker": { "planned": 3, "hp": 42 },
+        "defender": { "planned": 0, "hp": 0 }
+      }
+    },
+    {
+      "id": "alm-elise",
+      "video": "https://www.youtube.com/watch?v=rFtM4_G-4Dg",
+      "minute": "1:46",
+      "what": "Alm a Elise con Blessed Bow a 5 casillas, tras Reposition Gait y su botón: 97 con Shatter Slash",
+      "blue": [["alm-for-others-sake", "7,2", "6,2"], ["celica-caring-princess", "7,3"], ["lyn-lady-of-the-plains", "7,4"], ["hector-general-of-ostia", "7,5"]],
+      "red": [["elise-sincere-sister", "1,2"], ["heimdallr-god-of-foresight", "1,3"], ["morva-darkling-warden", "2,2"], ["alfonse-opening-miracle", "2,3"], ["athos-omniscient-one", "2,4"]],
+      "waits": "red",
+      "helped": { "unit": "blue-0", "to": "7,2", "target": "blue-1", "button": true },
+      "attack": { "unit": "blue-0", "to": "6,2", "target": "red-0", "style": true },
+      "seen": {
+        "sequence": [97],
+        "specials": [1],
+        "attacker": { "planned": 3, "hp": 42 },
+        "defender": { "planned": 0, "hp": 0 },
+        "veins": { "stone": ["1,2", "2,1", "2,2", "2,3", "3,2", "3,3", "3,4", "4,3", "2,5", "1,4"] }
+      }
+    },
+    {
+      "id": "marianne-requiem-dance",
+      "video": "https://www.youtube.com/watch?v=56Hwub0zQRw",
+      "minute": "0:02",
+      "what": "Requiem Dance: vuelve a actuar el aliado con más HP de los dos que ya habían actuado, y solo se mueve 1 casilla (de los golpes no se sabe: su ficha no es la de serie)",
+      "blue": [["marianne-serene-adherent", "5,4"], ["muspell-flame-god", "4,3"], ["alfonse-askran-duo", "4,5"]],
+      "red": [["fomortiis-demon-king", "2,4"]],
+      "changes": [
+        { "unit": "blue-0", "specialCount": 0 },
+        { "unit": "blue-1", "acted": true, "hp": 30 },
+        { "unit": "blue-2", "acted": true }
+      ],
+      "attack": { "unit": "blue-0", "to": "4,4", "target": "red-0", "spacesMoved": 1 },
+      "seen": {
+        "leaves": { "blue-1": { "acted": true }, "blue-2": { "acted": false, "statuses": ["gravity"] } }
+      }
+    },
+    {
+      "id": "lucia-vital-astra",
+      "minute": "0:27",
+      "what": "Queensblade: ni Vital Astra ni Moonbow se activan aunque estén listos, pero la reducción de Vital Astra sí cuenta: 12, 12, 21 y 21",
+      "video": "https://www.youtube.com/watch?v=TvMWqp5kFhg",
+      "blue": [["lucia-tireless-advisor", "5,3"]],
+      "red": [["laegjarn-flame-and-frost", "1,3"]],
+      "waits": "blue",
+      "attack": { "unit": "red-0", "to": "3,3", "target": "blue-0" },
+      "skills": { "blue-0": { "special": "vital-astra", "a": "distant-counter" } },
+      "deduced": { "blue-0": { "hp": 3, "res": 2 }, "red-0": { "hp": 3, "def": 3 } },
+      "changes": [
+        { "unit": "blue-0", "specialCount": 0 },
+        { "unit": "red-0", "specialCount": 1 }
+      ],
+      "seen": {
+        "sequence": [12, 12, 21, 21],
+        "specials": [],
+        "attacker": { "changes": [7, -4, -4, 7], "forecast": 47, "planned": 2 },
+        "defender": { "changes": [5, 5, -6, 5], "forecast": 21, "planned": 2, "hp": 19 }
+      }
+    },
+    {
+      "id": "lucia-godlike-reflexes",
+      "minute": "0:45",
+      "what": "Queensblade con Godlike Reflexes listo: no reduce como Special, pero suma su daño: 17, 17, 28 y 28",
+      "video": "https://www.youtube.com/watch?v=TvMWqp5kFhg",
+      "blue": [["lucia-tireless-advisor", "5,3"]],
+      "red": [["laegjarn-flame-and-frost", "1,3"]],
+      "waits": "blue",
+      "attack": { "unit": "red-0", "to": "3,3", "target": "blue-0" },
+      "skills": { "blue-0": { "special": "godlike-reflexes", "a": "distant-counter" } },
+      "deduced": { "red-0": { "hp": 3, "def": 3 } },
+      "changes": [
+        { "unit": "blue-0", "specialCount": 0 },
+        { "unit": "red-0", "specialCount": 1 }
+      ],
+      "seen": {
+        "sequence": [17, 17, 28, 28],
+        "specials": [],
+        "attacker": { "changes": [7, -4, -4, 7], "forecast": 47, "planned": 2 },
+        "defender": { "changes": [5, 5, -6, 5], "planned": 2, "hp": 6 }
+      }
+    }
+  ]
+}

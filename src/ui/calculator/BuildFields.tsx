@@ -25,6 +25,7 @@ import {
   type ResolvedSide,
   type SideState,
 } from './model';
+import { squadAceLevels, topSquadAces } from './squadAce';
 import { otherModesText, skillText, type DataText } from '../dataText';
 import { lang, t, table } from '../i18n';
 
@@ -67,10 +68,11 @@ export function BuildFields({ prefix: p, side, onChange, ctx, unitOptions, inTea
       Object.fromEntries(
         PICK_SLOTS.map((slot) => [
           slot,
-          skillOptions(slot, unit, ctx).map(
+          topSquadAces(skillOptions(slot, unit, ctx), ctx).map(
             (o): SearchOption => ({
               value: o.id,
               label: o.name,
+              ...(o.keywords !== undefined && { keywords: o.keywords }),
               tag: [o.implemented || slot === 'assist' ? NOTE_TAG[o.note ?? 'full'] : t('no effect', 'sin efecto'), exclusiveTag(o.id, unit, ctx)].filter(Boolean).join(' · ') || undefined,
               tagTitle: NOTE_TITLE[o.note ?? 'full'] || undefined,
             }),
@@ -79,6 +81,13 @@ export function BuildFields({ prefix: p, side, onChange, ctx, unitOptions, inTea
       ) as Record<PickSlot, SearchOption[]>,
     [unit, ctx],
   );
+  const levels = useMemo(() => squadAceLevels(side.skills.seal, ctx), [side.skills.seal, ctx]);
+  /** Las de su lista. Si lleva un Squad Ace en un nivel más bajo, sale ese en lugar del más alto. */
+  const listed = (slot: PickSlot): readonly SearchOption[] => {
+    const id = side.skills.seal;
+    if (slot !== 'seal' || !id || levels.length === 0 || levels[0]!.id === id) return options[slot];
+    return options.seal.map((o) => (o.value === levels[0]!.id ? { ...o, value: id, label: ctx.game.skillsById.get(id)!.name } : o));
+  };
   /** Solo los nombres. El aviso de que una skill es de otro héroe sale siempre. */
   const hideText = descriptionsHidden.use();
   const [kits, setKits] = useState<Kits | null>(null);
@@ -100,13 +109,13 @@ export function BuildFields({ prefix: p, side, onChange, ctx, unitOptions, inTea
     if (!id) return undefined;
     return skillText(ctx, id, slot === 'weapon' ? side.refine : null);
   };
-  /** Lo que hace en el mapa: en la calculadora va siempre a mano; en el duelo, solo lo que aún no está escrito. */
+  /** Lo que hace en el mapa: en la calculadora, el inicio de turno con su botón y lo demás a mano; en el duelo, solo lo que aún no está escrito. */
   const mapNote = (slot: PickSlot) => {
     const skill = ctx.game.skillsById.get(side.skills[slot] ?? '');
     // Sin efectos, la descripción ya dice todo lo que hace.
     if (skill?.otherModes) return skill.effects.length > 0 ? t(`This part belongs to other modes and does nothing in Summoner Duels: ${otherModesText(skill)}`, `Esta parte es de otros modos y no actúa en Summoner Duels: ${skill.otherModes}`) : t('It belongs to other modes: it does nothing in Summoner Duels.', 'Es de otros modos: no actúa en Summoner Duels.');
     if (inTeam) return skill?.mapPart && t(`To do by hand during the duel: ${skill.mapPart}`, `Por hacer a mano durante el duelo: ${skill.mapPart}`);
-    return skill && (skill.mapPart || skill.effects.some(isMapBlock)) ? t('Set what it does on the map by hand, in the situation.', 'Lo que hace en el mapa, ponlo a mano en la situación.') : undefined;
+    return skill && (skill.mapPart || skill.effects.some(isMapBlock)) ? t('On the map: “Start turn” adds what it does at the start of the turn; set the rest by hand, in the situation.', 'En el mapa: «Iniciar turno» pone lo que hace al empezar el turno; lo demás, ponlo a mano en la situación.') : undefined;
   };
   const foreign = foreignSkills(side, ctx);
   /** Se puede poner igual; solo se avisa. */
@@ -320,7 +329,7 @@ export function BuildFields({ prefix: p, side, onChange, ctx, unitOptions, inTea
               <span>{slotLabel(slot)}</span>
               <SearchSelect
                 id={`${p}${slot}`}
-                options={options[slot]}
+                options={listed(slot)}
                 value={side.skills[slot]}
                 onChange={(v) => setSkill(slot, v)}
                 noneLabel={t('None', 'Ninguna')}
@@ -337,6 +346,16 @@ export function BuildFields({ prefix: p, side, onChange, ctx, unitOptions, inTea
                   <option value="">{t('Unrefined', 'Sin refinar')}</option>
                   {refines.map((r) => (
                     <option key={r} value={r}>{refineLabel(r)}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {slot === 'seal' && levels.length > 1 && (
+              <label class="field" for={`${p}seal-level`}>
+                <span>{t('Level', 'Nivel')}</span>
+                <select id={`${p}seal-level`} value={side.skills.seal ?? ''} onChange={(e) => setSkill('seal', (e.target as HTMLSelectElement).value)}>
+                  {levels.map(({ id, level }) => (
+                    <option key={id} value={id}>{level}</option>
                   ))}
                 </select>
               </label>

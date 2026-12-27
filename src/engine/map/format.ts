@@ -222,6 +222,7 @@ export type MapOnlyEffect<Target> =
    * de `alsoSpent` se gastan aunque la acción la diera otra; con 'unless-own',
    * salvo que la diera una skill de quien la recibe, que va antes (Gladsbok). `apart`: sus
    * veces se cuentan aparte de las de la otra "otra acción" de la misma skill (Philanderer).
+   * `slows`: quien la recibe solo puede mover 1 casilla en ella (Gravity; Njörun's Zeal, Requiem Dance).
    */
   | {
       readonly type: 'another-action';
@@ -232,6 +233,7 @@ export type MapOnlyEffect<Target> =
       readonly priority?: true;
       readonly alsoSpent?: true | 'unless-own';
       readonly apart?: true;
+      readonly slows?: true;
     }
   /** Deja a la unidad activar Canto otra vez en este turno. */
   | { readonly type: 'renew-canto'; readonly target: Target }
@@ -442,6 +444,7 @@ export type MapProperty =
    * Eternal), y sin ninguna no se puede usar. `rowsColumns`: solo a rivales
    * en esas filas o columnas centradas en ella; `still`: sin moverse antes, y
    * a su Canto (Rem.) no le queda movimiento; `alone`: no sirve si otro aliado tiene el mismo.
+   * `anyArmor`: le contraataca cualquier acorazado con arma, tenga el alcance que tenga (Fell Surge).
    * `assist`: es para asistir, no para atacar: `from`, `to` y `rowsColumns` dicen a qué aliados llega.
    * `restsIfGives`: solo descansa si, al usarlo, su skill dio otra acción a alguien más que el
    * objetivo (Song of Angels).
@@ -459,6 +462,7 @@ export type MapProperty =
       readonly rowsColumns?: number;
       readonly still?: true;
       readonly alone?: true;
+      readonly anyArmor?: true;
       readonly assist?: true;
       readonly restsIfGives?: true;
     }

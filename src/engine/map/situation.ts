@@ -7,6 +7,7 @@
 import { applyAfterCombat, areaSpecialDamage, statsBeforeCombat, type BattleRules, type BattleUnit } from '../battle';
 import type { CombatStats } from '../combat/simulate';
 import { phantomStats } from '../skills/amount';
+import { spentLimits } from '../skills/resolve';
 import type { AllyMark, CombatSituation, NearbyUnit, SituationFlag } from '../types';
 import { ALL_SQUARES, distance, toGrid, type Board, type Square } from './board';
 import { specialAreaOf, specialAreaSquares } from './area';
@@ -14,7 +15,7 @@ import { carriesOtherSavior, findSavior } from './savior';
 import { fail, livingHeroes, matchBoard, matchHero, matchUnit, otherSide, squareOf, type Match, type MatchHero, type MatchState, type MatchUnit } from './state';
 
 /** Divine Veins que ayudan a quien las puso; las demás perjudican al rival. */
-const HELPFUL_VEINS: ReadonlySet<string> = new Set(['divine-vein-stone']);
+export const HELPFUL_VEINS: ReadonlySet<string> = new Set(['divine-vein-stone']);
 
 /** El tablero durante un combate: quien ataca ya se ha movido y quien protege está en la casilla del protegido. */
 interface Field {
@@ -135,7 +136,7 @@ function nearbyUnit(field: Field, other: MatchHero, center: MatchHero, foe: stri
     engaged: other.skills.some((s) => s.slot === 'emblem'),
     titles: other.unit.origins,
     flags: [...u.flags, ...(fought(u) ? (['fought'] as const) : []), ...(u.assisted ? (['used-assist'] as const) : []), ...(other.partner ? (['partner-in-team'] as const) : [])],
-    usedEffects: Object.keys(u.used),
+    usedEffects: spentLimits(u.used),
   };
 }
 
@@ -233,7 +234,7 @@ function situationOf(field: Field, id: string, foe: string, role: { readonly sta
     ...(gap.position ? { foePosition: gap.position } : {}),
     flags: [...flags],
     // También los del equipo entero (Goddess of Fate).
-    usedEffects: [...Object.keys(u.used), ...Object.keys(state.sides[hero.side].used)],
+    usedEffects: [...spentLimits(u.used), ...Object.keys(state.sides[hero.side].used)],
   };
 }
 

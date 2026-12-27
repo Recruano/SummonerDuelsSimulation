@@ -87,8 +87,10 @@ export interface SkillSide {
    * bonus − penalizaciones, sin bonus de combate. Por defecto, stats.
    */
   readonly startStats?: CombatStats;
-  /** Stats al empezar la batalla: la ficha, sin Great Talent. Por defecto, startStats. */
+  /** Stats al empezar la batalla: la ficha, sin Great Talent ni lo que dan los legendarios de la temporada. Por defecto, startStats. */
   readonly battleStats?: CombatStats;
+  /** Lo mismo con los HP máximos. Por defecto, maxHp. */
+  readonly battleMaxHp?: number;
   /** Clase de su skill de asistencia. */
   readonly assist?: AssistKind | readonly AssistKind[];
   /** Estados activos; sus bloques se evalúan después de las skills. */
@@ -1302,7 +1304,8 @@ function applyCombatEffect(
       break;
     case 'disable-ally-skills':
     case 'disable-statuses':
-      // Ya se miraron antes de las demás fases (evaluateSides).
+    case 'disable-support':
+      // Ya se miraron antes de las demás fases (evaluateSides; el apoyo, en battle.ts).
       break;
     case 'repeat-special-reductions':
       holder.specialReductionTimes = Math.max(holder.specialReductionTimes, effect.unlimited ? Infinity : 2);
@@ -1640,11 +1643,17 @@ function settleAfterCombat(effects: readonly AfterCombatEffect[], ctx: Condition
   });
 }
 
+/** La cuenta que comparten las skills con el límite 'triangle': se gasta con el segundo combate. */
+const TRIANGLE_USES = '#triangle';
+
+/** Los límites gastados, de los usos apuntados (MatchUnit.used). */
+export const spentLimits = (used: Readonly<Record<string, number>>): string[] =>
+  Object.entries(used).flatMap(([key, times]) => (key === TRIANGLE_USES && times < 2 ? [] : [key]));
+
 /** El límite por turno del bloque: de quién es y con qué clave se apunta. */
 function limitUse(block: CombatBlock, source: EffectSource): Required<Pick<EffectUse, 'key'>> & EffectUse | undefined {
   if (!block.limit) return undefined;
-  const detail = { turn: '', rest: '#rest', map: '#map' }[block.limit];
-  const key = `${source.id}#combat${detail}`;
+  const key = block.limit === 'triangle' ? TRIANGLE_USES : `${source.id}#combat${{ turn: '', rest: '#rest', map: '#map' }[block.limit]}`;
   const ownerId = source.owner?.nearby?.id;
   const team = block.teamLimit ? ({ team: true } as const) : {};
   return source.owner ? { who: 'owner', key, ...team, ...(ownerId ? { ownerId } : {}) } : { who: 'unit', key, ...team };
@@ -1722,6 +1731,7 @@ function evaluateSides(
     stats: s.acc.stats,
     startStats: s.side.startStats ?? s.side.stats,
     battleStats: s.side.battleStats ?? s.side.startStats ?? s.side.stats,
+    battleMaxHp: s.side.battleMaxHp ?? s.side.maxHp,
     ...(s.side.assist ? { assist: s.side.assist } : {}),
     engaged: s.side.skills.some((k) => k.slot === 'emblem'),
     ...(s.side.situation ? { situation: s.side.situation } : {}),

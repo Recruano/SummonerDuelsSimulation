@@ -164,6 +164,7 @@ stats, no hace falta nada.
 | `staff-full-damage` / `neutralize-staff-full-damage` | — | bastón sin la mitad de daño / anula eso en el rival |
 | `neutralize-counter-prevention` | `of?` | anula lo que impide contraatacar a la unidad (o al rival) |
 | `disable-terrain` | — | la casilla defensiva no cuenta para ninguna de las dos (Queensblade) |
+| `disable-support` | — | ninguna de las dos tiene los stats de Ally Support (Queensblade, Breezy Spear). Va en un bloque sin condición ni aura |
 | `vulnerable` | `as?` | los golpes del rival son efectivos contra la unidad; con `as`, solo si el rival es efectivo contra ese tipo (Loptous: cuenta como dragón) |
 | `nullify-damage-after-miracle` | — | tras activar Miracle, los golpes de las dos unidades hacen 0 de daño (Vengeful God) |
 | `disable-ally-skills` | `of?`, `colors?` | no actúan las auras de los demás rivales (o de los aliados propios); `colors`: solo las de aliados de esos colores. En un bloque propio |
@@ -322,8 +323,21 @@ explicados uno a uno en `MapGroup` (`format.ts`).
 
 `limit.per`: `turn`, `map` o `rest` (descansa 2 turnos contando el del uso: del 1 al 3); `team`, la cuenta es del equipo;
 `ifReached`, solo se gasta si le llega a alguien. Los bloques de combate tienen su propio `limit`:
-`"turn"`, `"rest"` o `"map"`. Solo se gasta si el efecto llegó a actuar (`mapa.md` §8). Con `teamLimit: true`, la cuenta es de
+`"turn"`, `"rest"`, `"map"` o `"triangle"` (dos combates por turno, a medias entre Isaach's Brand y Quadruple Hit). Solo se gasta si el efecto llegó a actuar (`mapa.md` §8). Con `teamLimit: true`, la cuenta es de
 todo el equipo y se gasta cuando el rival ataca (estado Goddess of Fate).
+
+**"Its first combat they initiate this turn and target foe's first combat initiated against them this turn"** (Perfect
+Plan, Goddess of Fate de Fortuna) pide las tres cosas a la vez: que ataque la unidad o su aliado, que sea su primer combate
+del turno y que sea también el primero del rival. Si ataca el rival, no actúa: visto en un duelo (Perfect Plan) y en una
+pelea de arena (Goddess of Fate). La tabla de efectos de la wiki dice otra cosa.
+
+**Al empezar la batalla** (`moment: 'battle'`, en stats y en HP máximos) es la ficha sin lo que se recibe al desplegarse: los
+stats de los legendarios de la temporada, Great Talent y los bonus del mapa. Lo miran Patience, Go No Sen Echo, Resonance
+y Far Resound. Visto en el juego con S/R Far Resound: con 42 HP de ficha y 52 en la batalla, el daño propio es 4.
+`TODO(verificar)`: si los stats de Pair Up tampoco cuentan (en el motor, sí cuentan).
+
+Una condición que decide **cambios de stats** mira los stats de antes del combate aunque el texto no lo diga (Diva-Pair
+Parasol, visto en el juego); si mirara los del momento, sus dos partes podrían dar cosas distintas.
 
 ### Lo que la unidad puede hacer
 `{ "when": "always", "if": { … }, "then": [ … ] }`, mientras se cumpla la condición: `canto`,

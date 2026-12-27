@@ -11,6 +11,7 @@ entran en el repositorio** (tienen arte oficial).
 - `cases.ts` y `formato.test.ts`: lectura, validación y comparación.
 - `origenes.test.ts`: lo que la página explica de cada número, sumado, da lo que calcula el motor.
 - `trailer.test.ts`: los combates del tráiler oficial de Camilla: Of Revelation (abajo).
+- `trailers.json` y `trailers.test.ts`: combates y movimientos de otros tráileres y videos públicos (abajo).
 - `web.json` y `web.test.ts`: lecturas de tres videos públicos (abajo).
 - `gameData.ts`: los datos del juego como los pide una partida.
 - `teams/*.json`, `teams.ts` y `teams.test.ts`: tres equipos inventados. Solo son para las pruebas: la
@@ -166,6 +167,21 @@ El número de daño del golpe final es el **completo**: no se corta en los HP qu
 Cuatro combates de Camilla: Of Revelation y uno con su anillo, leídos en su tráiler oficial. Todos los héroes llevan sus skills de serie,
 neutrales y sin mejoras, así que se sabe todo de los dos lados; las fichas que se ven coinciden. Es Aether Raids: sin el +7 de Summoner Duels, y
 los que defienden no han tenido su inicio de turno. En la secuencia de daño, de quien sobrevive con 1 HP el juego enseña los HP que pierde.
+
+## Los demás tráileres (`trailers.json`)
+
+Combates y movimientos leídos en videos públicos, casi todos tráileres oficiales, con enlace y minuto y sin imágenes. `trailers.test.ts` monta cada escena y compara:
+
+- `blue` y `red`: héroe, casilla al empezar el turno y, si se movió, la del combate (`fila,columna`; fila 1, la de arriba).
+- `waits`: el equipo cuya fase no ha empezado. `changes`: lo que ya tenían de antes (HP, contador, bonus, estados, Great Talent) y lo que hacen los edificios.
+- `helped`: una asistencia de antes en el mismo turno, con su Canto y su botón armonizado. `spent`: efectos "una vez por mapa" que ya se gastaron.
+- `deduced`: stats de bendiciones o edificios, que no se ven; se deducen del HP y del pronóstico.
+- `seen`: solo lo que pinta el juego. `sequence`, `forecast` (daño por golpe), `planned`, `changes`, `hp`, `count`, `others`, `area`, `veins`, `talents`, `had` (todos los
+  estados de una unidad antes de atacar, como los enseña su ficha) y `start` (contadores al empezar el turno).
+- `moves`: las casillas en azul de una unidad en un mapa de `maps`.
+
+Para añadir uno: leer los nombres, el HP y el arma de los que están en el mapa (los iconos: un arco y una bestia se confunden), y si los cambios de stats no cuadran, buscar el estado que falta por
+su número antes de sospechar del motor.
 
 ## Lecturas de videos públicos (`web.json`)
 

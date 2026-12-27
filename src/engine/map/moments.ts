@@ -50,7 +50,7 @@ function spend(match: Match, d: Draft, spent: readonly SpentLimit[]): void {
 // ── Otra acción ──────────────────────────────────────────────────────────
 
 /** Lo que dice de sí un efecto de "otra acción". */
-export const againTerms = ({ times, rest, team, priority, alsoSpent, apart }: Pick<Extract<MapEffect, { type: 'another-action' }>, 'times' | 'rest' | 'team' | 'priority' | 'alsoSpent' | 'apart'>) => ({
+export const againTerms = ({ times, rest, team, priority, alsoSpent, apart, slows }: Pick<Extract<MapEffect, { type: 'another-action' }>, 'times' | 'rest' | 'team' | 'priority' | 'alsoSpent' | 'apart' | 'slows'>) => ({
   times: times ?? 1,
   rest: rest ?? false,
   team: team ?? false,
@@ -58,6 +58,7 @@ export const againTerms = ({ times, rest, team, priority, alsoSpent, apart }: Pi
   alsoSpent: alsoSpent === true,
   outside: alsoSpent === 'unless-own',
   apart: apart ?? false,
+  slows: slows ?? false,
 });
 
 /**
@@ -84,6 +85,13 @@ export function actAgain(d: Draft, id: string, by: string): void {
   d.events.push({ type: 'again', unit: id, by });
 }
 
+/** Su Special, si es de los que actúan después del combate y da otra acción (Galeforce, Requiem Dance). */
+export function specialGivingActions(match: Match, id: string): string | null {
+  const special = matchHero(match, id).skills.find((s) => s.slot === 'special');
+  if (special?.slot !== 'special' || special.special.trigger !== 'after-combat') return null;
+  return special.effects.some((b) => b.then.some((e) => e.type === 'another-action')) ? special.id : null;
+}
+
 /**
  * De todas las "otra acción" que se activaron a la vez para una unidad, da una:
  * primero Share Spoils, luego las skills con prioridad (Time and Light), las demás
@@ -100,6 +108,13 @@ export function grantAgain(match: Match, d: Draft, id: string, offers: readonly 
   const rank = (o: AgainOffer) => (o.priority ? status(o) : o.outside ? 4 : o.source === special ? 3 : 2);
   const chosen = [...ready].sort((a, b) => rank(a) - rank(b))[0]!;
   for (const o of ready) if (o === chosen || o.alsoSpent || (o.outside && !own(chosen))) spend(match, d, [{ unit: id, key: againKey(o.source, o.rest, o.apart), team: o.team }]);
+  // Galeforce y los que son como él: su contador vuelve al máximo solo si la acción la da el Special.
+  const giver = chosen.by ?? id;
+  if (specialGivingActions(match, giver) === chosen.source) setUnit(d, giver, { specialCount: matchHero(match, giver).maxSpecialCount });
+  if (chosen.slows) {
+    const u = matchUnit(d.state, id);
+    setUnit(d, id, { statuses: [...new Set([...u.statuses, 'gravity'])], ...received(u, {}, ['gravity']) });
+  }
   actAgain(d, id, chosen.source);
   return true;
 }
@@ -357,14 +372,15 @@ function goAcross(match: Match, d: Draft, unit: string, movers: readonly string[
 export const offersFor = (outcome: MapOutcome, id: string): AgainOffer[] =>
   outcome.again
     .filter((a) => a.target === id)
-    .map(({ source, effect }) => ({ source, ...againTerms(effect) }));
+    .map(({ unit, source, effect }) => ({ by: unit, source, ...againTerms(effect) }));
 
 // ── Inicio de turno ──────────────────────────────────────────────────────
 
 /** Bestias: se transforman si no tienen aliados al lado o solo bestias y dragones (wiki, "Beast"). */
-function transformBeasts(match: Match, d: Draft): void {
+function transformBeasts(match: Match, d: Draft, phase?: TeamSide): void {
   const next = new Map<string, boolean>();
   for (const hero of match.heroes.values()) {
+    if (phase !== undefined && hero.side !== phase) continue;
     if (!isAlive(d.state, hero.id) || !hero.hasWeapon || !hero.unit.weaponType.endsWith('beast')) continue;
     const beside = neighborsOf(match, d.state, hero.id).allies.filter((u) => u.distance === 1);
     const properties = propertiesAt(match, d.state, hero.id);
@@ -409,15 +425,19 @@ const isHpEffect = (e: MapEffect): boolean => e.type === 'damage' || e.type === 
  * Lo que pasa al empezar el turno. En Summoner Duels las dos fases son una: los
  * efectos de los dos equipos actúan a la vez, y después las Divine Veins de los dos. Lo que
  * va "después de los efectos de inicio de turno" y mira esas Divine Veins (The Human Heart), al final.
+ *
+ * `phase`, para los modos con fases separadas: solo empieza el turno de ese equipo, y del otro
+ * actúa nada más lo de "al inicio de la fase del jugador o enemiga" (mapa.md §8).
  */
-export function startOfTurn(match: Match, d: Draft): void {
-  transformBeasts(match, d);
+export function startOfTurn(match: Match, d: Draft, phase?: TeamSide): void {
+  transformBeasts(match, d, phase);
   const alive = TEAM_SIDES.flatMap((side) => livingHeroes(match, d.state, side).map((h) => h.id));
   // False Start no frena lo de "al inicio de la fase del jugador o enemiga".
   const stopped = (state: MatchState, unit: string) => propertiesOf(propertiesAt(match, state, unit), 'no-start-of-turn').length > 0;
+  const waits = (unit: string) => phase !== undefined && matchHero(match, unit).side !== phase;
   const actors = (state: MatchState): MomentActor[] =>
-    alive.map((unit) => ({ unit, ...(stopped(state, unit) ? { accepts: (b: MapBlock) => b.at.includes('start-of-phase') } : {}) }));
-  const damage = veinDamage(match, d.state);
+    alive.map((unit) => ({ unit, ...(waits(unit) || stopped(state, unit) ? { accepts: (b: MapBlock) => b.at.includes('start-of-phase') } : {}) }));
+  const damage = veinDamage(match, d.state).filter((e) => !waits(e.actor.unit));
   const veins: Partial<Record<Square, Vein>> = {};
   for (const [square, vein] of Object.entries(d.state.veins) as [Square, Vein][]) if (vein.until >= d.state.turn) veins[square] = vein;
   d.state = { ...d.state, veins };
@@ -426,7 +446,7 @@ export function startOfTurn(match: Match, d: Draft): void {
   const then = d.state;
   const trial: Draft = { state: then, events: [] };
   runMoment(match, trial, actors(then), ['start-of-turn', 'start-of-phase'], damage);
-  const changed = alive.filter((unit) => stopped(then, unit) !== stopped(trial.state, unit));
+  const changed = alive.filter((unit) => !waits(unit) && stopped(then, unit) !== stopped(trial.state, unit));
   const late = actors(then).map((a) => (changed.includes(a.unit) && !stopped(then, a.unit) ? { ...a, sources: startSources(match, then, a.unit, (e) => !isHpEffect(e) && e.type !== 'divine-vein') } : a));
   const first = runMoment(match, d, late, ['start-of-turn', 'start-of-phase'], damage);
   const freed = changed.filter((unit) => stopped(then, unit) && !stopped(d.state, unit));

@@ -9,6 +9,7 @@ import type { SavedHeroes } from '../teams/useShelf';
 import { BuildFields, StatSheet } from './BuildFields';
 import { SituationFields } from './SituationFields';
 import { ROLE_NAME, buildFromSide, defaultSide, type CalcContext, type CalcRole, type ResolvedSide, type SideState } from './model';
+import { TurnStartList, type TurnStartProps } from './TurnStartList';
 import { t } from '../i18n';
 
 export interface SidePanelProps {
@@ -22,10 +23,12 @@ export interface SidePanelProps {
   readonly place: HeroPlace;
   /** Lado ya resuelto (stats visibles, cooldown) o el error que lo impide. */
   readonly resolved: ResolvedSide | string;
+  /** Si se empieza el turno, lo que recibió. */
+  readonly turnStart: Omit<TurnStartProps, 'ctx'> | null;
 }
 
 /** Un lado sin unidad: solo se puede elegir una. */
-export function EmptySide({ role, onChange, ctx, unitOptions, heroes, place }: Omit<SidePanelProps, 'side' | 'resolved'>) {
+export function EmptySide({ role, onChange, ctx, unitOptions, heroes, place }: Omit<SidePanelProps, 'side' | 'resolved' | 'turnStart'>) {
   return (
     <section class="card side" aria-labelledby={`${role}-title`}>
       <h2 id={`${role}-title`}>{ROLE_NAME[role]}</h2>
@@ -35,7 +38,7 @@ export function EmptySide({ role, onChange, ctx, unitOptions, heroes, place }: O
   );
 }
 
-export function SidePanel({ role, side, onChange, ctx, unitOptions, heroes, place, resolved }: SidePanelProps) {
+export function SidePanel({ role, side, onChange, ctx, unitOptions, heroes, place, resolved, turnStart }: SidePanelProps) {
   const unit = ctx.game.unitsById.get(side.unitId)!;
   const p = `${role}-`;
   const set = (patch: Partial<SideState>) => onChange({ ...side, ...patch });
@@ -58,6 +61,7 @@ export function SidePanel({ role, side, onChange, ctx, unitOptions, heroes, plac
 
       <fieldset class="group">
         <legend>{t('Before combat', 'Antes del combate')}</legend>
+        {turnStart && <TurnStartList {...turnStart} ctx={ctx} />}
         <div class="row">
           <NumberField
             id={`${p}hp`}

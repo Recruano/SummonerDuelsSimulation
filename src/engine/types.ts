@@ -198,7 +198,7 @@ export type AmountTerm =
    * Un stat. `moment`: 'start' = al empezar el combate (visible + bonus −
    * penalizaciones, sin bonus de combate); 'current' = el valor en ese momento
    * de la evaluación (combate.md §2); 'battle' = al empezar la batalla (la
-   * ficha, sin Great Talent ni bonus del mapa).
+   * ficha, sin Great Talent, bonus del mapa ni los stats de los legendarios de la temporada).
    */
   | {
       readonly stat: CombatStatKey;
@@ -284,8 +284,8 @@ export type AmountTerm =
   | { readonly spacesMoved: true; readonly percent?: Percent }
   /** Casillas entre las dos unidades (Pair Up 4), como la condición combat-distance. */
   | { readonly combatDistance: true; readonly percent?: Percent }
-  /** HP máximos de la ficha. */
-  | { readonly maxHp: true; readonly who: Who; readonly percent?: Percent }
+  /** HP máximos de la ficha; con `moment: 'battle'`, sin los que dan los legendarios de la temporada (Resonance). */
+  | { readonly maxHp: true; readonly who: Who; readonly moment?: 'battle'; readonly percent?: Percent }
   /**
    * HP al empezar el combate (después del Special de área). HP máximos − esto =
    * "el daño que ha recibido al empezar el combate". 'owner' (solo en auras):
@@ -861,6 +861,11 @@ export type CombatEffect =
   /** Las casillas defensivas no reducen el daño de ninguna de las dos unidades. */
   | { readonly type: 'disable-terrain' }
   /**
+   * Desactiva los stats de Ally Support de las dos unidades en ese combate (Queensblade, Breezy Spear). Se
+   * decide antes que lo demás, porque esos stats van primero: su bloque no lleva condición.
+   */
+  | { readonly type: 'disable-support' }
+  /**
    * Los golpes del rival son efectivos contra la unidad; con `as`, solo si el
    * rival es efectivo contra ese tipo (Loptous: cuenta como dragón).
    */
@@ -1198,9 +1203,10 @@ export type SkillEffectBlock = CombatBlock | MapBlock | PropertyBlock;
  * Límite de un bloque de combate, por skill y por quien la lleva: 'turn' = una
  * vez por turno; 'rest' = descansa 2 turnos contando el del uso (usado en el 1, vuelve en el 3); 'map' = una vez por partida.
  * Solo se gasta si llega a actuar, en el combate que sea: sobrevivir con 1 HP, si hizo
- * falta; lo que espera a su Special, si se activó.
+ * falta; lo que espera a su Special, si se activó. 'triangle' = dos combates por turno, contando juntas
+ * todas las skills que cambian el triángulo así (Isaach's Brand, Quadruple Hit).
  */
-export type CombatLimit = 'turn' | 'rest' | 'map';
+export type CombatLimit = 'turn' | 'rest' | 'map' | 'triangle';
 
 interface CombatBlockBase {
   readonly aura?: Aura;

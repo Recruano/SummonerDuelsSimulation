@@ -46,8 +46,8 @@ export interface SpecialDamageContext {
  * - "+X % del daño": X % del DañoBase (comprobado: ejemplo de Glimmer de la wiki).
  * - "+X % de un stat": X % del stat en combate de la unidad.
  * - "+X % del mayor entre Spd y Def": lo mismo con el mayor de esos stats.
- * - "Def/Res del rival X % menor": X % de la Def/Res del golpe.
- *   TODO(verificar): si cuenta la casilla defensiva y el redondeo.
+ * - "Def/Res del rival X % menor": X % de su Def/Res en combate, sin lo que suma la casilla defensiva
+ *   (visto en el juego: Magic Light contra Res 63 en una casilla defensiva quita 31, no 40).
  * - "+X % del daño recibido": X % de los HP que le faltan al activarse
  *   (nota de la página de Vengeance).
  * - "+X % de un stat del rival": con el stat en combate del rival.

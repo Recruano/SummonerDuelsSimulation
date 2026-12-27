@@ -48,6 +48,7 @@ import {
 } from '../../engine';
 import { pick, t, table, type Text } from '../i18n';
 import { errorText } from '../engineText';
+import { TURN_STARTS, type TurnStart } from './phases';
 
 export { COMBAT_STAT_KEYS };
 
@@ -155,6 +156,8 @@ export interface CalcState<S extends SideState | null = SideState | null> {
   readonly noSupport: boolean;
   /** Turno del combate (1 a 5 en Summoner Duels). */
   readonly turn: number;
+  /** Con lo que hacen las skills al empezar ese turno, o esa fase (turnStart.ts); null: solo lo escrito a mano. */
+  readonly turnStart: TurnStart | null;
   /** Casillas entre donde empezó y donde acabó quien inicia el combate. */
   readonly spacesMoved: number;
   /** Casillas entre los dos con un Style de alcance o en Cadenza (null = el alcance del arma). */
@@ -288,7 +291,7 @@ export function putBuild(side: SideState | null, build: UnitBuild): SideState {
   return { ...next, isCaptain: next.isCaptain || side.isCaptain, blessingBonus, greatTalent, bonuses, penalties, defensiveTerrain, statuses, firstCombatThisTurn, flags, allies, foes };
 }
 
-const NORMAL_RULES = { summonerDuels: true, noSupport: false, turn: 1, spacesMoved: 0, distance: null } as const;
+const NORMAL_RULES = { summonerDuels: true, noSupport: false, turn: 1, turnStart: null, spacesMoved: 0, distance: null } as const;
 
 export const newCalc = <S extends SideState | null>(attacker: S, defender: S): CalcState<S> => ({ attacker, defender, ...NORMAL_RULES });
 
@@ -793,6 +796,7 @@ export function parseState(json: string | null, ctx: CalcContext): CalcState {
       summonerDuels: raw.summonerDuels !== false,
       noSupport: raw.noSupport === true,
       turn: clamp(intOr(raw.turn, 1), 1, 99),
+      turnStart: TURN_STARTS.find((s) => s === raw.turnStart) ?? null,
       spacesMoved: clamp(intOr(raw.spacesMoved, 0), 0, MAX_SPACES_MOVED),
       distance: Number.isInteger(raw.distance) ? clamp(raw.distance as number, 1, MAX_COMBAT_DISTANCE) : null,
     };

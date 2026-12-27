@@ -154,6 +154,7 @@ describe('modo comparar: caso golden', () => {
       summonerDuels: false,
       noSupport: false,
       turn: 3,
+      turnStart: null,
       spacesMoved: 0,
       distance: null,
       attacker: { ...defaultSide('claude-the-schemer', { weapon: 'cunning-bow', a: 'hp-def-2' }), refine: 'skill1', hp: 30, bonuses: { atk: 6, spd: 0 } },
@@ -190,6 +191,7 @@ describe('modo comparar: equipos con anillo, capitán y ayuda de aliados', () =>
       summonerDuels: true,
       noSupport: true,
       turn: 2,
+      turnStart: null,
       spacesMoved: 3,
       distance: null,
       attacker: {

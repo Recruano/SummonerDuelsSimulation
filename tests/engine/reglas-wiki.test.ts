@@ -91,10 +91,10 @@ describe('golpe a golpe', () => {
       defender: { weaponType: 'red-sword', range: 1, maxHp: 99, hp: 99, stats: S, ...defender },
     });
 
-  it('el daño reducido que vuelve cuenta lo que evita sobrevivir con 1 HP: 45 de daño → +44', () => {
+  it('el daño reducido que vuelve cuenta lo que evita sobrevivir con 1 HP: 45 de daño contra 10 HP → +36', () => {
     const reflect = { damage: { damageFromReduction: [{ from: 'first-attack' as const }] } };
     const counter = (more: object) => fight(75, { hp: 10, ...reflect, ...more }).strikes.at(-1)!;
-    expect(counter({ survive: true })).toMatchObject({ side: 'defender', damage: 10 + 44 });
+    expect(counter({ survive: true })).toMatchObject({ side: 'defender', damage: 10 + 36 });
     // Sin caer, no reduce nada.
     expect(counter({ hp: 99 }).damage).toBe(10);
   });
