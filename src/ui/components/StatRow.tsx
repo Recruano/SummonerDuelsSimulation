@@ -15,13 +15,15 @@ interface Props {
   readonly id: string;
   readonly label: string;
   readonly values: StatValues;
-  /** Recibe los valores sin los que quedan en 0. */
+  /** Recibe los valores sin los que quedan en 0 (con `auto`, un 0 escrito también cuenta). */
   readonly onChange: (values: StatValues) => void;
   readonly placeholder?: string;
   readonly max?: number;
+  /** Los que pone el inicio del turno: se ven en las casillas vacías, y lo escrito manda sobre ellos. */
+  readonly auto?: StatValues;
 }
 
-export function StatRow({ id, label, values, onChange, placeholder = '0', max = 99 }: Props) {
+export function StatRow({ id, label, values, onChange, placeholder = '0', max = 99, auto }: Props) {
   return (
     <div class="row" role="group" aria-label={label}>
       <span class="row-label">{label}</span>
@@ -30,13 +32,14 @@ export function StatRow({ id, label, values, onChange, placeholder = '0', max = 
           key={k}
           id={`${id}-${k}`}
           label={name}
-          value={values[k] || null}
+          value={(auto ? values[k] : values[k] || null) ?? null}
           min={0}
           max={max}
-          placeholder={placeholder}
+          placeholder={auto?.[k] ? `${auto[k]}` : placeholder}
+          auto={Boolean(auto?.[k])}
           onChange={(v) => {
             const { [k]: _old, ...rest } = values;
-            onChange(v ? { ...rest, [k]: v } : rest);
+            onChange(v || (auto && v === 0) ? { ...rest, [k]: v } : rest);
           }}
         />
       ))}

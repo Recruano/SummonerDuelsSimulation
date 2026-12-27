@@ -1,4 +1,4 @@
-/** Lo que recibió una unidad al empezar el turno (turnStart.ts): una etiqueta por efecto, con su ayuda. */
+/** Los estados que recibió una unidad al empezar el turno (turnStart.ts), con su ayuda. Los números van en sus casillas (SidePanel.tsx). */
 import type { StatusData } from '../../engine';
 import type { CalcContext } from './model';
 import { statGroups } from './statGroups';
@@ -12,22 +12,24 @@ interface Tag {
   readonly title?: string;
 }
 
-function tagsOf(g: TurnGains, ctx: CalcContext): Tag[] {
+function numberTags(g: TurnGains): Tag[] {
   const stats = (kind: 'bonus' | 'penalty', values: TurnGains['bonuses'], name = ''): Tag[] => {
     const text = statGroups(values, kind === 'bonus' ? '+' : '−').join(' ');
     return text ? [{ kind, text: name + text }] : [];
   };
-  const statuses = g.statuses.flatMap((id) => ctx.game.statusesById.get(id) ?? []).map((s): Tag => ({ kind: s.kind, text: s.name, title: statusText(s) }));
   return [
     ...stats('bonus', g.bonuses),
     ...stats('penalty', g.penalties),
     ...stats('bonus', g.greatTalent, 'Great Talent '),
-    ...(g.transformed ? [{ kind: 'bonus', text: t('Transformed', 'Transformada') } as const] : []),
     ...(g.hp === null ? [] : [{ kind: 'penalty', text: `HP ${g.hp}` } as const]),
     ...(g.specialCount === null ? [] : [{ kind: 'bonus', text: t(`Special cooldown count ${g.specialCount}`, `Contador del Special ${g.specialCount}`) } as const]),
-    ...statuses,
   ];
 }
+
+const statusTags = (g: TurnGains, ctx: CalcContext): Tag[] => [
+  ...(g.transformed ? [{ kind: 'bonus', text: t('Transformed', 'Transformada') } as const] : []),
+  ...g.statuses.flatMap((id) => ctx.game.statusesById.get(id) ?? []).map((s): Tag => ({ kind: s.kind, text: s.name, title: statusText(s) })),
+];
 
 export interface TurnStartProps {
   readonly gains: TurnGains;
@@ -37,8 +39,8 @@ export interface TurnStartProps {
 }
 
 export function TurnStartList({ gains, withAlly, ctx }: TurnStartProps) {
-  const tags = tagsOf(gains, ctx);
-  const more = withAlly ? tagsOf(withAlly, ctx).map((tag) => tag.text) : [];
+  const tags = statusTags(gains, ctx);
+  const more = withAlly ? [...numberTags(withAlly), ...statusTags(withAlly, ctx)].map((tag) => tag.text) : [];
   return (
     <div class="turn-start">
       <span class="row-label">{t('Start of turn', 'Al empezar el turno')}</span>
@@ -51,7 +53,7 @@ export function TurnStartList({ gains, withAlly, ctx }: TurnStartProps) {
           ))}
         </ul>
       ) : (
-        <p class="muted small">{t('It gets nothing.', 'No recibe nada.')}</p>
+        <p class="muted small">{numberTags(gains).length > 0 ? t('Only the numbers below.', 'Solo los números de abajo.') : t('It gets nothing.', 'No recibe nada.')}</p>
       )}
       {more.length > 0 && <p class="muted small">{t(`With an ally nearby, also: ${more.join(', ')}. Add one in “Allies”.`, `Con un aliado cerca, también: ${more.join(', ')}. Añádelo en «Aliados».`)}</p>}
     </div>

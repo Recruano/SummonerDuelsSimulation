@@ -23,11 +23,13 @@ const COMBAT_TAG = table({ none: 'map only', implemented: '', pending: 'no effec
 interface Props {
   readonly prefix: string;
   readonly side: SideState;
+  /** Cómo queda después de empezar el turno, si se eligió. */
+  readonly started: SideState | undefined;
   readonly set: (patch: Partial<SideState>) => void;
   readonly ctx: CalcContext;
 }
 
-export function SituationFields({ prefix: p, side, set, ctx }: Props) {
+export function SituationFields({ prefix: p, side, started, set, ctx }: Props) {
   const check = (label: string, title: string, checked: boolean, onChange: (v: boolean) => void) => (
     <label class="check" title={title} key={label}>
       <input type="checkbox" checked={checked} onChange={(e) => onChange((e.target as HTMLInputElement).checked)} />
@@ -59,11 +61,12 @@ export function SituationFields({ prefix: p, side, set, ctx }: Props) {
         </div>
       </details>
 
-      <NearbyList id={`${p}allies`} label={t('Allies', 'Aliados')} allies units={side.allies} onChange={(allies) => set({ allies })} ctx={ctx} />
+      <NearbyList id={`${p}allies`} label={t('Allies', 'Aliados')} allies units={side.allies} started={started?.allies} onChange={(allies) => set({ allies })} ctx={ctx} />
       <NearbyList
         id={`${p}foes`}
         label={t('Other foes (not counting the one in this combat)', 'Otros rivales (sin contar al de este combate)')}
         units={side.foes}
+        started={started?.foes}
         onChange={(foes) => set({ foes })}
         ctx={ctx}
       />
@@ -181,11 +184,12 @@ interface NearbyProps {
   readonly label: string;
   readonly allies?: boolean;
   readonly units: readonly NearbyState[];
+  readonly started: readonly NearbyState[] | undefined;
   readonly onChange: (units: NearbyState[]) => void;
   readonly ctx: CalcContext;
 }
 
-function NearbyList({ id, label, allies = false, units, onChange, ctx }: NearbyProps) {
+function NearbyList({ id, label, allies = false, units, started, onChange, ctx }: NearbyProps) {
   return (
     <div class="row">
       <span class="row-label">{label}</span>
@@ -196,6 +200,7 @@ function NearbyList({ id, label, allies = false, units, onChange, ctx }: NearbyP
           name={`${allies ? t('Ally', 'Aliado') : t('Foe', 'Rival')} ${i + 1}`}
           allies={allies}
           unit={u}
+          started={started?.[i]}
           onChange={(next) => onChange(units.map((x, j) => (j === i ? next : x)))}
           onRemove={() => onChange(units.filter((_, j) => j !== i))}
           ctx={ctx}
@@ -285,6 +290,7 @@ function NearbyRow({
   name,
   allies,
   unit: u,
+  started,
   onChange,
   onRemove,
   ctx,
@@ -293,6 +299,7 @@ function NearbyRow({
   name: string;
   allies: boolean;
   unit: NearbyState;
+  started: NearbyState | undefined;
   onChange: (u: NearbyState) => void;
   onRemove: () => void;
   ctx: CalcContext;
@@ -427,11 +434,11 @@ function NearbyRow({
             </label>
           )}
         </div>
-        <StatRow id={`${id}-bonus`} label={t('Its bonuses', 'Sus bonus')} values={u.bonuses ?? {}} onChange={(v: StatValues) => set('bonuses', v)} />
-        <StatRow id={`${id}-penalty`} label={t('Its penalties', 'Sus penalizaciones')} values={u.penalties ?? {}} onChange={(v: StatValues) => set('penalties', v)} />
+        <StatRow id={`${id}-bonus`} label={t('Its bonuses', 'Sus bonus')} values={u.bonuses ?? {}} auto={started?.bonuses ?? {}} onChange={(v: StatValues) => set('bonuses', v)} />
+        <StatRow id={`${id}-penalty`} label={t('Its penalties', 'Sus penalizaciones')} values={u.penalties ?? {}} auto={started?.penalties ?? {}} onChange={(v: StatValues) => set('penalties', v)} />
         {allies && (
           <>
-            <StatRow id={`${id}-talent`} label={t('Its Great Talent (Instruct)', 'Su Great Talent (Instruct)')} values={u.greatTalent ?? {}} onChange={(v: StatValues) => set('greatTalent', v)} />
+            <StatRow id={`${id}-talent`} label={t('Its Great Talent (Instruct)', 'Su Great Talent (Instruct)')} values={u.greatTalent ?? {}} auto={started?.greatTalent ?? {}} onChange={(v: StatValues) => set('greatTalent', v)} />
             <StatRow
               id={`${id}-stats`}
               label={t('Its stats, if a skill looks at them', 'Sus stats, si alguna skill los mira')}

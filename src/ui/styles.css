@@ -162,6 +162,12 @@ input[type='number'] {
   width: 5.5rem;
 }
 
+/* Lo que puso el inicio del turno: más claro que un campo vacío y más apagado que lo escrito. */
+input.auto::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
 .calculator {
   display: flex;
   flex-direction: column;

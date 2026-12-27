@@ -104,7 +104,7 @@ export function Calculator({ ctx, sent, onTaken }: Props) {
   const outcome = played?.outcome;
   const turnStart = useMemo(() => {
     if (!ready?.turnStart || !played?.outcome.ok) return null;
-    const of = (role: CalcRole) => ({ gains: turnGains(ready[role], played.state[role]), withAlly: gainsWithAlly(ready, played.state, role, ctx) });
+    const of = (role: CalcRole) => ({ started: played.state[role], gains: turnGains(ready[role], played.state[role]), withAlly: gainsWithAlly(ready, played.state, role, ctx) });
     return { attacker: of('attacker'), defender: of('defender') };
   }, [ready, played, ctx]);
   const lookups: Lookups = {

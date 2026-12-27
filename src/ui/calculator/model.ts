@@ -436,13 +436,16 @@ const FOE_POSITION: Text = {
 };
 
 function toNearby(u: NearbyState, ctx: CalcContext): NearbyUnit {
-  const { skills, ...rest } = u;
+  const { skills, bonuses: _bonuses, penalties: _penalties, greatTalent: _greatTalent, ...rest } = u;
   const effects = (kind: 'bonus' | 'penalty') => (u.statuses ?? []).filter((id) => ctx.game.statusesById.get(id)?.kind === kind).length;
   const bonusEffects = effects('bonus');
   const penaltyEffects = effects('penalty');
   const auraStatuses = (u.statuses ?? []).flatMap((id) => ctx.game.statusesById.get(id) ?? []).filter((s) => s.effects.some((b) => 'aura' in b && b.aura));
   return {
     ...rest,
+    ...statsField(u, 'bonuses'),
+    ...statsField(u, 'penalties'),
+    ...statsField(u, 'greatTalent'),
     ...(auraStatuses.length > 0 ? { auraStatuses } : {}),
     ...(bonusEffects > 0 ? { bonusEffects } : {}),
     ...(penaltyEffects > 0 ? { penaltyEffects } : {}),
@@ -529,7 +532,8 @@ export function resolveSide(side: SideState, ctx: CalcContext): ResolvedSide {
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
-function positives(values: Readonly<Partial<Record<CombatStatKey, number>>>): Partial<Record<CombatStatKey, number>> {
+/** Sin los que están a 0: escrito a mano, un 0 quita lo que daría el inicio del turno, y para el motor es no tener nada. */
+export function positives(values: Readonly<Partial<Record<CombatStatKey, number>>>): Partial<Record<CombatStatKey, number>> {
   const out: Partial<Record<CombatStatKey, number>> = {};
   for (const k of COMBAT_STAT_KEYS) {
     const v = values[k];
@@ -551,7 +555,7 @@ export function toBattleUnit(side: SideState, r: ResolvedSide): BattleUnit {
     penalties: positives(side.penalties),
     defensiveTerrain: side.defensiveTerrain,
     statuses: r.statuses,
-    ...(Object.keys(side.greatTalent).length > 0 ? { greatTalent: side.greatTalent } : {}),
+    ...statsField(side, 'greatTalent'),
     situation: {
       allies: r.allies,
       foes: r.foes,
@@ -649,8 +653,19 @@ function oddField<K extends string>(item: Obj, key: K) {
   return Number.isInteger(v) && (v as number) > 0 && (v as number) % 2 === 1 ? ({ [key]: v as number } as Record<K, number>) : {};
 }
 
-function statsField<K extends string>(item: Obj, key: K) {
+function statsField<K extends string>(item: { readonly [P in K]?: unknown }, key: K) {
   const v = statValues(item[key]);
+  return Object.keys(v).length > 0 ? ({ [key]: v } as Record<K, typeof v>) : {};
+}
+
+/** Los escritos a mano antes del combate: el 0 también cuenta. */
+function written(v: unknown): Partial<Record<CombatStatKey, number>> {
+  if (!isObj(v)) return {};
+  return Object.fromEntries(COMBAT_STAT_KEYS.flatMap((k) => (Number.isInteger(v[k]) && (v[k] as number) >= 0 ? [[k, v[k] as number]] : [])));
+}
+
+function writtenField<K extends string>(item: Obj, key: K) {
+  const v = written(item[key]);
   return Object.keys(v).length > 0 ? ({ [key]: v } as Record<K, typeof v>) : {};
 }
 
@@ -703,12 +718,12 @@ function nearbyList(v: unknown, ctx: CalcContext, areAllies: boolean): NearbySta
       ...(Number.isInteger(item.hpPercent) ? { hpPercent: clamp(item.hpPercent as number, 1, 100) } : {}),
       ...(item.acted === true ? { acted: true } : {}),
       ...listField('statuses', ids(item.statuses, (id) => ctx.game.statusesById.has(id))),
-      ...statsField(item, 'bonuses'),
-      ...statsField(item, 'penalties'),
+      ...writtenField(item, 'bonuses'),
+      ...writtenField(item, 'penalties'),
       ...(areAllies
         ? {
             ...listField('skills', ids(item.skills, (id) => isAuraSkill(id, ctx))),
-            ...statsField(item, 'greatTalent'),
+            ...writtenField(item, 'greatTalent'),
             ...statsField(item, 'stats'),
             ...(item.partner === true ? { partner: true } : {}),
             ...allySupportFields(item),
@@ -766,13 +781,13 @@ export function parseSide(raw: unknown, ctx: CalcContext): SideState | null {
     chosenMerges: clamp(intOr(raw.chosenMerges, 0), 0, 10),
     blessing: (unit.mythic && SEASON_ELEMENTS.find((e) => e === raw.blessing)) || null,
     noSupport: raw.noSupport === true,
-    greatTalent: statValues(raw.greatTalent),
+    greatTalent: written(raw.greatTalent),
     skills,
     refine,
     hp: Number.isInteger(raw.hp) && (raw.hp as number) >= 1 ? (raw.hp as number) : null,
     specialCount: Number.isInteger(raw.specialCount) && (raw.specialCount as number) >= 0 ? (raw.specialCount as number) : null,
-    bonuses: statValues(raw.bonuses),
-    penalties: statValues(raw.penalties),
+    bonuses: written(raw.bonuses),
+    penalties: written(raw.penalties),
     defensiveTerrain: raw.defensiveTerrain === true,
     statuses: ids(raw.statuses, (id) => ctx.game.statusesById.has(id)),
     isCaptain: raw.isCaptain === true,

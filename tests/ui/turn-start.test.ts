@@ -46,13 +46,30 @@ describe('empezar el turno, como en Summoner Duels', () => {
     expect(start(plain(), chill).attacker.penalties).toEqual({ spd: 7 });
   });
 
-  it('lo escrito a mano no se suma ni se pierde: cuenta lo más alto', () => {
+  it('lo escrito a mano manda, sea más o menos; en lo demás cuenta lo del turno', () => {
     const after = start({ ...MARTH, bonuses: { atk: 9, spd: 3 }, penalties: { def: 5 }, statuses: ['panic', 'fire-emblem'], hp: 20, specialCount: 1 }, plain()).attacker;
-    expect(after.bonuses).toEqual({ atk: 9, spd: 7, def: 7, res: 7 });
+    expect(after.bonuses).toEqual({ atk: 9, spd: 3, def: 7, res: 7 });
     expect(after.penalties).toEqual({ def: 5 });
     expect(after.statuses.filter((s) => s === 'fire-emblem')).toHaveLength(1);
     expect(after.statuses).toContain('panic');
     expect([after.hp, after.specialCount]).toEqual([20, 1]);
+  });
+
+  it('un 0 escrito quita lo que daría el turno, también a un aliado', () => {
+    const allies = [{ distance: 2, bonuses: { atk: 0, spd: 2 } }];
+    const after = start({ ...MARTH, bonuses: { atk: 0 }, allies }, plain()).attacker;
+    expect(after.bonuses).toEqual({ spd: 7, def: 7, res: 7 });
+    expect(after.allies[0]!.bonuses).toEqual({ spd: 2, def: 7, res: 7 });
+    expect(start(wearing({ b: 'chill-spd-3' }), plain({ penalties: { spd: 0 } })).defender.penalties).toEqual({});
+  });
+
+  it('ese 0 se guarda, y para el combate es no tener nada', () => {
+    const zero = { atk: 0, res: 0 };
+    const state = calc(plain({ bonuses: zero, penalties: zero, greatTalent: zero, allies: [{ distance: 1, bonuses: zero, penalties: zero, greatTalent: zero }] }), plain());
+    expect(parseState(JSON.stringify(state), ctx)).toEqual(state);
+    expect(computeBattle(state, ctx)).toMatchObject({ ok: true, attacker: { allies: [{ distance: 1 }] } });
+    const none = computeBattle(calc(plain({ allies: [{ distance: 1 }] }), plain()), ctx);
+    expect(computeBattle(state, ctx)).toEqual(none);
   });
 
   it('mira el turno que está puesto', () => {

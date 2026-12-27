@@ -23,8 +23,8 @@ export interface SidePanelProps {
   readonly place: HeroPlace;
   /** Lado ya resuelto (stats visibles, cooldown) o el error que lo impide. */
   readonly resolved: ResolvedSide | string;
-  /** Si se empieza el turno, lo que recibió. */
-  readonly turnStart: Omit<TurnStartProps, 'ctx'> | null;
+  /** Si se empieza el turno, lo que recibió y cómo queda. */
+  readonly turnStart: (Omit<TurnStartProps, 'ctx'> & { readonly started: SideState }) | null;
 }
 
 /** Un lado sin unidad: solo se puede elegir una. */
@@ -44,10 +44,15 @@ export function SidePanel({ role, side, onChange, ctx, unitOptions, heroes, plac
   const set = (patch: Partial<SideState>) => onChange({ ...side, ...patch });
   const ok = typeof resolved !== 'string';
   const maxHp = ok ? resolved.visible.hp : null;
+  /** Lo que no está escrito a mano y puso el inicio del turno. */
+  const started = turnStart?.started;
+  const hp = side.hp ?? started?.hp ?? null;
+  const autoHp = side.hp === null && hp !== null;
+  const autoCount = side.specialCount === null ? (started?.specialCount ?? null) : null;
   return (
     <section class="card side" aria-labelledby={`${p}title`}>
       <header class="side-header">
-        {maxHp !== null && <UnitToken unit={unit} maxHp={maxHp} hp={Math.min(side.hp ?? maxHp, maxHp)} size={72} />}
+        {maxHp !== null && <UnitToken unit={unit} maxHp={maxHp} hp={Math.min(hp ?? maxHp, maxHp)} size={72} />}
         <div>
           <h2 id={`${p}title`}>{ROLE_NAME[role]}</h2>
           <p class="muted">
@@ -61,7 +66,7 @@ export function SidePanel({ role, side, onChange, ctx, unitOptions, heroes, plac
 
       <fieldset class="group">
         <legend>{t('Before combat', 'Antes del combate')}</legend>
-        {turnStart && <TurnStartList {...turnStart} ctx={ctx} />}
+        {turnStart && <TurnStartList gains={turnStart.gains} withAlly={turnStart.withAlly} ctx={ctx} />}
         <div class="row">
           <NumberField
             id={`${p}hp`}
@@ -69,7 +74,8 @@ export function SidePanel({ role, side, onChange, ctx, unitOptions, heroes, plac
             value={side.hp}
             min={1}
             max={maxHp ?? undefined}
-            placeholder={maxHp !== null ? t(`${maxHp} (full)`, `${maxHp} (lleno)`) : ''}
+            placeholder={autoHp ? `${hp} / ${maxHp}` : maxHp !== null ? t(`${maxHp} (full)`, `${maxHp} (lleno)`) : ''}
+            auto={autoHp}
             onChange={(v) => set({ hp: v })}
           />
           {ok && resolved.specialMax !== null && (
@@ -79,7 +85,8 @@ export function SidePanel({ role, side, onChange, ctx, unitOptions, heroes, plac
               value={side.specialCount}
               min={0}
               max={resolved.specialMax}
-              placeholder={`${resolved.specialMax}`}
+              placeholder={`${autoCount ?? resolved.specialMax}`}
+              auto={autoCount !== null}
               onChange={(v) => set({ specialCount: v })}
             />
           )}
@@ -92,8 +99,8 @@ export function SidePanel({ role, side, onChange, ctx, unitOptions, heroes, plac
             {t('Defensive terrain', 'Casilla defensiva')}
           </label>
         </div>
-        <StatRow id={`${p}talent`} label="Great Talent (+)" values={side.greatTalent} onChange={(greatTalent) => set({ greatTalent })} />
-        <StatRow id={`${p}bonuses`} label={t('Bonuses (+)', 'Bonus (+)')} values={side.bonuses} onChange={(bonuses) => set({ bonuses })} />
+        <StatRow id={`${p}talent`} label="Great Talent (+)" values={side.greatTalent} auto={started?.greatTalent ?? {}} onChange={(greatTalent) => set({ greatTalent })} />
+        <StatRow id={`${p}bonuses`} label={t('Bonuses (+)', 'Bonus (+)')} values={side.bonuses} auto={started?.bonuses ?? {}} onChange={(bonuses) => set({ bonuses })} />
         <label class="check panic">
           <input
             type="checkbox"
@@ -102,10 +109,10 @@ export function SidePanel({ role, side, onChange, ctx, unitOptions, heroes, plac
           />
           {t('Panic (these bonuses are subtracted)', 'Panic (estos bonus restan)')}
         </label>
-        <StatRow id={`${p}penalties`} label={t('Penalties (−)', 'Penalizaciones (−)')} values={side.penalties} onChange={(penalties) => set({ penalties })} />
+        <StatRow id={`${p}penalties`} label={t('Penalties (−)', 'Penalizaciones (−)')} values={side.penalties} auto={started?.penalties ?? {}} onChange={(penalties) => set({ penalties })} />
       </fieldset>
 
-      <SituationFields prefix={p} side={side} set={set} ctx={ctx} />
+      <SituationFields prefix={p} side={side} started={started} set={set} ctx={ctx} />
 
       <StatSheet resolved={resolved} />
     </section>

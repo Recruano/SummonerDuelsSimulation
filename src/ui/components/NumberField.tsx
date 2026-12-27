@@ -1,4 +1,6 @@
 /** Campo numérico con etiqueta. Vacío = null ("no se sabe" o "el valor por defecto"). */
+import { t } from '../i18n';
+
 export interface NumberFieldProps {
   readonly id: string;
   readonly label: string;
@@ -7,16 +9,19 @@ export interface NumberFieldProps {
   readonly max?: number;
   readonly placeholder?: string;
   readonly title?: string;
+  /** El `placeholder` lo puso el inicio del turno: cuenta mientras no se escriba otro. */
+  readonly auto?: boolean;
   readonly onChange: (value: number | null) => void;
 }
 
-export function NumberField({ id, label, value, min, max, placeholder, title, onChange }: NumberFieldProps) {
+export function NumberField({ id, label, value, min, max, placeholder, title, auto = false, onChange }: NumberFieldProps) {
   return (
-    <label class="field" for={id} title={title}>
+    <label class="field" for={id} title={auto ? t('From the start of the turn. Write a number to change it.', 'Del inicio del turno. Escribe un número para cambiarlo.') : title}>
       <span>{label}</span>
       <input
         id={id}
         type="number"
+        class={auto ? 'auto' : undefined}
         inputMode="numeric"
         min={min}
         max={max}

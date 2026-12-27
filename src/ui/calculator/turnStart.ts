@@ -29,7 +29,7 @@ import {
 } from '../../engine';
 import { errorText } from '../engineText';
 import { inPhase, type TurnStart } from './phases';
-import { CALC_ROLES, computeBattle, resolveSide, withRules, type CalcContext, type CalcOutcome, type CalcRole, type NearbyState, type ReadyCalc, type ResolvedSide, type SideState } from './model';
+import { CALC_ROLES, computeBattle, positives, resolveSide, withRules, type CalcContext, type CalcOutcome, type CalcRole, type NearbyState, type ReadyCalc, type ResolvedSide, type SideState } from './model';
 
 type StatValues = Readonly<Partial<Record<CombatStatKey, number>>>;
 
@@ -105,9 +105,6 @@ function extraFighter({ unit: u }: Extra, id: string, owner: ResolvedSide, ctx: 
   };
 }
 
-const highest = (a: StatValues = {}, b: StatValues = {}): StatValues =>
-  Object.fromEntries(COMBAT_STAT_KEYS.flatMap((k) => (a[k] || b[k] ? [[k, Math.max(a[k] ?? 0, b[k] ?? 0)]] : [])));
-
 /** Una fase que empieza: la de quién (sin dueño, las dos a la vez) y en qué turno. */
 interface PhaseStart {
   readonly of?: CalcRole;
@@ -128,12 +125,13 @@ function phaseStarts(start: TurnStart, turn: number): PhaseStart[] {
 
 const joined = <T>(a: readonly T[] = [], b: readonly T[] = []): readonly T[] => [...new Set([...a, ...b])];
 
-/** Lo escrito a mano se queda; de cada bonus y penalización cuenta el más alto, como en el juego. */
+/** Lo escrito a mano manda, también un 0; donde no hay nada escrito, lo que dio el turno. */
+const settled = (own: StatValues = {}, got: StatValues): StatValues => positives({ ...got, ...own });
 const withEffects = (own: Pick<NearbyState, 'bonuses' | 'penalties' | 'statuses' | 'greatTalent'>, u: MatchUnit) => ({
-  bonuses: highest(own.bonuses, u.bonuses),
-  penalties: highest(own.penalties, u.penalties),
+  bonuses: settled(own.bonuses, u.bonuses),
+  penalties: settled(own.penalties, u.penalties),
   statuses: joined(own.statuses, u.statuses),
-  greatTalent: highest(own.greatTalent, u.greatTalent),
+  greatTalent: settled(own.greatTalent, u.greatTalent),
 });
 
 /** El combate después de empezar el turno: cada unidad, y quien la acompaña, con lo que recibe. Lanza un error si algo no es válido. */
@@ -182,10 +180,10 @@ export function startTurn(state: ReadyCalc, ctx: CalcContext): ReadyCalc {
       ...units[id]!,
       hp: Math.min(side.hp ?? visible.hp, visible.hp),
       specialCount: hero.maxSpecialCount === null ? null : Math.min(side.specialCount ?? hero.maxSpecialCount, hero.maxSpecialCount),
-      bonuses: side.bonuses,
-      penalties: side.penalties,
+      bonuses: positives(side.bonuses),
+      penalties: positives(side.penalties),
       statuses: side.statuses,
-      greatTalent: side.greatTalent,
+      greatTalent: positives(side.greatTalent),
       flags: side.flags,
     };
     extras[role].forEach(({ unit: u }, i) => {
@@ -195,10 +193,10 @@ export function startTurn(state: ReadyCalc, ctx: CalcContext): ReadyCalc {
       units[extra] = {
         ...units[extra]!,
         hp: u.hp ?? Math.max(1, Math.floor((maxHp * (u.hpPercent ?? 100)) / 100)),
-        bonuses: u.bonuses ?? {},
-        penalties: u.penalties ?? {},
+        bonuses: positives(u.bonuses ?? {}),
+        penalties: positives(u.penalties ?? {}),
         statuses: u.statuses ?? [],
-        greatTalent: u.greatTalent ?? {},
+        greatTalent: positives(u.greatTalent ?? {}),
       };
     });
   }
