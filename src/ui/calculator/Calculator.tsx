@@ -6,6 +6,7 @@ import { setting } from '../setting';
 import { readStorage, writeStorage } from '../storage';
 import type { HeroPlace } from '../teams/HeroTools';
 import { withoutLost } from '../teams/Lost';
+import { HeroTransfer } from '../teams/HeroTransfer';
 import { SavedHeroesCard } from '../teams/SavedHeroesCard';
 import type { NamedHero } from '../teams/savedHeroes';
 import { useSavedHeroes } from '../teams/useShelf';
@@ -215,6 +216,15 @@ export function Calculator({ ctx, sent, onTaken }: Props) {
       )}
 
       <SavedHeroesCard ctx={ctx} library={heroes} targets={CALC_ROLES.map((role) => ({ ...placeOf(role), name: ROLE_NAME[role].toLowerCase() }))} />
+      <HeroTransfer
+        ctx={ctx}
+        library={heroes}
+        onPut={(role, hero) => {
+          placeOf(role).onPut(hero);
+          // Los dos lados están arriba del todo: se va al que acaba de cambiar, cuando ya está pintado.
+          setTimeout(() => document.getElementById(`${role}-title`)?.scrollIntoView({ block: 'center' }));
+        }}
+      />
     </div>
   );
 }

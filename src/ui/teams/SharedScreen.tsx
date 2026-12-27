@@ -2,15 +2,16 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { TEAM_SIDES, TEAM_SIZE, type MapData, type TeamSide } from '../../engine';
 import { STAT_LABEL } from '../calculator/BuildFields';
-import { CALC_ROLES, ELEMENT_NAME, ROLE_NAME, type CalcContext, type CalcRole } from '../calculator/model';
+import { ELEMENT_NAME, type CalcContext, type CalcRole } from '../calculator/model';
 import { EmptyToken } from '../components/UnitToken';
 import { SIDE_NAME } from '../map/BoardView';
 import { MapThumbnail } from '../map/MapGallery';
 import { refId, unitAt, type MapState, type UnitRef } from '../map/model';
 import { HeroSummary } from './HeroSummary';
 import { Lost } from './Lost';
+import { SharedHero, SideButtons } from './SharedHero';
 import { hasHeroes } from './readTeam';
-import { heroShelf, type NamedHero } from './savedHeroes';
+import type { NamedHero } from './savedHeroes';
 import { teamShelf } from './savedTeams';
 import { readCode, type ReadError, type ReadResult, type Received, type ReceivedDuel, type ReceivedTeam } from './share';
 import type { StoredLink } from './shelf';
@@ -85,7 +86,11 @@ export function SharedScreen({ ctx, maps, code, library, heroes, state, playing,
         </p>
       )}
       {received?.kind === 'team' && teamCard(received.team, 'shared-team')}
-      {received?.kind === 'hero' && <SharedHero hero={received.hero} ctx={ctx} library={heroes} state={state} onTeam={(ref) => onHero(ref, received.hero)} onCalculator={(role) => onCalculator(role, received.hero)} />}
+      {received?.kind === 'hero' && (
+        <SharedHero hero={received.hero} ctx={ctx} library={heroes}>
+          <HeroPlaces ctx={ctx} state={state} onTeam={(ref) => onHero(ref, received.hero)} onCalculator={(role) => onCalculator(role, received.hero)} />
+        </SharedHero>
+      )}
       {received?.kind === 'duel' && (
         <>
           <DuelCard duel={received} maps={maps} onPut={() => onDuel(received, { blue: linkOf(received.teams.blue), red: linkOf(received.teams.red) })} />
@@ -195,40 +200,23 @@ const EmptyUnit = () => (
 
 const ALL_SLOTS: readonly UnitRef[] = TEAM_SIDES.flatMap((side) => Array.from({ length: TEAM_SIZE }, (_, index) => ({ side, index })));
 
-interface SharedHeroProps {
-  readonly hero: NamedHero;
+interface HeroPlacesProps {
   readonly ctx: CalcContext;
-  readonly library: SavedHeroes;
   readonly state: MapState;
   readonly onTeam: (ref: UnitRef) => void;
   readonly onCalculator: (role: CalcRole) => void;
 }
 
-function SharedHero({ hero, ctx, library, state, onTeam, onCalculator }: SharedHeroProps) {
-  const [problem, setProblem] = useState<string | null>(null);
+/** Dónde se puede poner un héroe: un puesto de los equipos o la calculadora. */
+function HeroPlaces({ ctx, state, onTeam, onCalculator }: HeroPlacesProps) {
   // De entrada, un puesto vacío: así no se cambia a nadie.
   const [slot, setSlot] = useState<UnitRef>(() => ALL_SLOTS.find((ref) => !unitAt(state, ref).build) ?? ALL_SLOTS[0]!);
-  const same = heroShelf.findSame(library.items, hero);
   const nameAt = (ref: UnitRef) => {
     const { build } = unitAt(state, ref);
     return build ? ctx.game.unitsById.get(build.unitId)!.name : t('empty', 'vacío');
   };
-  const save = () => {
-    const outcome = library.change((entries) => heroShelf.add(entries, hero.name, hero, ctx));
-    setProblem(outcome.ok ? null : SAVE_ERROR[outcome.error]);
-  };
   return (
-    <section class="card" aria-labelledby="shared-hero">
-      <h3 id="shared-hero">{hero.name}</h3>
-      <div class="row">
-        {same ? (
-          <span role="status">{t(`It is in “My Heroes”, as “${same.name}”.`, `Está en «Mis héroes», como «${same.name}».`)}</span>
-        ) : (
-          <button type="button" onClick={save}>
-            {t('Save to “My Heroes”', 'Guardar en «Mis héroes»')}
-          </button>
-        )}
-      </div>
+    <>
       <div class="row">
         <label class="field" for="shared-hero-slot">
           <span>{t('In a team', 'En un equipo')}</span>
@@ -246,21 +234,8 @@ function SharedHero({ hero, ctx, library, state, onTeam, onCalculator }: SharedH
       </div>
       <div class="row">
         <span class="row-label">{t('In the calculator', 'En la calculadora')}</span>
-        {CALC_ROLES.map((role) => (
-          <button key={role} type="button" class="secondary" onClick={() => onCalculator(role)}>
-            {t(`Use as ${ROLE_NAME[role].toLowerCase()}`, `Poner en ${ROLE_NAME[role].toLowerCase()}`)}
-          </button>
-        ))}
+        <SideButtons onPick={onCalculator} />
       </div>
-      {problem && (
-        <p class="error" role="alert">
-          {problem}
-        </p>
-      )}
-      {hero.lost.length > 0 && <Lost title={t('These parts are no longer valid and were removed:', 'Se ha quitado lo que ya no vale:')} items={hero.lost} />}
-      <div class="shared-hero">
-        <HeroSummary build={hero.build} ctx={ctx} />
-      </div>
-    </section>
+    </>
   );
 }

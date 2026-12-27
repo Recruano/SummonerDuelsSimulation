@@ -1988,6 +1988,11 @@ button.to-side.red {
   align-items: center;
 }
 
+/* El héroe que se abre en la propia calculadora. */
+.transfer .shared-screen {
+  margin: 0.8rem 0;
+}
+
 .shared-duel {
   display: flex;
   gap: 1rem;

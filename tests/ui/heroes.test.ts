@@ -190,6 +190,12 @@ describe('copia de seguridad con héroes', () => {
     expect(teamShelf.open(writeBackup({ teams, heroes }))).toEqual({ status: 'ready', entries: teams });
   });
 
+  it('la de la calculadora lleva solo los héroes, y se carga en los dos sitios', () => {
+    const text = writeBackup({ teams: [], heroes });
+    expect(readBackup(text)).toEqual({ teams: [], heroes });
+    expect(teamShelf.open(text)).toEqual({ status: 'ready', entries: [] });
+  });
+
   it('lo que no es una copia no se carga', () => {
     for (const text of ['', '{', 'null', '[]', '{"version":1}', '{"version":1,"heroes":[]}', '{"version":1,"teams":[],"heroes":3}']) expect(readBackup(text), text).toBe('broken');
     expect(readBackup('{"version":2,"teams":[]}')).toBe('newer');
