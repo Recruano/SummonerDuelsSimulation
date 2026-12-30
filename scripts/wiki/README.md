@@ -14,7 +14,7 @@ bloqueo con otras herramientas.
 1. Con https://feheroes.fandom.com abierto, ejecutar `units-browser.js` y
    guardar el resultado (texto JSON) en un archivo. Una columna dice si la
    unidad tiene botón Duo o Harmonized (tablas `DuoHero` y `HarmonizedHero`) y otra, si puede
-   llevar Sing o Dance (`dancer`; tabla `UnitSkills`). También trae los juegos de origen y, de legendarios y míticos, su elemento y lo que dan a su
+   llevar Sing o Dance (`dancer`; tabla `UnitSkills`); otras dos, si es Aided (`aided`, +1 de serie) o Vista Hero (`vista`, +2). También trae los juegos de origen y, de legendarios y míticos, su elemento y lo que dan a su
    equipo (tablas `LegendaryHero` y `MythicHero`).
 2. `node scripts/wiki/build-units.mjs <archivo>` → escribe `data/units.json` y
    `tests/data/level40-wiki.json` (la tabla de nivel 40 de la wiki, con y sin

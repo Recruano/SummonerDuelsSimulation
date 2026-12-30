@@ -5,9 +5,10 @@
  */
 import { applyAfterCombat, highestStats, type BattleResult, type BattleSideResult } from '../battle';
 import { comparedStats, matchesFilters } from '../skills/amount';
+import type { AgainRider } from '../skills/resolve';
 import { COMBAT_STAT_KEYS, type AfterCombatGroup, type AfterCombatMove, type NearbyUnit } from '../types';
 import { ALL_SQUARES, distance, fromGrid, toGrid, type Square } from './board';
-import { orderedStatuses, propertiesOf, raiseTalent, received, refusesStatus, dances, talentAllowed, withoutEffects } from './effects';
+import { orderedStatuses, propertiesOf, raiseTalent, received, refusesPenalties, refusesStatus, reversedBonuses, dances, talentAllowed, withoutEffects } from './effects';
 import type { AfterCombatMapEffect, AssistMove } from './format';
 import { propertiesAt } from './mobility';
 import { againTerms, refusesAgain, type VeinPlaced } from './moments';
@@ -113,6 +114,7 @@ export function groupChanges(match: Match, state: MatchState, battle: PreparedBa
           changes.set(id, { ...u, bonuses: highestStats(u.bonuses, effect.stats) });
           break;
         case 'stat-penalty':
+          if (refusesPenalties(match, state, id)) break;
           changes.set(id, { ...u, penalties: highestStats(u.penalties, effect.stats), ...received(u, effect.stats) });
           break;
         case 'special-count': {
@@ -140,6 +142,13 @@ export interface CombatMapEffects {
   /** Pierden la Divine Vein de su casilla. */
   readonly cleared: readonly string[];
 }
+
+/** Lo que un combate hace a la vez que da la "otra acción", listo para cuando se la den. */
+const combatRider = (unit: string, source: string, { effects, use }: AgainRider): NonNullable<AgainOffer['rider']> => ({
+  moment: 'after-combat',
+  effects: effects.map((effect) => ({ actor: { unit }, source, effect, targets: [unit], amount: 0, stats: {} })),
+  spent: use ? [{ unit, key: use, team: false }] : [],
+});
 
 /** Las veces que las skills de su equipo dan a la "otra acción" de ese estado (Fight and Flight). */
 const moreTimes = (match: Match, state: MatchState, id: string, status: string): number[] =>
@@ -181,6 +190,8 @@ export function combatMapEffects(
       change(id, { statuses: (units[id]?.statuses ?? matchUnit(after, id).statuses).filter((s) => !gone.has(s)) });
     }
     if (count !== undefined || only === 'statuses') return;
+    // Los bonus que Panic tiene invertidos ni se quitan ni se roban (wiki, notas "Bonus effect removal" y "CopyBonus").
+    if (kind === 'bonus' && reversedBonuses(match, statuses)) return;
     const own = id === ids.attacker ? result.attacker : id === ids.defender ? result.defender : undefined;
     change(id, kind === 'bonus' ? { bonuses: own?.bonusesAfterCombat ?? {} } : { penalties: own?.penaltiesAfterCombat ?? {} });
   };
@@ -206,7 +217,7 @@ export function combatMapEffects(
         continue;
       }
       const taken = victims.flatMap((id) => orderedStatuses(match, matchUnit(before, id).statuses, 'bonus'));
-      const stats = victims.map((id) => matchUnit(before, id)).reduce<StatValues>((sum, u) => (u.statuses.includes('panic') ? sum : highestStats(sum, u.bonuses)), {});
+      const stats = victims.map((id) => matchUnit(before, id)).reduce<StatValues>((sum, u) => (reversedBonuses(match, u.statuses) ? sum : highestStats(sum, u.bonuses)), {});
       for (const id of victims) lose(id, 'bonus');
       const takers = livingHeroes(match, after, matchHero(match, own).side).filter((h) => h.id === own || matchUnit(before, h.id).statuses.includes(effect.sharedWith));
       for (const { id } of takers) {
@@ -233,7 +244,14 @@ export function combatMapEffects(
         case 'another-action':
           if (!refusesAgain(match, before, id, effect.source)) {
             const terms = againTerms(effect);
-            again.push({ unit: id, source: effect.source, ...terms, times: Math.max(terms.times, ...moreTimes(match, before, id, effect.source)) });
+            const { rider } = effect;
+            again.push({
+              unit: id,
+              source: effect.source,
+              ...terms,
+              times: Math.max(terms.times, ...moreTimes(match, before, id, effect.source)),
+              ...(rider ? { rider: combatRider(own, effect.source, rider) } : {}),
+            });
           }
           break;
         case 'end-action':

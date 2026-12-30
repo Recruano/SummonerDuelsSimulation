@@ -109,7 +109,8 @@ export const bon = { type: 'has-status', kind: 'bonus' };
 export const pen = { type: 'has-status', kind: 'penalty' };
 export const foeBon = { type: 'has-status', who: 'foe', kind: 'bonus' };
 export const foePen = { type: 'has-status', who: 'foe', kind: 'penalty' };
-export const cmp = (left, op, right) => ({ type: 'compare', left: amt(left), op, right: amt(right) });
+/** { noPhantom: true } = el texto dice "(excluding effects from Phantom)". */
+export const cmp = (left, op, right, o = {}) => clean({ type: 'compare', left: amt(left), op, right: amt(right), ...o });
 export const trig = (trigger, who) => clean({ type: 'special-trigger', who, trigger });
 export const accel = (who) => clean({ type: 'special-accelerated', who });
 export const fired = (who) => clean({ type: 'special-triggered', who });
@@ -422,7 +423,8 @@ export const across = (target = mAllies(1)) => ({ type: 'across', target });
 /** Vuelven a valer los usos gastados de su 'weapon', su 'special' o su 'style'. */
 export const renew = (of, target = 'unit') => ({ type: 'renew-uses', target, of });
 /** En una asistencia: healShare(50) = la unidad recupera el 50 % de lo que recuperó el aliado; negativo, lo pierde. */
-export const healShare = (percent, target = 'unit') => ({ type: 'heal-share', target, percent });
+/** { highest: true } = no se suma con otras así: vale la mayor (Live to Serve). */
+export const healShare = (percent, target = 'unit', o = {}) => clean({ type: 'heal-share', target, percent, ...o });
 /** En una asistencia: los dos se cambian los HP. */
 export const swapHp = { type: 'swap-hp' };
 /** +amount en cada stat que ya tenga bonus, hasta max (en TT). */
@@ -499,6 +501,10 @@ export const onlyThisAgain = { type: 'only-this-again' };
 export const movesFirst = { type: 'moves-first' };
 /** A la unidad y a sus aliados a N casillas no les acaban la acción los rivales. */
 export const keepsAction = (within) => ({ type: 'keeps-action', within });
+/** immune({ penalties: true }) = nunca le llega ningún efecto Penalty; immune({ statuses: ['feud'], rowsColumns: 3 }) = ni a ella ni a sus aliados en 3 filas o columnas. */
+export const immune = (o) => ({ type: 'immune', ...o });
+/** Los rivales a esas casillas o menos pueden ir a la más cercana desde la que la alcanzan (estado Inevitable Death). */
+export const lure = (within) => ({ type: 'lure', within });
 export const countsTwice = { type: 'counts-twice' };
 export const snare = { type: 'snare' };
 export const ignoresSnare = { type: 'ignores-snare' };

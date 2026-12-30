@@ -12,10 +12,10 @@
  */
 import { highestStats, runBattle, type BattleResult } from '../battle';
 import type { CombatOutcome } from '../skills/conditions';
-import { COMBAT_STAT_KEYS, type AssistKind, type NearbyUnit, type SituationFlag } from '../types';
+import { COMBAT_STAT_KEYS, type AssistKind, type NearbyUnit, type SituationFlag, type SkillCondition } from '../types';
 import { assistSquares, cadenzaSquares, combatMapEffects, groupChanges, squaresAfterCombat, type CadenzaReach, type GroupChange } from './aftermath';
 import { TEAM_SIDES, distance, tileAt, type Square, type TeamSide } from './board';
-import { isRefresher, keptLimits, propertiesOf, received, refusesStatus, withUse, type MapActor } from './effects';
+import { isRefresher, keptLimits, propertiesOf, received, refusesPenalties, refusesStatus, withUse, type MapActor } from './effects';
 import type { MapBlock, MapEffect, MapMoment } from './format';
 import { cantoAssistOf, cantoSpaces, inflictsCantoControl, matchMoves, movementSpent, propertiesAt, standsOn, styleOf, type UsableStyle } from './mobility';
 import {
@@ -252,9 +252,26 @@ export function assistProblem(match: Match, state: MatchState, unit: string, to:
   } else if (distance(to, squareOf(match, state, ally)) !== reach) return `${nameOf(match, ally)} no está a ${reach === 1 ? '1 casilla' : `${reach} casillas`} de ${to}`;
   const how = propertiesOf(own, 'assist-move')[0]?.move;
   if (how !== undefined && !assistSquares(match, state, how, unit, to, ally)) return `${hero.unit.name} no puede mover así a ${nameOf(match, ally)}`;
+  if (convertsOnly(hero) && !hasPenalties(match, state, ally, hero)) return `${nameOf(match, ally)} no tiene ninguna penalización que quitar`;
   if (!assistKinds(hero).includes('refresh')) return null;
   if (!matchUnit(state, ally).acted && !helpsBeforeActing(hero)) return `${nameOf(match, ally)} todavía puede actuar`;
   return isRefresher(match, state, ally) ? `${nameOf(match, ally)} no puede recibir otra acción de una asistencia` : null;
+}
+
+/** Su asistencia solo quita penalizaciones (Harsh Command, Harsh Command+): sin ninguna no se puede usar. */
+const convertsOnly = (hero: MatchHero): boolean => {
+  const effects = hero.skills.filter((s) => s.slot === 'assist').flatMap((s) => s.effects.flatMap((b) => (b.when === 'on-map' ? b.then : [])));
+  return effects.length > 0 && effects.every((e) => e.type === 'penalties-to-bonuses' || (e.type === 'neutralize-effects' && e.kind === 'penalty'));
+};
+
+/**
+ * Tiene penalizaciones de las que esa asistencia quita: de stats, o también estados si los neutraliza. Los bonus
+ * que Panic tiene invertidos no cuentan (wiki, "Harsh Command").
+ */
+function hasPenalties(match: Match, state: MatchState, id: string, helper: MatchHero): boolean {
+  const { penalties, statuses } = matchUnit(state, id);
+  const cleans = helper.skills.some((s) => s.slot === 'assist' && s.effects.some((b) => b.when === 'on-map' && b.then.some((e) => e.type === 'neutralize-effects')));
+  return Object.values(penalties).some((v) => (v ?? 0) > 0) || (cleans && statuses.some((s) => match.status(s)?.kind === 'penalty'));
 }
 
 /** Su Sing/Dance dice qué hace con un aliado que aún puede actuar (Yours to Climb, Improviso: Perform). Las demás no sirven con él. */
@@ -375,10 +392,12 @@ function startAction(match: Match, d: Draft, step: ActionBase): Action {
   const from = squareOf(match, d.state, hero.id);
   if (d.state.phase !== hero.side) fail(`No le toca al equipo de ${hero.unit.name}`);
   if (matchUnit(d.state, hero.id).acted) fail(`${hero.unit.name} ya actuó en este turno`);
-  const allowed = step.free ? standsOn(match, d.state, hero.id, step.to) : matchMoves(match, d.state, hero.id).has(step.to);
+  // Con un Style de más alcance, Bulwark la frena desde más lejos.
+  const style = 'style' in step && step.style === true;
+  const allowed = step.free ? standsOn(match, d.state, hero.id, step.to) : matchMoves(match, d.state, hero.id, { style }).has(step.to);
   if (!allowed) fail(`${hero.unit.name} no puede llegar de ${from} a ${step.to}`);
   const controlled = propertiesOf(propertiesAt(match, d.state, hero.id), 'canto-control').length > 0;
-  const { movement, spent } = movementSpent(match, d.state, hero.id, step.to);
+  const { movement, spent } = movementSpent(match, d.state, hero.id, step.to, { style });
   spendAction(d, hero.side);
   if (step.to !== from) {
     setUnit(d, hero.id, { square: step.to });
@@ -413,8 +432,11 @@ function fight(match: Match, d: Draft, order: BattleOrder, free = false): Fought
   for (const hit of area?.hits ?? []) setUnit(d, hit.unit, { areaHit: true, ...(hit.unit === defenderId ? {} : { hp: hit.hp }) });
   const others = groupChanges(match, d.state, prepared, battle);
   const ids = { attacker: attackerId, defender: defenderId };
-  // Con Cadenza o un Style no hay movimientos después del combate (wiki).
-  const moved = order.cadenza || order.style ? {} : squaresAfterCombat(match, d.state, prepared, ids, battle);
+  // Con Cadenza no hay movimientos después del combate, ni con un Style que cambia el alcance; los demás Styles no lo
+  // dicen en su texto (Truth Seeker, Isaach's Brand, Masterful Aura…).
+  const used = order.style ? styleOf(match, before, attackerId) : null;
+  const still = order.cadenza || (order.style && (!used || used.style.from !== undefined));
+  const moved = still ? {} : squaresAfterCombat(match, d.state, prepared, ids, battle);
   d.events.push({
     type: 'combat',
     attacker: attackerId,
@@ -443,8 +465,9 @@ function fight(match: Match, d: Draft, order: BattleOrder, free = false): Fought
       ...(specialTriggered ? { usedSpecial: true } : {}),
       statuses: [...new Set([...u.statuses, ...result.statusesAfterCombat.filter((s) => result.hpFinal === 0 || !refusesStatus(match, before, id, s))])].filter((s) => !result.statusesRemoved.includes(s)),
       bonuses: highestStats(u.bonuses, result.bonusesAfterCombat),
-      penalties: highestStats(u.penalties, result.penaltiesAfterCombat),
-      ...received(u, result.penaltiesAfterCombat, result.statusesAfterCombat),
+      ...(result.hpFinal > 0 && refusesPenalties(match, before, id)
+        ? {}
+        : { penalties: highestStats(u.penalties, result.penaltiesAfterCombat), ...received(u, result.penaltiesAfterCombat, result.statusesAfterCombat) }),
     });
     // Los efectos de "una vez por mapa" o "por turno" ya no valen para quien los gastó.
     for (const { who, ownerId, key, team } of result.effectsUsed) {
@@ -491,8 +514,8 @@ function fight(match: Match, d: Draft, order: BattleOrder, free = false): Fought
   // TODO(verificar): que lo de "después del combate de un aliado" también valga con Cadenza.
   const reaction = alliesReact(match, d, attackerId, 'ally-combat', before);
   alliesReact(match, d, defenderId, 'ally-combat', before, (b) => b.defends === true);
-  const fromAllies = reaction ? offersFor(reaction, attackerId).filter((o) => !refusesAgain(match, d.state, attackerId, o.source)) : [];
-  const again = [...left.again.filter((a) => a.unit === attackerId), ...(moment ? offersFor(moment, attackerId) : []), ...fromAllies];
+  const fromAllies = reaction ? offersFor(reaction, attackerId, 'ally-combat').filter((o) => !refusesAgain(match, d.state, attackerId, o.source)) : [];
+  const again = [...left.again.filter((a) => a.unit === attackerId), ...(moment ? offersFor(moment, attackerId, 'after-combat') : []), ...fromAllies];
   // Después de un combate de Cadenza solo la vuelve a activar la que lo dice, y si no fue contra alguien más lejos.
   const gap = distance(order.to, squareOf(match, before, order.target));
   const cadenza = order.cadenza ? left.cadenza.filter((c) => 'again' in c && c.again && gap <= c.within) : left.cadenza;
@@ -502,9 +525,20 @@ function fight(match: Match, d: Draft, order: BattleOrder, free = false): Fought
 /** Es otra acción para la propia unidad. */
 const givesItself = (e: MapEffect): e is Extract<MapEffect, { type: 'another-action' }> => e.type === 'another-action' && e.target === 'unit';
 
-/** Los bloques que no le dan otra acción o que aún se la pueden dar: les quedan usos y Emblem Edelgard no los anula. */
+/** "Si actuó sin combatir": Lone Wolf y las que son como ella, que van antes que Canto (su texto). */
+const withoutFighting = (cond: SkillCondition | undefined): boolean =>
+  cond?.type === 'not' ? cond.condition.type === 'flag' && cond.condition.flag === 'just-fought' : cond?.type === 'all' && cond.of.some(withoutFighting);
+
+/** Pide haber usado una asistencia en el turno (Dragon's Twirl, Blue Lion Reign). */
+const asksAssist = (cond: SkillCondition | undefined): boolean =>
+  cond?.type === 'flag' ? cond.flag === 'used-assist' : cond?.type === 'all' && cond.of.some(asksAssist);
+
+/**
+ * Los bloques que no le dan otra acción o que aún se la pueden dar: les quedan usos y Emblem Edelgard no los
+ * anula (a los de haber asistido, nunca: wiki, plantilla "Galeforce notes").
+ */
 const acceptsAgain = (match: Match, state: MatchState, id: string) => (block: MapBlock, source: string): boolean =>
-  block.then.every((e) => !givesItself(e) || (againLeft(match, state, id, { source, ...againTerms(e) }) && !refusesAgain(match, state, id, source)));
+  block.then.every((e) => !givesItself(e) || (againLeft(match, state, id, { source, ...againTerms(e) }) && (asksAssist(block.if) || !refusesAgain(match, state, id, source))));
 
 /** Foresight Snare: cancela el ataque, termina la acción y se gasta en todo el equipo atacado (wiki). */
 function springSnare(match: Match, d: Draft, unit: string, target: string): void {
@@ -514,7 +548,7 @@ function springSnare(match: Match, d: Draft, unit: string, target: string): void
   }
   // TODO(verificar): que la unidad pierda las penalizaciones que traía, como al acabar cualquier acción.
   clearPenalties(match, d, unit);
-  const left = ['isolation', 'counterattacks-disrupted'];
+  const left = ['isolation', 'counterattacks-disrupted'].filter((s) => !refusesStatus(match, d.state, unit, s));
   const u = matchUnit(d.state, unit);
   setUnit(d, unit, { ...ACTED, statuses: [...new Set([...u.statuses, ...left])], ...received(u, {}, left) });
   d.events.push({ type: 'snared', unit, by: target });
@@ -639,7 +673,7 @@ function closeAction(match: Match, d: Draft, action: Action, done: { readonly ag
       block.then.every((e) => !givesItself(e) || (!done.again && matchUnit(d.state, unit).acted)) && allowed(block, source);
     const outcome = runMoment(match, d, [{ unit, canto: done.canto, fought: action.fought, style: action.style, accepts }], ['after-acting']);
     placeVeins(match, d, outcome.veins);
-    if (!done.again) grantAgain(match, d, unit, offersFor(outcome, unit));
+    if (!done.again) grantAgain(match, d, unit, offersFor(outcome, unit, 'after-acting'));
     grantOthers(match, d, outcome, [unit]);
     // TODO(verificar): dónde se mide "a 3 casillas o menos" (aquí, donde acabó, con Canto incluido), y
     // que cuente también la acción tras la que ese aliado puede volver a actuar.
@@ -692,7 +726,7 @@ function assist(match: Match, d: Draft, step: Extract<MatchStep, { type: 'assist
   grantOthers(match, d, outcome, [unit, ally]);
   spendStyle(d, unit, used, outcome.again.some((a) => a.source === used?.source && a.target !== unit && a.target !== ally && !matchUnit(d.state, a.target).acted));
   const reacted = alliesReact(match, d, unit, 'ally-assist', then, (b) => !b.assist?.kinds || b.assist.kinds.some((k) => kinds.includes(k)));
-  return [...offersFor(outcome, unit), ...(reacted ? offersFor(reacted, unit).filter((o) => !refusesAgain(match, d.state, unit, o.source)) : [])];
+  return [...offersFor(outcome, unit), ...(reacted ? offersFor(reacted, unit) : [])];
 }
 
 /**
@@ -825,7 +859,10 @@ export function applyStep(match: Match, state: MatchState, step: MatchStep): Ste
       clearPenalties(match, d, hero.id);
       setUnit(d, hero.id, ACTED);
       applyChanges(match, d, step.changes);
-      afterCadenza(match, d, action, step.continues ?? false);
+      // Romper un muro es lo único que activa Canto sin combatir ni asistir.
+      const allowed = acceptsAgain(match, d.state, hero.id);
+      const early = runMoment(match, d, [{ unit: hero.id, accepts: (b, source) => b.then.some(givesItself) && withoutFighting(b.if) && allowed(b, source) }], ['after-acting']);
+      afterCadenza(match, d, { ...action, again: offersFor(early, hero.id, 'after-acting') }, step.continues ?? false);
       break;
     }
     case 'assist': {

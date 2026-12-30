@@ -42,6 +42,12 @@ describe('skills con efectos (data/effects/)', () => {
     expect(described.filter((s) => !has(s)).map((s) => s.id)).toEqual([]);
   });
 
+  it('ninguna frena a 2 casillas a los de alcance 2 sin frenar a los demás: eso es media explicación del estado Bulwark, no un efecto suyo', () => {
+    const stops = (s: SkillData) =>
+      [...s.effects, ...(s.slot === 'weapon' ? Object.values(s.refineEffects ?? {}).flat() : [])].flatMap((b) => (b.when === 'always' ? b.then : [])).flatMap((p) => (p.type === 'obstruct' ? [p] : []));
+    expect(game.skills.filter((s) => stops(s).some((p) => p.range2 === 2) && !stops(s).some((p) => p.range1)).map((s) => s.id)).toEqual([]);
+  });
+
   it('las asistencias llegan tan lejos como dice el catálogo', () => {
     const reach = (s: SkillData) => s.effects.flatMap((b) => (b.when === 'always' ? b.then : [])).find((p) => p.type === 'assist-range')?.spaces ?? 1;
     expect(game.skills.filter((s) => s.slot === 'assist' && reach(s) !== catalogById.get(s.id)!.range).map((s) => s.id)).toEqual([]);

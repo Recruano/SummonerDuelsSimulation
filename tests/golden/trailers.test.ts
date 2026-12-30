@@ -27,6 +27,7 @@ interface TrailerMove {
   readonly blue: readonly Placed[];
   readonly red: readonly Placed[];
   readonly unit: string;
+  readonly changes?: TrailerCombat['changes'];
   /** Ya habían actuado. */
   readonly acted?: readonly string[];
   /** Primero usa su asistencia, sin moverse: `reach` es su Canto. `leaves`: lo que le queda al aliado. */
@@ -58,10 +59,14 @@ interface TrailerCombat {
   readonly blue: readonly Placed[];
   readonly red: readonly Placed[];
   readonly waits?: 'red' | 'blue';
+  /** Skills del equipo que espera cuyo "después del inicio de turno" es de la fase enemiga: ese sí actúa. */
+  readonly enemyPhase?: readonly string[];
   /** `add`: estados que se suman a los que ya tiene. */
   readonly changes?: readonly (UnitChange & { readonly add?: readonly string[] })[];
   /** Divine Veins que ya estaban, y de quién. */
   readonly veins?: Readonly<Record<string, { readonly side: 'blue' | 'red'; readonly squares: readonly string[] }>>;
+  /** Casillas con hielo del rival que otras unidades rompieron antes, en el mismo turno. */
+  readonly broken?: readonly string[];
   readonly skills?: Readonly<Record<string, Partial<UnitBuild['skills']>>>;
   /** Efectos "una vez por mapa" que ya gastó en un turno anterior: su clave en `MatchUnit.used`. */
   readonly spent?: Readonly<Record<string, readonly string[]>>;
@@ -78,6 +83,8 @@ interface TrailerCombat {
   readonly seen: {
     /** Todos los estados de una unidad antes de atacar, como los enseña su ficha. */
     readonly had?: Readonly<Record<string, readonly string[]>>;
+    /** Bonus y penalizaciones de stats al empezar el turno, antes de mover a nadie: salen de la ficha y de sus flechas. */
+    readonly begins?: Readonly<Record<string, { readonly bonuses: Partial<Stats>; readonly penalties: Partial<Stats> }>>;
     /** Contadores de Special al empezar el turno, antes de mover a nadie. */
     readonly start?: Readonly<Record<string, number>>;
     /** Los daños, en orden, con el del Special de área y los de antes de los golpes. */
@@ -107,9 +114,9 @@ const at = (square: string) => {
 };
 
 const OWN_TURN = ['start-of-turn', 'after-start-of-turn', 'after-acting'];
-const waits = (b: SkillEffectBlock) => b.when === 'on-map' && b.at.every((moment) => OWN_TURN.includes(moment));
+const waits = (b: SkillEffectBlock, enemyPhase: boolean) => b.when === 'on-map' && b.at.every((moment) => OWN_TURN.includes(moment) && !(enemyPhase && moment === 'after-start-of-turn'));
 
-function open(c: Pick<TrailerCombat, 'blue' | 'red' | 'skills' | 'waits' | 'map' | 'changes' | 'veins' | 'spent' | 'helped'> & { readonly seen?: TrailerCombat['seen'] }, unitId: string) {
+function open(c: Pick<TrailerCombat, 'blue' | 'red' | 'skills' | 'waits' | 'enemyPhase' | 'map' | 'changes' | 'veins' | 'broken' | 'spent' | 'helped'> & { readonly seen?: TrailerCombat['seen'] }, unitId: string) {
   const team = (side: 'blue' | 'red') =>
     c[side].map(([id, start], i) => ({
       build: { ...neutralBuild(unit(id)), skills: { ...(kits[id as keyof typeof kits] as UnitBuild['skills']), ...c.skills?.[`${side}-${i}`] } },
@@ -119,11 +126,15 @@ function open(c: Pick<TrailerCombat, 'blue' | 'red' | 'skills' | 'waits' | 'map'
   const waiting = new Set<UnitBuild>(c.waits ? teams[c.waits].map((h) => h.build) : []);
   const hero: typeof ctx.lookup.hero = (build) => {
     const h = ctx.lookup.hero(build);
-    return waiting.has(build) ? { ...h, skills: h.skills.map((s) => ({ ...s, effects: s.effects.filter((b) => !waits(b)) })) } : h;
+    return waiting.has(build) ? { ...h, skills: h.skills.map((s) => ({ ...s, effects: s.effects.filter((b) => !waits(b, c.enemyPhase?.includes(s.id) ?? false)) })) } : h;
   };
   const match = createMatch({ map: { rows: rowsOf(c.map) }, teams }, { ...ctx.lookup, hero });
   const moved = (['blue', 'red'] as const).flatMap((side) => c[side].flatMap(([, , now], i) => (now ? [{ unit: `${side}-${i}`, square: at(now) }] : [])));
   for (const [id, count] of Object.entries(c.seen?.start ?? {})) expect([id, matchUnit(match.start, id).specialCount]).toEqual([id, count]);
+  for (const [id, begins] of Object.entries(c.seen?.begins ?? {})) {
+    const { bonuses, penalties } = matchUnit(match.start, id);
+    expect([id, { bonuses, penalties }]).toEqual([id, begins]);
+  }
   let state = match.start;
   if (c.helped) {
     state = applyStep(match, state, { type: 'assist', unit: c.helped.unit, to: at(c.helped.to), target: c.helped.target }).state;
@@ -136,6 +147,7 @@ function open(c: Pick<TrailerCombat, 'blue' | 'red' | 'skills' | 'waits' | 'map'
       expect(matchUnit(state, c.helped.unit).acted).toBe(false);
     }
   }
+  if (c.broken) state = applyStep(match, state, { type: 'adjust', changes: [], veins: Object.fromEntries(c.broken.map((s) => [at(s), null])) }).state;
   if (moved.length) state = applyStep(match, state, { type: 'adjust', changes: moved }).state;
   const changes = (c.changes ?? []).map(({ add, ...change }) => (add ? { ...change, statuses: [...new Set([...matchUnit(state, change.unit).statuses, ...add])] } : change));
   const veins = Object.fromEntries(Object.entries(c.veins ?? {}).flatMap(([vein, v]) => v.squares.map((s) => [at(s), { status: `divine-vein-${vein}`, side: v.side }])));

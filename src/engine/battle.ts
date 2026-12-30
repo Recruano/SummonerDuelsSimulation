@@ -35,6 +35,7 @@ import type {
   CombatSituation,
   CombatStatKey,
   PassiveSkillData,
+  SituationFlag,
   SkillData,
   SkillSlot,
   SpecialSkillData,
@@ -397,6 +398,23 @@ function ruleChanges(before: CombatStats, after: CombatStats, rule: StatRule, si
   return (['atk', 'spd', 'def', 'res'] as const).flatMap((stat) => (after[stat] === before[stat] ? [] : [{ from, stat, amount: after[stat] - before[stat] }]));
 }
 
+/** Marcas de la situación que salen de una pareja de apoyo. */
+const SUPPORT_FLAGS: ReadonlySet<SituationFlag> = new Set(['partner-in-team', 's-plus-pair', 'ally-pair', 'ally-pair-nearby']);
+
+/** Con Queensblade o Breezy Spear tampoco cuentan en el combate las skills que piden una pareja de apoyo; después de él, sí (wiki, "Ally Support neutralization"). */
+const withoutPartner = (side: SkillSide): SkillSide =>
+  side.situation
+    ? {
+        ...side,
+        afterSituation: side.situation,
+        situation: {
+          ...side.situation,
+          ...(side.situation.allies ? { allies: side.situation.allies.map(({ partner: _partner, allySupport: _rank, bouquet: _bouquet, ...ally }) => ally) } : {}),
+          ...(side.situation.flags ? { flags: side.situation.flags.filter((f) => !SUPPORT_FLAGS.has(f)) } : {}),
+        },
+      }
+    : side;
+
 function beforeCombat(attackerInput: BattleUnit, defenderInput: BattleUnit, rules: BattleRules) {
   const a = prepare(attackerInput, 'atacante');
   const d = prepare(defenderInput, 'defensor');
@@ -506,7 +524,7 @@ function beforeCombat(attackerInput: BattleUnit, defenderInput: BattleUnit, rule
           { hp: dHpStart, stats: dArea },
           areaMods,
         );
-  return { a, d, weapon: a.weapon, aStart, aSide, dSide, aHpStart, dHpStart, specialState, options, counterRanges, countBeforeArea, area, rulesOf };
+  return { a, d, weapon: a.weapon, aStart, aSide, dSide, aHpStart, dHpStart, specialState, options, counterRanges, countBeforeArea, area, rulesOf, noSupport };
 }
 
 /**
@@ -518,7 +536,7 @@ export function areaSpecialDamage(attacker: BattleUnit, target: BattleUnit, rule
 }
 
 export function runBattle(attackerInput: BattleUnit, defenderInput: BattleUnit, rules: BattleRules = {}): BattleResult {
-  const { a, d, weapon, aStart, aSide, dSide, aHpStart, dHpStart, specialState, options, counterRanges, countBeforeArea, area: areaHit, rulesOf } =
+  const { a, d, weapon, aStart, aSide, dSide, aHpStart, dHpStart, specialState, options, counterRanges, countBeforeArea, area: areaHit, rulesOf, noSupport } =
     beforeCombat(attackerInput, defenderInput, rules);
   // Savior entra después del Special de área: si quien combate en lugar del
   // aliado estaba fuera de la zona, llega sin ese daño (combate.md §8).
@@ -533,7 +551,8 @@ export function runBattle(attackerInput: BattleUnit, defenderInput: BattleUnit, 
     area && !outOfArea
       ? { ...defending, situation: { ...defending.situation, flags: [...(defending.situation?.flags ?? []), 'area-hit'] } }
       : defending;
-  const resolved = resolveSkills(aSide(aStart, area !== null || aCount === 0, aCount), struck, options);
+  const own = aSide(aStart, area !== null || aCount === 0, aCount);
+  const resolved = noSupport ? resolveSkills(withoutPartner(own), withoutPartner(struck), options) : resolveSkills(own, struck, options);
   const ra = resolved.attacker;
   const rd = resolved.defender;
 
@@ -661,17 +680,20 @@ export function runBattle(attackerInput: BattleUnit, defenderInput: BattleUnit, 
     const from = holderIsAttacker ? 'attacker' : 'defender';
     const alive = combat[from].hpAfter > 0;
     const pending = r.afterCombatPending.filter((b) => b.check(outcome));
-    after[from].uses.push(...r.uses, ...(alive ? pending.flatMap((b) => b.use ?? []) : []), ...(outcome.unitSurvived ? r.surviveUses : []), ...(outcome.unitSpecialTriggered ? r.triggerUses : []), ...(outcome.foeAttacked ? r.attackedUses : []));
-    settle([...r.afterCombat.map((e, i) => ({ e, by: r.sources.afterCombat[i] })), ...pending.flatMap((b) => b.effects.map((e) => ({ e, by: b.from })))], holderIsAttacker);
+    after[from].uses.push(...r.uses, ...pending.flatMap((b) => (b.use && (alive || b.afterDefeat) ? [b.use] : [])), ...(outcome.unitSurvived ? r.surviveUses : []), ...(outcome.unitSpecialTriggered ? r.triggerUses : []), ...(outcome.foeAttacked ? r.attackedUses : []));
+    settle([...r.afterCombat.map((e, i) => ({ e, by: r.sources.afterCombat[i] })), ...pending.flatMap((b) => b.effects.map((e) => ({ e, by: b.from, falls: b.afterDefeat })))], holderIsAttacker);
   };
-  const settle = (effects: readonly { readonly e: ResolvedAfterCombatEffect; readonly by: EffectOrigin | undefined }[], holderIsAttacker: boolean) => {
+  const settle = (effects: readonly { readonly e: ResolvedAfterCombatEffect; readonly by: EffectOrigin | undefined; readonly falls?: boolean }[], holderIsAttacker: boolean) => {
     const from = holderIsAttacker ? 'attacker' : 'defender';
-    const alive = combat[from].hpAfter > 0;
-    for (const { e, by } of effects) {
+    for (const { e, by, falls = false } of effects) {
+      // "Si la unidad atacó" no pide que siga en pie.
+      const alive = combat[from].hpAfter > 0 || falls;
       if (isAfterCombatMapEffect(e)) {
         // Quien cayó: Share Spoils da la otra acción al rival, Blazing Lion aún pone su Divine Vein y Ascendant King reparte su Great Talent.
         const always = e.type === 'divine-vein' ? e.evenIfDefeated : 'target' in e && typeof e.target === 'object' && e.target.evenIfDefeated;
         if (alive || always || (e.type === 'another-action' && e.target === 'foe')) mapEffects.push({ from, effect: e });
+        // Lo que va con la "otra acción" le llega al recibirla (match.ts); aquí solo se enseña.
+        if (alive) for (const { type, status } of e.rider?.effects ?? []) after[from].parts.push({ ...(by ? { from: by } : {}), type, status });
         continue;
       }
       // Quien cayó solo deja lo que llega a los demás "aunque la unidad caiga".

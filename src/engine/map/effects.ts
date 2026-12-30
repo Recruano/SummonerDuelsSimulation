@@ -9,10 +9,11 @@
 import { applyAfterCombat, highestStats } from '../battle';
 import { comparedStats, evaluateAmount, matchesFilters, phantomStats } from '../skills/amount';
 import { compare, evaluateCondition, type CombatOutcome, type ConditionContext, type ConditionUnitView } from '../skills/conditions';
+import { panicOutsideCombat } from '../skills/resolve';
 import { COMBAT_STAT_KEYS, type CombatStatAmounts, type CombatStatKey, type SkillEffectBlock, type SituationFlag, type StatusData } from '../types';
 import { weaponTypeInfo } from '../weapons';
 import type { MapBlock, MapEffect, MapGroup, MapMoment, MapProperty, MapTarget, VeinArea } from './format';
-import { distance, type Square } from './board';
+import { distance, toGrid, type Square } from './board';
 import { carriesSavior } from './savior';
 import { neighborsOf, ownFlags, unitStats } from './situation';
 import { captureZone, livingHeroes, matchHero, matchUnit, otherSide, squareOf, startStat, type ActionEnd, type Match, type MatchState, type MatchUnit, type StatValues } from './state';
@@ -157,7 +158,8 @@ export function groupMembers(match: Match, state: MatchState, actor: MapActor, g
   const centers = [...(group.around === 'ally' ? [] : [actor.unit]), ...(group.around && group.around !== 'unit' && actor.ally ? [actor.ally] : [])];
   const filters = without(group, GROUP_ONLY);
   const ownStats = comparedStats(unitStats(match, state, actor.unit), phantomStats(hero.skills));
-  const team = [...match.heroes.values()].filter((h) => h.side === side);
+  // Las Tactic cuentan solo a los que siguen en el tablero (wiki, "Tactic Passive notes").
+  const team = livingHeroes(match, state, side);
 
   const candidates = (group.among ? groupMembers(match, state, actor, group.among) : livingHeroes(match, state, side).map((h) => h.id)).filter((id) => {
     if (id === actor.unit) {
@@ -184,7 +186,6 @@ export function groupMembers(match: Match, state: MatchState, actor: MapActor, g
     if (group.besideOwn !== undefined && !neighborsOf(match, state, id).allies.some((a) => a.distance <= group.besideOwn!)) return false;
     if (group.apartOwn !== undefined && neighborsOf(match, state, id).allies.some((a) => a.distance <= group.apartOwn!)) return false;
     if (group.notRefresher && isRefresher(match, state, id)) return false;
-    // TODO(verificar): si los héroes derrotados siguen contando para "en el equipo hay 2 o menos".
     return group.sameMoveAtMost === undefined || team.filter((h) => h.unit.moveType === other.unit.moveType).length <= group.sameMoveAtMost;
   });
 
@@ -221,7 +222,13 @@ export function groupMembers(match: Match, state: MatchState, actor: MapActor, g
   }
   // Sin nadie herido, no hay "el que más daño ha recibido".
   if (group.mostDamaged) members = members.filter((id) => lostHp(id) > 0);
-  if (group.mostBonuses) members = members.filter((id) => effects(id) > 0);
+  if (group.mostBonuses) {
+    members = members.filter((id) => effects(id) > 0);
+    // Si empatan, el que tiene un Bonus de más arriba en la lista del juego; con los mismos Bonus, todos (wiki, "Thief").
+    const list = (id: string) => orderedStatuses(match, matchUnit(state, id).statuses, 'bonus').map((s) => String(match.status(s)?.order ?? 999).padStart(3, '0')).join();
+    const first = members.map(list).sort()[0];
+    members = members.filter((id) => list(id) === first);
+  }
 
   for (const [keys, pick] of [[group.highest, Math.max], [group.lowest, Math.min]] as const) {
     if (!keys || members.length === 0) continue;
@@ -263,10 +270,30 @@ export interface SpentLimit {
   readonly team: boolean;
 }
 
-export interface Gathered {
+/**
+ * Bloque con límite que da otra acción a la propia unidad: si a la vez se activan varios, solo cuenta uno, y los
+ * demás ni gastan su vez ni hacen nada (moments.ts, grantAgain).
+ */
+export interface Bid {
   readonly effects: readonly ReadyEffect[];
   readonly spent: readonly SpentLimit[];
 }
+
+export interface Gathered {
+  readonly effects: readonly ReadyEffect[];
+  readonly spent: readonly SpentLimit[];
+  readonly bids: readonly Bid[];
+}
+
+/** Momentos en que varias skills pueden darle a la vez otra acción a quien actúa. */
+const BID_MOMENTS: ReadonlySet<MapMoment> = new Set(['after-combat', 'after-acting']);
+
+/**
+ * Da otra acción a quien actúa: lo que el bloque hace a la vez (Gravity, quitar Perform a su equipo) y su límite solo
+ * cuentan si la acción acaba saliendo de él. Con las de un aliado, las que ceden ante las suyas (Gladsbok).
+ */
+const isBid = (block: MapBlock, moment: MapMoment): boolean =>
+  block.then.some((e) => e.type === 'another-action' && (BID_MOMENTS.has(moment) ? e.target === 'unit' : moment === 'ally-combat' && e.alsoSpent === 'unless-own'));
 
 const settleStats = (stats: CombatStatAmounts, ctx: ConditionContext): StatValues =>
   Object.fromEntries(Object.entries(stats).map(([k, v]) => [k, Math.max(0, evaluateAmount(v, ctx))]));
@@ -302,6 +329,7 @@ export function gatherEffects(
   const { side } = matchHero(match, actor.unit);
   const effects: ReadyEffect[] = [];
   const spent: SpentLimit[] = [];
+  const bids: Bid[] = [];
   for (const source of options.sources ?? mapSources(match, state, actor.unit)) {
     source.effects.forEach((block, i) => {
       if (block.when !== 'on-map' || !block.at.includes(moment) || (options.accepts && !options.accepts(block, source.id))) return;
@@ -322,11 +350,16 @@ export function gatherEffects(
           stats: effect.type === 'stat-bonus' || effect.type === 'stat-penalty' ? settleStats(effect.stats, context()) : {},
         };
       });
-      if (block.limit && (!block.limit.ifReached || ready.some((e) => e.targets.length > 0))) spent.push({ unit: actor.unit, key, team });
+      const uses = block.limit && (!block.limit.ifReached || ready.some((e) => e.targets.length > 0)) ? [{ unit: actor.unit, key, team }] : [];
+      if (isBid(block, moment)) {
+        bids.push({ effects: ready, spent: uses });
+        return;
+      }
+      spent.push(...uses);
       effects.push(...ready);
     });
   }
-  return { effects, spent };
+  return { effects, spent, bids };
 }
 
 /** Lo que cambia en el tablero además de las unidades. */
@@ -405,10 +438,33 @@ export const keepsAction = (match: Match, state: MatchState, id: string): boolea
   );
 
 /** El estado que acaba la acción después de los efectos de inicio de turno. */
-const ENDS_ACTION_LATER = 'action-ends-after-start-of-turn';
+export const ENDS_ACTION_LATER = 'action-ends-after-start-of-turn';
 
-/** No le puede llegar ese estado: Firm Canto Curb la protege a ella y a los aliados cercanos. */
-export const refusesStatus = (match: Match, state: MatchState, id: string, status: string): boolean => status === ENDS_ACTION_LATER && keepsAction(match, state, id);
+/** Las inmunidades que la protegen: las suyas y las de los aliados que la alcanzan. */
+function immunities(match: Match, state: MatchState, id: string): Extract<MapProperty, { type: 'immune' }>[] {
+  const immune = (b: SkillEffectBlock) => b.when === 'always' && b.then.some((p) => p.type === 'immune');
+  return livingHeroes(match, state, matchHero(match, id).side)
+    .filter((h) => h.skills.some((s) => s.effects.some(immune)))
+    .flatMap((h) =>
+      propertiesOf(activeProperties(match, state, h.id), 'immune').filter((p) => {
+        if (h.id === id) return true;
+        if (p.rowsColumns === undefined) return false;
+        const [a, b] = [toGrid(squareOf(match, state, h.id)), toGrid(squareOf(match, state, id))];
+        return Math.min(Math.abs(a.line - b.line), Math.abs(a.column - b.column)) <= (p.rowsColumns - 1) / 2;
+      }),
+    );
+}
+
+/** No le puede llegar ese estado: es inmune a él, o Firm Canto Curb la protege a ella y a los aliados cercanos. */
+export const refusesStatus = (match: Match, state: MatchState, id: string, status: string): boolean =>
+  (status === ENDS_ACTION_LATER && keepsAction(match, state, id)) ||
+  immunities(match, state, id).some((p) => p.statuses?.includes(status) || (p.penalties && kindOf(match, status) === 'penalty'));
+
+/** No le puede llegar ninguna penalización de stats (Dew Dragonstone). */
+export const refusesPenalties = (match: Match, state: MatchState, id: string): boolean => immunities(match, state, id).some((p) => p.penalties);
+
+/** Panic tiene invertidos los bonus de stats de quien lleva esos estados, y Null Panic no se lo quita. */
+export const reversedBonuses = (match: Match, statuses: readonly string[]): boolean => panicOutsideCombat(statuses.flatMap((s) => match.status(s) ?? []));
 
 /** Apunta las penalizaciones y los estados que le llegan a quien guarda otros ya gastados (MatchUnit.sinceActing). */
 export const received = ({ sinceActing }: { readonly sinceActing?: MatchUnit['sinceActing'] }, penalties: StatValues, statuses: readonly string[] = []): Pick<Partial<MatchUnit>, 'sinceActing'> =>
@@ -441,7 +497,10 @@ export function applyMapEffects(match: Match, state: MatchState, effects: readon
     const hero = matchHero(match, id);
     let { statuses, bonuses, penalties, greatTalent } = before;
     let since: Pick<Partial<MatchUnit>, 'sinceActing'> = before;
+    const immune = refusesPenalties(match, state, id);
+    const reversed = reversedBonuses(match, before.statuses);
     const penalize = (stats: StatValues) => {
+      if (immune) return;
       penalties = highestStats(penalties, stats);
       since = received(since, stats);
     };
@@ -449,6 +508,8 @@ export function applyMapEffects(match: Match, state: MatchState, effects: readon
     let hp = 0;
     let heal = 0;
     let damage = 0;
+    /** La mayor de las curaciones que no se suman entre sí. */
+    let shared = 0;
     const resisted = list.flatMap(({ effect }) => (effect.type === 'resist' ? [effect] : []));
     // Perform no se puede dar a quien lleva Sing o Dance (wiki, "Perform").
     const arrives = (status: string) =>
@@ -463,8 +524,8 @@ export function applyMapEffects(match: Match, state: MatchState, effects: readon
         bonuses = highestStats(bonuses, before.penalties);
         penalties = {};
       }
-      // TODO(verificar): si los que Panic ya tiene invertidos se quedan como están.
-      if (effect.type === 'bonuses-to-penalties' && !before.statuses.includes('panic')) {
+      // Los que Panic ya tiene invertidos se quedan como están (wiki, nota "Bonus conversion").
+      if (effect.type === 'bonuses-to-penalties' && !reversed) {
         penalize(before.bonuses);
         bonuses = {};
       }
@@ -473,7 +534,7 @@ export function applyMapEffects(match: Match, state: MatchState, effects: readon
       if (effect.count === undefined && effect.only !== 'statuses') {
         // Con Panic, los bonus de stats son penalizaciones: no se quitan con los Bonus.
         if (effect.kind === 'penalty') penalties = {};
-        else if (!before.statuses.includes('panic')) bonuses = {};
+        else if (!reversed) bonuses = {};
       }
     }
     // 2. Lo que llega.
@@ -511,12 +572,17 @@ export function applyMapEffects(match: Match, state: MatchState, effects: readon
         case 'heal-share': {
           const other = id === actor.unit ? actor.ally : actor.unit;
           const share = other === undefined ? 0 : Math.trunc((healed(other) * effect.percent) / 100);
-          if (share < 0 || !before.statuses.includes('deep-wounds')) hp += share;
+          if (share >= 0 && before.statuses.includes('deep-wounds')) break;
+          if (effect.highest) shared = Math.max(shared, share);
+          else hp += share;
           break;
         }
-        case 'swap-hp':
-          hp += matchUnit(state, id === actor.unit ? actor.ally! : actor.unit).hp - before.hp;
+        case 'swap-hp': {
+          const gain = matchUnit(state, id === actor.unit ? actor.ally! : actor.unit).hp - before.hp;
+          // Con Deep Wounds no sube, pero el otro baja igual (wiki, nota de Reciprocal Aid).
+          if (gain < 0 || !before.statuses.includes('deep-wounds')) hp += gain;
           break;
+        }
         case 'raise-bonuses':
           bonuses = highestStats(bonuses, Object.fromEntries(COMBAT_STAT_KEYS.flatMap((k) => (before.bonuses[k] ? [[k, Math.min(effect.max, before.bonuses[k] + effect.amount)]] : []))));
           break;
@@ -534,7 +600,7 @@ export function applyMapEffects(match: Match, state: MatchState, effects: readon
           if (effect.stats) {
             for (const other of from.map((o) => matchUnit(state, o))) {
               if (effect.kind === 'penalty') penalize(other.penalties);
-              else if (!other.statuses.includes('panic')) bonuses = highestStats(bonuses, other.bonuses);
+              else if (!reversedBonuses(match, other.statuses)) bonuses = highestStats(bonuses, other.bonuses);
             }
           }
           break;
@@ -547,7 +613,7 @@ export function applyMapEffects(match: Match, state: MatchState, effects: readon
     }
     const held = hpLast ? statuses : before.statuses;
     // En Garde anula el daño fuera de combate, menos el de los Specials de área (wiki, "En Garde").
-    hp += (held.includes('deep-wounds') ? 0 : heal) - (held.includes('en-garde') ? 0 : damage);
+    hp += shared + (held.includes('deep-wounds') ? 0 : heal) - (held.includes('en-garde') ? 0 : damage);
     const max = hero.maxSpecialCount;
     units[id] = {
       statuses,
@@ -567,7 +633,7 @@ export function applyMapEffects(match: Match, state: MatchState, effects: readon
     veins: pick('divine-vein').map(({ actor, effect, source }) => ({ unit: actor.unit, source, vein: effect.vein, area: effect.area, turns: effect.turns, ...(actor.ally === undefined ? {} : { ally: actor.ally }), ...(actor.fell ? { fell: actor.fell.square } : {}) })),
     again: pick('another-action').flatMap(({ actor, effect, targets, source }) => targets.map((target) => ({ unit: actor.unit, target, source, effect }))),
     renewed: pick('renew-canto').flatMap((e) => e.targets),
-    ends: pick('end-action').flatMap((e) => e.targets.map((unit) => ({ unit, orStatus: e.effect.orStatus }))),
+    ends: pick('end-action').flatMap((e) => e.targets.map((unit) => ({ unit, orStatus: e.effect.orStatus, by: e.source }))),
     across: pick('across').map((e) => ({ unit: e.actor.unit, movers: e.targets })),
     uses: pick('renew-uses').flatMap((e) => e.targets.map((unit) => ({ unit, of: e.effect.of }))),
     zone: pick('shift-zone').map((e) => e.actor.unit),

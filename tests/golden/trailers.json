@@ -23,6 +23,30 @@
       "xxxxxxxx",
       "xxxxxxxx",
       "xxxxxxxx"
+    ],
+    "lif-warp": [
+      "x....xxx",
+      "......xx",
+      "x.xx.xxx",
+      "..xx..xx",
+      "x....xxx",
+      "......xx",
+      "......xx",
+      "xxxxxxxx",
+      "xxxxxxxx",
+      "xxxxxxxx"
+    ],
+    "gullveig-lava": [
+      "x....xxx",
+      "....xxxx",
+      ".x...Wxx",
+      "x...x.xx",
+      "..W...xx",
+      "..W...xx",
+      "......xx",
+      "xxxxxxxx",
+      "xxxxxxxx",
+      "xxxxxxxx"
     ]
   },
   "moves": [
@@ -73,6 +97,24 @@
       "acted": ["blue-1", "blue-2"],
       "assist": { "target": "blue-2", "style": true, "leaves": ["draconic-hex", "mobility-increased"] },
       "reach": ["5,4", "6,3", "6,4", "6,5", "7,2", "7,3", "7,5", "7,6"]
+    },
+    {
+      "id": "lif-warp",
+      "video": "https://www.youtube.com/watch?v=VpsqeBKD7qw",
+      "minute": "2:35",
+      "what": "Inevitable Death: Líf, a caballo, puede ir junto a Alear, a donde no llega andando; de Heimdallr no, porque las dos casillas más cercanas están ocupadas",
+      "map": "lif-warp",
+      "blue": [["lif-deadly-miracle", "7,5", "2,5"], ["sharena-borrowed-divinity", "5,3"], ["alfonse-opening-miracle", "5,4"], ["anna-commander", "5,5"]],
+      "red": [["alear-casual-duelist", "1,2"], ["heimdallr-god-of-foresight", "1,3"], ["sothe-in-the-breeze", "1,4"], ["alm-powerful-resolve", "2,3"]],
+      "unit": "blue-0",
+      "changes": [
+        { "unit": "blue-0", "hp": 32, "specialCount": 4, "bonuses": {}, "greatTalent": { "atk": 6, "def": 6, "res": 6 }, "statuses": ["truly-incited", "null-foresight-snare", "creation-pulse"] },
+        { "unit": "red-0", "add": ["inevitable-death", "panic"] },
+        { "unit": "red-1", "add": ["inevitable-death", "panic"] },
+        { "unit": "red-2", "add": ["inevitable-death", "panic"] },
+        { "unit": "red-3", "add": ["inevitable-death", "panic"] }
+      ],
+      "reach": ["1,5", "2,4", "2,6", "3,5", "4,5", "4,6", "2,2"]
     }
   ],
   "combats": [
@@ -498,7 +540,6 @@
       "blue": [["dietrich-alluring-killer", "7,4"], ["sharena-princess-of-askr", "7,2"], ["alfonse-prince-of-askr", "7,3"], ["anna-commander", "7,5"]],
       "red": [["diamant-fortified-king", "2,4"], ["lucina-of-awakening", "2,3"], ["jormungandr-dormant-god", "2,5"], ["baldr-celestial-sun-god", "2,2"], ["vali-devoted-sister", "1,4"]],
       "waits": "red",
-      "deduced": { "blue-0": { "hp": 2, "atk": 2, "spd": 2, "def": 2, "res": 2 } },
       "attack": { "unit": "blue-0", "to": "3,4", "target": "red-0", "spacesMoved": 4 },
       "seen": {
         "sequence": [43],
@@ -516,9 +557,8 @@
       "red": [["jormungandr-dormant-god", "2,5"], ["baldr-celestial-sun-god", "2,2"], ["vali-devoted-sister", "1,4"]],
       "waits": "red",
       "changes": [
-        { "unit": "blue-0", "hp": 43, "specialCount": 2 }
+        { "unit": "blue-0", "hp": 45, "specialCount": 2 }
       ],
-      "deduced": { "blue-0": { "hp": 2, "atk": 2, "spd": 2, "def": 2, "res": 2 } },
       "attack": { "unit": "blue-0", "to": "3,4", "target": "red-0", "cadenza": true, "spacesMoved": 4 },
       "seen": {
         "sequence": [35, 27, 14, 96],
@@ -571,7 +611,6 @@
       "red": [["heidrun-healing-nectar", "2,3"], ["gatekeeper-midwinter-toil", "1,4"], ["athos-omniscient-one", "1,3"], ["reginn-full-tilt-bride", "1,2"], ["celine-loves-aroma", "2,5"]],
       "waits": "red",
       "helped": { "unit": "blue-0", "to": "7,4", "target": "blue-2", "canto": "6,3" },
-      "deduced": { "blue-0": { "hp": 2, "atk": 2, "spd": 2, "def": 2, "res": 2 } },
       "attack": { "unit": "blue-0", "to": "4,3", "target": "red-0" },
       "seen": {
         "had": { "blue-2": ["anathema", "perform", "creation-pulse", "exposure", "discord", "deep-wounds", "neutralize-survive-1-hp", "ploy"] },
@@ -658,6 +697,222 @@
         "specials": [],
         "attacker": { "changes": [7, -4, -4, 7], "forecast": 47, "planned": 2 },
         "defender": { "changes": [5, 5, -6, 5], "planned": 2, "hp": 6 }
+      }
+    },
+    {
+      "id": "lif-hector",
+      "minute": "1:48",
+      "what": "Líf a Hector: 24, 0, 15 con Armored Flare y 48 con Fire Edge",
+      "video": "https://www.youtube.com/watch?v=VpsqeBKD7qw",
+      "blue": [["lif-deadly-miracle", "7,5"], ["sharena-borrowed-divinity", "5,3"], ["alfonse-opening-miracle", "5,4"], ["anna-commander", "5,5"]],
+      "red": [["alear-casual-duelist", "1,2"], ["heimdallr-god-of-foresight", "1,3"], ["sothe-in-the-breeze", "1,4"], ["alm-powerful-resolve", "2,3"], ["hector-into-the-fray", "2,5"]],
+      "waits": "red",
+      "attack": { "unit": "blue-0", "to": "3,5", "target": "red-4" },
+      "changes": [
+        { "unit": "blue-0", "bonuses": {}, "greatTalent": { "atk": 6, "def": 6, "res": 6 } },
+        { "unit": "red-4", "specialCount": 2, "statuses": ["inevitable-death", "panic", "bonded", "pulse-follow", "dodge", "ploy", "exposure"] }
+      ],
+      "seen": {
+        "sequence": [24, 0, 15, 48],
+        "specials": [3, 4],
+        "attacker": { "forecast": 99, "planned": 2, "hp": 32 },
+        "defender": { "forecast": 52, "planned": 2, "hp": 0 }
+      }
+    },
+    {
+      "id": "lif-alear",
+      "minute": "2:36",
+      "what": "Líf a Alear, tras volver a actuar: 5, 31 que lo deja en 1 HP y 76",
+      "video": "https://www.youtube.com/watch?v=VpsqeBKD7qw",
+      "blue": [["lif-deadly-miracle", "7,5"], ["sharena-borrowed-divinity", "5,3"], ["alfonse-opening-miracle", "5,4"], ["anna-commander", "5,5"]],
+      "red": [["alear-casual-duelist", "1,2"], ["heimdallr-god-of-foresight", "1,3"], ["sothe-in-the-breeze", "1,4"], ["alm-powerful-resolve", "2,3"], ["hector-into-the-fray", "2,5"]],
+      "waits": "red",
+      "attack": { "unit": "blue-0", "to": "2,2", "target": "red-0" },
+      "changes": [
+        { "unit": "red-4", "hp": 0 },
+        { "unit": "blue-0", "hp": 32, "specialCount": 4, "bonuses": {}, "greatTalent": { "atk": 6, "def": 6, "res": 6 }, "statuses": ["truly-incited", "null-foresight-snare", "creation-pulse"], "square": "e9" },
+        { "unit": "red-0", "specialCount": 2, "bonuses": { "atk": 6, "spd": 6, "res": 6 }, "add": ["inevitable-death", "panic", "halves-non-special-damage-reduction"] }
+      ],
+      "seen": {
+        "sequence": [5, 31, 76],
+        "specials": [2, 3],
+        "attacker": { "forecast": 99, "planned": 2, "hp": 8 },
+        "defender": { "forecast": 99, "planned": 3, "hp": 0 }
+      }
+    },
+    {
+      "id": "alfonse-alm",
+      "minute": "3:03",
+      "what": "Alfonse a Alm, que tiene el Great Talent al máximo: 23 y 98 con Ascendant King",
+      "video": "https://www.youtube.com/watch?v=VpsqeBKD7qw",
+      "blue": [["lif-deadly-miracle", "7,5", "5,2"], ["sharena-borrowed-divinity", "5,3"], ["alfonse-opening-miracle", "5,4"], ["anna-commander", "5,5"]],
+      "red": [["alear-casual-duelist", "1,2"], ["heimdallr-god-of-foresight", "1,3"], ["sothe-in-the-breeze", "1,4"], ["alm-powerful-resolve", "2,3"], ["hector-into-the-fray", "2,5"]],
+      "waits": "red",
+      "attack": { "unit": "blue-2", "to": "2,4", "target": "red-3" },
+      "changes": [
+        { "unit": "red-0", "hp": 0 },
+        { "unit": "red-4", "hp": 0 },
+        { "unit": "blue-0", "hp": 8, "specialCount": 4, "bonuses": {}, "greatTalent": { "atk": 6, "def": 6, "res": 6 }, "statuses": ["truly-incited", "null-foresight-snare", "creation-pulse"] },
+        { "unit": "red-1", "specialCount": 0, "bonuses": { "atk": 6, "spd": 6, "res": 6 }, "add": ["inevitable-death", "panic", "halves-non-special-damage-reduction", "gravity"] },
+        { "unit": "red-2", "specialCount": 2, "bonuses": { "atk": 6, "spd": 6, "res": 6 }, "add": ["inevitable-death", "panic", "halves-non-special-damage-reduction"] },
+        { "unit": "blue-2", "greatTalent": { "atk": 6, "def": 6, "res": 6 }, "penalties": { "spd": 7, "def": 7 } },
+        { "unit": "red-3", "specialCount": 0, "bonuses": { "atk": 6, "spd": 6, "res": 6 }, "greatTalent": { "atk": 10, "spd": 10 }, "add": ["inevitable-death", "panic", "halves-non-special-damage-reduction", "gravity"] }
+      ],
+      "seen": {
+        "sequence": [23, 98],
+        "specials": [2],
+        "attacker": { "forecast": 99, "planned": 2, "hp": 42 },
+        "defender": { "planned": 0, "hp": 0 },
+        "talents": { "blue-1": { "atk": 6, "def": 6, "res": 6 } }
+      }
+    },
+    {
+      "id": "sharena-heimdallr",
+      "minute": "3:22",
+      "what": "Sharena a Heimdallr, los dos en la Divine Vein (Haze) de Líf: 58",
+      "video": "https://www.youtube.com/watch?v=VpsqeBKD7qw",
+      "blue": [["lif-deadly-miracle", "7,5", "5,2"], ["sharena-borrowed-divinity", "5,3"], ["alfonse-opening-miracle", "5,4", "4,6"], ["anna-commander", "5,5"]],
+      "red": [["alear-casual-duelist", "1,2"], ["heimdallr-god-of-foresight", "1,3"], ["sothe-in-the-breeze", "1,4"], ["alm-powerful-resolve", "2,3"], ["hector-into-the-fray", "2,5"]],
+      "waits": "red",
+      "attack": { "unit": "blue-1", "to": "2,3", "target": "red-1" },
+      "veins": { "haze": { "side": "blue", "squares": ["1,1", "1,2", "1,3", "1,4", "2,1", "2,2", "2,3", "3,2"] } },
+      "changes": [
+        { "unit": "red-3", "hp": 0 },
+        { "unit": "red-0", "hp": 0 },
+        { "unit": "red-4", "hp": 0 },
+        { "unit": "blue-0", "hp": 8, "specialCount": 4, "bonuses": {}, "greatTalent": { "atk": 10, "def": 10, "res": 10 }, "statuses": ["truly-incited", "null-foresight-snare", "creation-pulse"] },
+        { "unit": "red-1", "specialCount": 0, "bonuses": { "atk": 6, "spd": 6, "res": 6 }, "add": ["inevitable-death", "panic", "halves-non-special-damage-reduction", "gravity"] },
+        { "unit": "red-2", "specialCount": 2, "bonuses": { "atk": 6, "spd": 6, "res": 6 }, "add": ["inevitable-death", "panic", "halves-non-special-damage-reduction"] },
+        { "unit": "blue-1", "greatTalent": { "atk": 10, "def": 10, "res": 10 }, "penalties": { "spd": 7, "def": 7 } }
+      ],
+      "seen": {
+        "sequence": [58],
+        "attacker": { "forecast": 99, "planned": 3, "hp": 40 },
+        "defender": { "planned": 0, "hp": 0 }
+      }
+    },
+    {
+      "id": "alear-fimbulvetr",
+      "minute": "0:43",
+      "what": "Alear: And Sommie! (Aided: +1 a todo de serie), que ataca dos veces, a Fimbulvetr con Reflex: 0, 0 y 109, porque de los dos golpes de 85 solo vuelve uno",
+      "video": "https://www.youtube.com/watch?v=VpsqeBKD7qw",
+      "blue": [["sigurd-honorable-nobles", "7,2"], ["alear-and-sommie", "7,3", "5,3"], ["ike-zealous-inheritors", "7,4"], ["groa-future-daughter", "7,5", "6,3"]],
+      "red": [["tibarn-storm-king", "1,2"], ["fimbulvetr-the-bitter-end", "1,3"], ["hel-death-sovereign", "1,4"], ["byleth-anchor-of-hope", "2,2"]],
+      "waits": "red",
+      "broken": ["5,3", "6,2"],
+      "attack": { "unit": "blue-1", "spacesMoved": 3, "to": "2,3", "target": "red-1" },
+      "changes": [
+        { "unit": "blue-2", "acted": true },
+        { "unit": "blue-3", "acted": true },
+        { "unit": "red-0", "specialCount": 3, "penalties": { "spd": 7, "res": 7 }, "add": ["profs-guidance", "null-follow-up", "sabotage", "exposure"] },
+        { "unit": "red-1", "specialCount": 3, "penalties": { "spd": 7, "res": 7 }, "add": ["profs-guidance", "null-follow-up", "sabotage", "exposure", "times-grip"] },
+        { "unit": "red-2", "specialCount": 1, "penalties": { "spd": 7, "res": 7 }, "add": ["profs-guidance", "null-follow-up", "sabotage", "exposure"] },
+        { "unit": "red-3", "specialCount": 1, "penalties": { "spd": 7, "res": 7 }, "add": ["profs-guidance", "null-follow-up", "sabotage", "exposure", "times-grip"] }
+      ],
+      "seen": {
+        "sequence": [0, 0, 109],
+        "specials": [3],
+        "attacker": { "forecast": 85, "planned": 2, "hp": 0 },
+        "defender": { "forecast": 99, "planned": 3, "hp": 41 }
+      }
+    },
+    {
+      "id": "dimitri-sigurd",
+      "minute": "0:32",
+      "what": "Dimitri a Sigurd tras Rally y Canto: 39, 0, el Special lo deja en 1 HP y Potent Follow de 39; Sun Sword había convertido sus bonus en penalizaciones, menos los de Byleth, que está lejos",
+      "video": "https://www.youtube.com/watch?v=6u2Oqm84RB8",
+      "blue": [["dimitri-dual-idealists", "7,3"], ["marianne-cursed-blessing", "6,3"], ["lysithea-earnest-seeker", "7,4"], ["byleth-the-fodlan-light", "7,5"]],
+      "red": [["baldr-celestial-sun-god", "1,2"], ["sigurd-honorable-nobles", "1,3"], ["diamant-gallant-ninja", "1,4"], ["bramimond-the-enigma", "1,5"]],
+      "waits": "red",
+      "enemyPhase": ["sun-sword"],
+      "helped": { "unit": "blue-0", "to": "5,3", "target": "blue-1", "canto": "4,3" },
+      "attack": { "unit": "blue-0", "to": "2,3", "target": "red-1" },
+      "seen": {
+        "begins": { "blue-0": { "bonuses": {}, "penalties": { "spd": 7, "def": 6 } }, "blue-3": { "bonuses": { "atk": 7, "spd": 7, "def": 6 }, "penalties": {} } },
+        "sequence": [39, 0, 1, 39],
+        "specials": [3],
+        "attacker": { "forecast": 99, "planned": 3, "hp": 43 },
+        "defender": { "forecast": 46, "planned": 1, "hp": 0 }
+      }
+    },
+    {
+      "id": "dimitri-alear",
+      "minute": "1:25",
+      "what": "Dimitri con su Style a Alear, en la Divine Vein (Stone) de Vanitas: 22, 0 y 136 con Archrival y lo que devuelve Reflex",
+      "video": "https://www.youtube.com/watch?v=6u2Oqm84RB8",
+      "blue": [["dimitri-dual-idealists", "7,3"], ["felix-sword-savant", "7,2"], ["ingrid-beacon-of-honor", "7,4"], ["sylvain-ladies-knight", "7,5"]],
+      "red": [["nergal-traitor-to-nabata", "1,2"], ["vanitas-hollow-god", "1,3"], ["alear-casual-duelist", "1,4"], ["hodr-dusk-shadow-god", "2,3"]],
+      "waits": "red",
+      "enemyPhase": ["dusk-rifle"],
+      "veins": { "stone": { "side": "red", "squares": ["1,1", "1,2", "1,3", "1,4", "1,5", "2,2", "2,3", "2,4", "3,3"] } },
+      "helped": { "unit": "blue-0", "to": "6,4", "target": "blue-2" },
+      "attack": { "unit": "blue-0", "to": "4,4", "target": "red-2", "style": true },
+      "seen": {
+        "begins": { "blue-0": { "bonuses": { "spd": 6, "def": 6 }, "penalties": { "atk": 6, "def": 6 } } },
+        "sequence": [22, 0, 136],
+        "specials": [3],
+        "attacker": { "forecast": 99, "planned": 2, "hp": 43 },
+        "defender": { "forecast": 99, "planned": 1, "hp": 0 }
+      }
+    },
+    {
+      "id": "dimitri-hodr",
+      "minute": "2:09",
+      "what": "Dimitri a Höðr después de su botón: 109 de un golpe, sin contar a Alear, que ya cayó",
+      "video": "https://www.youtube.com/watch?v=6u2Oqm84RB8",
+      "blue": [["dimitri-dual-idealists", "7,3", "4,3"], ["felix-sword-savant", "7,2"], ["ingrid-beacon-of-honor", "7,4"], ["sylvain-ladies-knight", "7,5"]],
+      "red": [["nergal-traitor-to-nabata", "1,2"], ["vanitas-hollow-god", "1,3"], ["alear-casual-duelist", "1,4"], ["hodr-dusk-shadow-god", "2,3"]],
+      "waits": "red",
+      "enemyPhase": ["dusk-rifle"],
+      "veins": { "stone": { "side": "red", "squares": ["1,1", "1,2", "1,3", "1,4", "1,5", "2,2", "2,3", "2,4", "3,3"] } },
+      "helped": { "unit": "blue-0", "to": "6,4", "target": "blue-2" },
+      "changes": [
+        { "unit": "red-2", "hp": 0 },
+        { "unit": "blue-0", "add": ["resonance-blades"] }
+      ],
+      "attack": { "unit": "blue-0", "to": "3,3", "target": "red-3" },
+      "seen": {
+        "sequence": [109],
+        "attacker": { "forecast": 99, "planned": 3, "hp": 43 },
+        "defender": { "planned": 0, "hp": 0 }
+      }
+    },
+    {
+      "id": "gullveig-ike",
+      "minute": "4:42",
+      "what": "Gullveig, un Vista Hero con su +2 de serie (42 HP), a Ike: 30, 8 y 20 con Light Eternal",
+      "video": "https://www.youtube.com/watch?v=6u2Oqm84RB8",
+      "blue": [["gullveig-seer-reborn", "6,5"], ["anna-commander", "4,2"], ["alfonse-prince-of-askr", "7,3"], ["sharena-princess-of-askr", "7,4"]],
+      "red": [["sothis-girl-on-the-throne", "1,2"], ["meliai-warrior-wanderer", "1,3"], ["byleth-of-the-academy", "1,4"], ["baldr-celestial-sun-god", "2,3"], ["ike-zealous-inheritors", "2,4"]],
+      "map": "gullveig-lava",
+      "attack": { "unit": "blue-0", "to": "4,4", "target": "red-4" },
+      "seen": {
+        "start": { "blue-0": 4, "red-1": 1, "red-2": 2, "red-3": 1, "red-4": 3 },
+        "sequence": [30, 8, 20],
+        "specials": [3],
+        "attacker": { "forecast": 99, "planned": 3, "hp": 42 },
+        "defender": { "planned": 2, "hp": 0 }
+      }
+    },
+    {
+      "id": "gullveig-baldr",
+      "minute": "5:36",
+      "what": "Gullveig, en su otra acción, a Baldr: 53 con el Special, y Celestial Form lo reduce por la lava que hay al lado",
+      "video": "https://www.youtube.com/watch?v=6u2Oqm84RB8",
+      "blue": [["gullveig-seer-reborn", "6,5", "5,2"], ["anna-commander", "4,2", "6,2"], ["alfonse-prince-of-askr", "7,3"], ["sharena-princess-of-askr", "7,4"]],
+      "red": [["sothis-girl-on-the-throne", "1,2"], ["meliai-warrior-wanderer", "1,3"], ["byleth-of-the-academy", "1,4"], ["baldr-celestial-sun-god", "2,3"], ["ike-zealous-inheritors", "2,4"]],
+      "map": "gullveig-lava",
+      "changes": [
+        { "unit": "red-4", "hp": 0 },
+        { "unit": "red-2", "hp": 0 },
+        { "unit": "blue-0", "specialCount": 1 }
+      ],
+      "attack": { "unit": "blue-0", "to": "4,3", "target": "red-3" },
+      "seen": {
+        "sequence": [53],
+        "specials": [1],
+        "attacker": { "forecast": 99, "planned": 3, "hp": 42 },
+        "defender": { "planned": 2, "hp": 0 }
       }
     }
   ]

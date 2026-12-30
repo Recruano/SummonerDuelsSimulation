@@ -61,7 +61,8 @@ describe('data/units.json', () => {
   it('con el máximo de flores = tabla de la wiki con flores, en todas las unidades', () => {
     expect(
       mismatches(
-        (u) => asArray(heroStats(u, neutralBuild(u, maxDragonflowers(u)))),
+        // La tabla no cuenta el +1 que los Aided traen de serie.
+        (u) => asArray(heroStats(u, neutralBuild(u, maxDragonflowers(u)))).map((v) => v - (u.aided ? 1 : 0) - (u.vista ? 2 : 0)),
         (row) => row.slice(0, 5).map((v) => v + row[5]!),
       ),
     ).toEqual([]);

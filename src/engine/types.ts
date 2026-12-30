@@ -72,6 +72,10 @@ export interface UnitData {
   readonly duo?: DuoKind;
   /** Puede llevar Sing o Dance, aunque no la tenga equipada (tabla UnitSkills de la wiki). */
   readonly dancer?: true;
+  /** Aided Hero: trae de serie el +1 a todo que a los demás les da un Aide's Essence. */
+  readonly aided?: true;
+  /** Vista Hero: trae ya puesta su primera Vignette. */
+  readonly vista?: true;
   /** Juegos de los que viene (columna Entries de la wiki): "awakening", "fates"… */
   readonly origins: readonly string[];
   /** Héroe legendario: su elemento y los stats que da a su equipo en su temporada (stats.md §6c). */
@@ -534,7 +538,8 @@ export type SkillCondition =
   | { readonly type: 'has-status'; readonly who?: 'unit' | 'foe'; readonly status: string }
   | { readonly type: 'has-status'; readonly who?: 'unit' | 'foe'; readonly kind: 'bonus' | 'penalty' }
   /** Comparación general entre dos valores calculados. */
-  | { readonly type: 'compare'; readonly left: Amount; readonly op: Comparison; readonly right: Amount }
+  /** `noPhantom`: aunque compare a las dos unidades, sin los stats "fantasma" (lo dice el texto de Wyvern Rift). */
+  | { readonly type: 'compare'; readonly left: Amount; readonly op: Comparison; readonly right: Amount; readonly noPhantom?: true }
   /**
    * El Special de la unidad (o del rival) se activa de esa forma: 'attack' = "si
    * el ataque de la unidad puede activar su Special", también los de área;
@@ -1214,6 +1219,8 @@ interface CombatBlockBase {
   readonly limit?: CombatLimit;
   /** El límite es de todo el equipo y se gasta solo si el rival llega a atacar (Goddess of Fate). */
   readonly teamLimit?: true;
+  /** Se mira después de todos los demás bloques que dan o quitan stats (Guardian's Bow). */
+  readonly afterStats?: true;
 }
 
 /** Lo que mira `runBattle`. */
@@ -1331,8 +1338,8 @@ export interface WeaponSkillData extends SkillDataBase {
     readonly skill1?: readonly SkillEffectBlock[];
     readonly skill2?: readonly SkillEffectBlock[];
   };
-  /** Savior que cambia con el primer refinado de efecto (skill1); sustituye a `savior`. */
-  readonly refineSavior?: SaviorData;
+  /** Savior que cambia con el primer refinado de efecto (skill1) o, con `any`, con todos; sustituye a `savior`. */
+  readonly refineSavior?: SaviorData & { readonly any?: true };
 }
 
 /**

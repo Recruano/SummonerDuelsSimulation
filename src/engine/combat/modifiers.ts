@@ -80,6 +80,8 @@ export interface ScopedAmount {
   readonly on: HitScope;
   readonly amount: Hundredths;
   /** Solo si quien golpea tiene en ese momento este % de HP o menos. */
+  /** Es parte de su Special defensivo: si se activa dos veces, suma dos veces. */
+  readonly ofSpecial?: true;
   readonly hpAtMost?: number;
   /** Solo si tiene en ese momento este % de HP o más. */
   readonly hpAtLeast?: number;

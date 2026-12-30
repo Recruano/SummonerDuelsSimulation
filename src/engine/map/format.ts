@@ -273,7 +273,8 @@ export type MapEffect =
   /** Con `belowHalf`, cura además los HP máximos del objetivo menos el doble de los que tiene, si sale más de 0 (Rehabilitate). */
   | { readonly type: 'damage' | 'heal'; readonly target: MapTarget; readonly amount: Amount; readonly belowHalf?: true }
   /** En una asistencia: el objetivo recupera ese % de los HP que recupera el otro (Live to Serve); negativo, los pierde. */
-  | { readonly type: 'heal-share'; readonly target: MapTarget; readonly percent: number }
+  /** `highest`: no se suma con otras que lo lleven; vale la mayor. */
+  | { readonly type: 'heal-share'; readonly target: MapTarget; readonly percent: number; readonly highest?: true }
   /** En una asistencia, los dos se cambian los HP, sin pasar de su máximo (Reciprocal Aid). */
   | { readonly type: 'swap-hp' }
   /** Suma `amount` a cada stat en el que ya tenga un bonus, hasta `max` (Tempered Antler). */
@@ -383,6 +384,11 @@ export type MapProperty =
    */
   | { readonly type: 'approach'; readonly foesWithin: number; readonly fought?: true }
   /**
+   * Los rivales a `within` casillas o menos pueden ir a la más cercana a ellos (o a las más cercanas) de las
+   * que están a su alcance de la unidad, sin que nada los frene (Inevitable Death).
+   */
+  | { readonly type: 'lure'; readonly within: number }
+  /**
    * Los aliados de `who` pueden ir a una casilla a `within` o menos de la
    * unidad. `canto`: solo al activarse Canto, y sin límite de distancia. `free`: nada
    * de los rivales lo frena.
@@ -417,6 +423,11 @@ export type MapProperty =
   | { readonly type: 'moves-first' }
   /** La unidad y sus aliados a `within` casillas no pierden su acción por efectos de los rivales (Firm Canto Curb). */
   | { readonly type: 'keeps-action'; readonly within: number }
+  /**
+   * Nunca le llegan esos estados o, con `penalties`, ningún efecto Penalty, tampoco de stats (Dew Dragonstone).
+   * `rowsColumns`: tampoco a sus aliados en las N filas o N columnas centradas en ella (Guardian's Talon).
+   */
+  | { readonly type: 'immune'; readonly penalties?: true; readonly statuses?: readonly string[]; readonly rowsColumns?: number }
   /** Cuenta como dos héroes en la zona de captura (Turmoil). */
   | { readonly type: 'counts-twice' }
   /** Cancela el primer ataque del turno del equipo rival si es contra ella (Foresight Snare). */
@@ -439,7 +450,9 @@ export type MapProperty =
    * Style: mientras lo usa, la unidad tiene la marca 'style'. Con `from` y `to`,
    * ataca a rivales a esas casillas y no a su alcance. `fromTurn`: primer turno en que
    * sirve; `rest`: turnos que descansa, contando el del uso (0 = una vez por turno); `usesUp`: al usarlo se
-   * pierde este estado; `yields`: no sirve si la unidad tiene otro Style;
+   * pierde este estado; `yields`: no sirve si la unidad tiene otro Style, o ('skills') si lo tiene otra de
+   * sus skills (armas Arcane); `ownPath`: quien frena a 2 casillas (Bulwark) la frena según el alcance de su arma
+   * y no el del Style (Wind Sword, Echo);
    * `sharesUses`: gasta una de las N veces que su skill da otra acción (Light
    * Eternal), y sin ninguna no se puede usar. `rowsColumns`: solo a rivales
    * en esas filas o columnas centradas en ella; `still`: sin moverse antes, y
@@ -457,7 +470,8 @@ export type MapProperty =
       readonly fromTurn?: number;
       readonly rest?: number;
       readonly usesUp?: string;
-      readonly yields?: true;
+      readonly yields?: true | 'skills';
+      readonly ownPath?: true;
       readonly sharesUses?: number;
       readonly rowsColumns?: number;
       readonly still?: true;

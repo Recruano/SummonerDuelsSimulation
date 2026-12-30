@@ -21,7 +21,7 @@ pasos 3 a 5.
 
 `node scripts/skills/completar.mjs <archivo.mjs> --probar` (y sin `--probar` para escribir).
 El archivo llama a `mas(id o [ids], { … })` con esta misma notación: `e`, `any`, `s1` y `s2` añaden
-bloques; `savior`, `refineSavior`, `targetAlly`, `marks` y `area` ponen esos campos; `quitar` borra de
+bloques; `savior`, `refineSavior` (con `any: true`, en todos los refinados), `targetAlly`, `marks` y `area` ponen esos campos; `quitar` borra de
 `mapPart` la frase que ya hace el motor (`map` lo cambia entero), `pend: null` quita `pending`, `cambiar` arregla un trozo de un
 bloque y `borrar` quita bloques enteros. Vale para `data/skills/` y `data/effects/`. Pasarlo dos veces no repite nada. Después,
 `npm run check`.
@@ -123,7 +123,7 @@ unidad activa al empezar este combate cuenta solo),
 `flag('foe-in-3-lines')` (rival en sus 3 filas o 3 columnas), `flag('used-assist')` / `flag('got-assist')` (usó, o recibió, una asistencia este turno),
 `flag('used-special')` (activó su Special en combate este turno), `flag('special-hit-many')` (su Special de área alcanzó a 2 o más) y, solo en
 `AA`, `flag('just-fought')` (acaba de combatir) y `flag('canto')` (acaba de usar Canto); en el mapa, `flag('other-savior')` (lleva un Savior que no es P Save) · `uW({ arcane: true })` (lleva un arma arcana) ·
-`cmp(cantidad, '>=', cantidad)` · `all(…)`, `any(…)`, `not(…)`.
+`cmp(cantidad, '>=', cantidad)` · `all(…)`, `any(…)`, `not(…)`. Con `{ noPhantom: true }` si el texto dice "(excluding effects from Phantom)".
 
 Familias de arma: sword lance axe tome bow dagger staff breath beast ("dragón" =
 breath; "mágico" ("magic") = solo tomos, `families: ['tome']`: los textos dicen
@@ -308,7 +308,7 @@ Las condiciones y las cantidades son las de arriba; van primero, como en `C` y `
 - **Con `can`**: `canto(2)`, `canto('remaining', { plus: 1 })`, `canto('distance', { plus: 1, max: 4 })`,
   `mov(1)`, `pass`, `warp(mAllies(2), 1)` (junto a un aliado a 2 o menos), `guide(mAllies(2), 1)` (sus aliados, junto a
   ella), `obstruct(1, 2)`, `style('Nombre', { from: 2, to: 4, rest: 1 })`, `helpMove('swap')`, `helpRange(2)`,
-  `cantoAssist('sing')` (Sing/Dance con Canto; con `{ otherCanto: true }`, solo con el Canto de otra skill), `keepsAction(3)` (los rivales no acaban su acción), `style('Nombre', { alone: true })` (no sirve si otro aliado lo tiene), `style('Nombre', { anyArmor: true })` ("suffers a counterattack if foe is armored", sin decir el alcance),
+  `cantoAssist('sing')` (Sing/Dance con Canto; con `{ otherCanto: true }`, solo con el Canto de otra skill), `keepsAction(3)` (los rivales no acaban su acción), `immune({ penalties: true })` ("cannot be inflicted with any Penalty"; `{ statuses, rowsColumns }` si es un estado o vale también para los aliados), `style('Nombre', { alone: true })` (no sirve si otro aliado lo tiene), `style('Nombre', { anyArmor: true })` ("suffers a counterattack if foe is armored", sin decir el alcance),
   `style('Nombre', { assist: true, from: 1, to: 5, rowsColumns: 3, still: true, rest: 0 })` (Style para asistir; con `restsIfGives`, descansa
   solo si su skill dio otra acción), `leap`, `guardsBonuses(3)` (los rivales no les quitan los Bonus),
   `moreAgain('share-spoils-plus', 2)` (ese estado da otra acción dos veces por turno), `onlyThisAgain` (Emblem Edelgard), `movesFirst` (Quick Draw), `countsTwice` (Turmoil)…
@@ -503,7 +503,13 @@ Con varias opciones: `sp.stat('atk', 40, { if: adv, step: step('foe-attacks', 10
     rivales, sin él.
 23. **Una condición que decide cambios de stats** ("if foe's Def ≤ unit's Def+5, inflicts penalty on foe's Atk/Spd…") mira los de antes del combate (`start`), lo diga o no el
     texto. Y "first combat they initiate this turn **and** target foe's first combat initiated against them" pide las tres cosas: que ataque ella, su primer combate y el primero del
-    rival (`skills.md`).
+    rival (`skills.md`). La única que mira los del momento, y después de todo lo demás, es Guardian's Bow (`afterStats: true` en su bloque): lo dijo un aviso oficial.
+24. **"After combat, if unit attacked"** = `attacked()`: actúa aunque la unidad caiga. Si el texto pide además "if unit initiates combat", van las dos condiciones y entonces
+    tiene que sobrevivir (`combate.md` §9).
+25. **Una "otra acción" con límite** ("once per turn", "will not trigger again for 2 turns") va en un bloque con su límite y con lo que hace a la vez (Gravity, Isolation, Canto otra
+    vez): si la acción la da otra skill, ese bloque entero cuenta como no activado (`mapa.md` §10).
+26. **Styles**: sin `from` ni `to` si no cambian el alcance (y entonces sí hay movimientos después del combate); `yields: 'skills'` en las armas Arcane; `ownPath: true` si su texto
+    no dice "cannot move through spaces within X spaces of foe that has triggered the Bulwark effect".
 
 ## Ejemplo
 

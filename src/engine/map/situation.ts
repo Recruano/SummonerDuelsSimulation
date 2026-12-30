@@ -8,7 +8,7 @@ import { applyAfterCombat, areaSpecialDamage, statsBeforeCombat, type BattleRule
 import type { CombatStats } from '../combat/simulate';
 import { phantomStats } from '../skills/amount';
 import { spentLimits } from '../skills/resolve';
-import type { AllyMark, CombatSituation, NearbyUnit, SituationFlag } from '../types';
+import type { AllyMark, CombatSituation, NearbyUnit, SituationFlag, SkillEffectBlock, StatusData } from '../types';
 import { ALL_SQUARES, distance, toGrid, type Board, type Square } from './board';
 import { specialAreaOf, specialAreaSquares } from './area';
 import { carriesOtherSavior, findSavior } from './savior';
@@ -75,11 +75,15 @@ export function unitStats(match: Match, state: MatchState, id: string): CombatSt
   return stats;
 }
 
-/** El aliado cumple lo que pide la skill (campo `marks`). */
-function hasMark(ally: MatchHero, mark: AllyMark): boolean {
+/** Lo que lleva o tiene puesto hace eficaces sus golpes contra dragones. */
+const slaysDragons = (effects: readonly SkillEffectBlock[]): boolean =>
+  effects.some((b) => b.when === 'during-combat' && !b.if && !b.aura && b.then.some((e) => e.type === 'effective-against' && e.targets.includes('breath')));
+
+/** El aliado cumple lo que pide la skill (campo `marks`), también por sus estados (wiki, "Effective against dragons note"). */
+function hasMark(ally: MatchHero, statuses: readonly StatusData[], mark: AllyMark): boolean {
   switch (mark) {
     case 'dragon-slayer':
-      return ally.skills.some((s) => s.slot === 'weapon' && (s.effectiveAgainst ?? []).includes('breath'));
+      return ally.skills.some((s) => s.slot === 'weapon' && (s.effectiveAgainst ?? []).includes('breath')) || [...ally.skills, ...statuses].some((s) => slaysDragons(s.effects));
     case 'beast-dancer':
       return ally.unit.weaponType.endsWith('-beast') && (ally.unit.dancer ?? false);
   }
@@ -132,7 +136,7 @@ function nearbyUnit(field: Field, other: MatchHero, center: MatchHero, foe: stri
       : {}),
     target: center.targets.includes(other.id),
     choosesUnit: other.targets.includes(center.id),
-    marked: center.skills.some((s) => s.marks !== undefined && hasMark(other, s.marks)),
+    marked: center.skills.some((s) => s.marks !== undefined && hasMark(other, statuses, s.marks)),
     engaged: other.skills.some((s) => s.slot === 'emblem'),
     titles: other.unit.origins,
     flags: [...u.flags, ...(fought(u) ? (['fought'] as const) : []), ...(u.assisted ? (['used-assist'] as const) : []), ...(other.partner ? (['partner-in-team'] as const) : [])],

@@ -51,16 +51,16 @@ describe('"primer ataque" y "siguiente ataque" contra quien ataca dos veces', ()
     expect(reduced(specials['slashing-earth'].effects.filter((b) => b.when === 'during-combat'))).toEqual(['first-attack 40']);
   });
 
-  it('A/D Briar F Save: su siguiente ataque suma el 40 % de los dos golpes del primer ataque, y no de los del doble', () => {
+  it('A/D Briar F Save: su siguiente ataque suma el 40 % de un solo golpe del primer ataque, no de los dos ni de los del doble', () => {
     const save = { damage: { damageFromReduction: [{ from: 'first-attack' as const, percent: 40 }] } };
-    // 40 % de 20 + 20 = 16.
-    expect(twice(save)).toEqual(['a20', 'a20', 'd26']);
-    // Con Desperation y doble recibe 80 antes de contraatacar: siguen contando solo los 40 primeros.
+    // 40 % de 20 = 8: el daño que vuelve de un golpe y de otro no se suma (visto en el juego con Reflex).
+    expect(twice(save)).toEqual(['a20', 'a20', 'd18']);
+    // Con Desperation y doble recibe 80 antes de contraatacar: sigue contando solo uno de los dos primeros.
     const all4 = simulateCombat({
       attacker: { weaponType: 'red-sword', range: 1, maxHp: 99, hp: 99, stats: { ...S, spd: 35 }, attacksTwice: true, desperation: true },
       defender: { weaponType: 'red-sword', range: 1, maxHp: 99, hp: 99, stats: { ...S, atk: 40 }, ...save },
     });
-    expect(all4.strikes.map((s) => s.damage)).toEqual([20, 20, 20, 20, 26]);
+    expect(all4.strikes.map((s) => s.damage)).toEqual([20, 20, 20, 20, 18]);
   });
 });
 

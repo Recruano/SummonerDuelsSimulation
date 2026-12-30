@@ -380,6 +380,10 @@ páginas de cada estado):
     unidad es mayor que la del rival.
   - Ejemplo: Null Follow-Up 3 contra Swordbreaker 3 → el garantizado del
     rival y lo que impide el propio se anulan; decide la Spd.
+- **En un Special de área** aún no se neutraliza nada, pero Panic (sin Null Panic) ya cuenta: los bonus invertidos son penalizaciones para Dominance y
+  dejan de ser bonus para Treachery (plantillas "EffectfromPenalties" y "EffectfromBonuses").
+- **Eficacia por estado** ("Effective against dragons"): cuenta desde el principio para lo que la mira: Loptous y Dark Scripture no actúan contra quien
+  lo tiene, y Divine Breath cuenta a los aliados que lo tienen (plantillas "NoDragonEffectveness" y "Effective against dragons note").
 - **Orden**: los bloques que neutralizan bonus o penalizaciones, o que dan o
   anulan Panic, se evalúan **antes** que todo lo demás (fase 0,
   `combate.md` §2). Al terminar esa fase se decide qué bonus y
@@ -407,7 +411,7 @@ Reglas del mapa: `mapa.md` §7 a §11.
   comunidad. En los datos es el campo `order`.
 - Los bonus y penalizaciones de stats no cuentan entre esos N.
 - **Al quitar Schism** neutralizando penalizaciones, se van también Triangle Attack, Dual Strike y Pathfinder de esa unidad (página "Schism").
-- **Todos los estados que hacen algo en el mapa están escritos**. Undefended, Null
+- **Todos los estados que hacen algo en el mapa están escritos** (el teletransporte de Inevitable Death, en `mapa.md` §9). Undefended, Null
   Undefended y Assign Decoy actúan por Savior (`combate.md` §11); Bonded y Coax solo sirven para que otras
   skills los miren; Foresight Snare y el robo de Essence Drain, en `mapa.md` §8.
 

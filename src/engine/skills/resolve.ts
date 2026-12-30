@@ -96,6 +96,8 @@ export interface SkillSide {
   /** Estados activos; sus bloques se evalúan después de las skills. */
   readonly statuses?: readonly StatusData[];
   readonly situation?: CombatSituation;
+  /** La de lo que pasa después del combate, si no es la misma (Queensblade). */
+  readonly afterSituation?: CombatSituation;
   /** Bonus y penalizaciones de stats visibles (el mayor de cada stat). */
   readonly bonuses?: Readonly<Partial<Record<CombatStatKey, number>>>;
   readonly penalties?: Readonly<Partial<Record<CombatStatKey, number>>>;
@@ -124,7 +126,19 @@ export type SourcedMapEffect = AfterCombatMapEffect & {
   readonly source: string;
   /** Si viene de un aura, quién la lleva (NearbyUnit.id). */
   readonly owner?: string;
+  /** Solo con 'another-action'. */
+  readonly rider?: AgainRider;
 };
+
+/**
+ * Lo que va con una "otra acción": si se activan varias a la vez y la da otra, esta cuenta como no activada, así
+ * que ni gasta su límite ni hace lo demás de su bloque (texto oficial de Future and Past).
+ */
+export interface AgainRider {
+  readonly effects: readonly { readonly type: 'inflict-status'; readonly target: 'unit'; readonly status: string }[];
+  /** Clave de su límite (EffectUse.key). */
+  readonly use?: string;
+}
 
 /** Efecto de después del combate con su cantidad ya calculada. */
 export type ResolvedAfterCombatEffect =
@@ -158,6 +172,8 @@ export interface EffectUse {
 /** Bloque de después del combate cuya condición se mira al terminar el combate. */
 export interface PendingAfterCombat {
   readonly source: string;
+  /** Actúa aunque quien la lleva caiga: pide haber atacado, no haber sobrevivido. */
+  readonly afterDefeat: boolean;
   readonly from: EffectOrigin;
   readonly isStatus: boolean;
   readonly effects: readonly ResolvedAfterCombatEffect[];
@@ -781,6 +797,26 @@ function latePhase(block: CombatBlock): (typeof LATE_PHASES)[number] | null {
   return mentions(block.if, ['can-attack']) ? 'can-attack' : null;
 }
 
+/** Lo que un bloque sin condición hace eficaces a los golpes de quien lo lleva. */
+const plainEffectiveness = (effects: readonly SkillEffectBlock[]) =>
+  effects.flatMap((b) => (b.when === 'during-combat' && !b.if && !b.aura ? b.then.flatMap((e) => (e.type === 'effective-against' ? e.targets : [])) : []));
+
+const INITIATES: ReadonlySet<SkillCondition['type']> = new Set(['unit-initiates', 'foe-initiates']);
+
+/** Exige haber atacado y nada que pida sobrevivir: actúa aunque la unidad caiga (wiki, "If unit attacked" e "If unit initiates combat"). */
+const afterDefeat = (cond: SkillCondition | undefined): boolean =>
+  requires(cond, (c) => c.type === 'attacked' && c.who !== 'foe') && !requires(cond, (c) => INITIATES.has(c.type) || (c.type === 'not' && mentions(c, [...INITIATES])));
+
+/**
+ * Lo que tiene que cumplir quien cayó: iniciar el combate ya no le vale, pero sí la otra mitad de "si inicia el combate
+ * o tiene un aliado cerca". TODO(verificar): verlo en el juego.
+ */
+const onceFallen = (cond: SkillCondition): SkillCondition =>
+  cond.type === 'any' ? { ...cond, of: cond.of.filter((c) => !INITIATES.has(c.type)).map(onceFallen) } : cond.type === 'all' ? { ...cond, of: cond.of.map(onceFallen) } : cond;
+
+const requires = (cond: SkillCondition | undefined, is: (c: SkillCondition) => boolean): boolean =>
+  cond !== undefined && (is(cond) || (cond.type === 'all' && cond.of.some((c) => requires(c, is))));
+
 function hasStatEffect(block: CombatBlock): boolean {
   return block.when === 'during-combat' && !isBonusStateBlock(block) && latePhase(block) === null && block.then.some((e) => STAT_EFFECTS.includes(e.type));
 }
@@ -913,6 +949,7 @@ function applyDamageEffect(
             amount,
             ...(hpAtMost !== undefined ? { hpAtMost } : {}),
             ...(hpAtLeast !== undefined ? { hpAtLeast } : {}),
+            ...(effect.on === 'after-defensive-special' && fromSpecial === 'special' ? { ofSpecial: true as const } : {}),
             ...resolveStep(effect.step, ev, 100),
           };
           add(striker, 'boosts', boost, from);
@@ -1451,6 +1488,15 @@ function settleBonusState(acc: Accumulator, side: SkillSide): void {
   acc.effectivePenalties = effPenalties;
 }
 
+/**
+ * Los bonus y las penalizaciones que ve un Special de área: aún no se neutraliza nada, pero con Panic los bonus
+ * cuentan como penalizaciones (wiki, plantillas EffectfromBonuses y EffectfromPenalties).
+ */
+function seeOutsideBonuses(acc: Accumulator, { bonuses = {}, penalties = {}, panicApplied }: SkillSide): void {
+  acc.effectiveBonuses = panicApplied ? {} : bonuses;
+  acc.effectivePenalties = panicApplied ? Object.fromEntries(COMBAT_STAT_KEYS.map((k) => [k, (penalties[k] ?? 0) + (bonuses[k] ?? 0)])) : penalties;
+}
+
 /** Los stats nunca bajan de 0 por penalizaciones (wiki, "Penalties" y "Temporary debuffs"). */
 function clampStats(stats: Record<CombatStatKey, number>): CombatStats {
   return { atk: Math.max(0, stats.atk), spd: Math.max(0, stats.spd), def: Math.max(0, stats.def), res: Math.max(0, stats.res) };
@@ -1643,6 +1689,14 @@ function settleAfterCombat(effects: readonly AfterCombatEffect[], ctx: Condition
   });
 }
 
+/** Junta en su "otra acción" lo demás de un bloque de la propia unidad y su límite; null si no la da. */
+function bundleAgain(effects: readonly ResolvedAfterCombatEffect[], limit: EffectUse | undefined, source: EffectSource): ResolvedAfterCombatEffect[] | null {
+  const again = effects.find((e): e is SourcedMapEffect => e.type === 'another-action' && e.target === 'unit');
+  const rest = effects.flatMap((e) => (e.type === 'inflict-status' && e.target === 'unit' ? [{ type: e.type, target: 'unit' as const, status: e.status }] : []));
+  if (!again || source.owner || limit?.team || rest.length !== effects.length - 1 || (rest.length === 0 && !limit)) return null;
+  return [{ ...again, rider: { effects: rest, ...(limit?.key === undefined ? {} : { use: limit.key }) } }];
+}
+
 /** La cuenta que comparten las skills con el límite 'triangle': se gasta con el segundo combate. */
 const TRIANGLE_USES = '#triangle';
 
@@ -1713,14 +1767,16 @@ function evaluateSides(
     for (const { acc } of sides) for (const fn of acc.deferredSpd.splice(0)) fn();
   };
 
-  const view = (s: (typeof sides)[number]): ConditionUnitView => ({
+  const view = (s: (typeof sides)[number], situation: CombatSituation | undefined): ConditionUnitView => ({
     weapon: s.side.weapon,
     ...(s.side.moveType ? { moveType: s.side.moveType } : {}),
     mythic: s.side.mythic ?? false,
     dragonflowers: s.side.dragonflowers ?? 0,
     ...(s.side.greatTalent ? { greatTalent: s.side.greatTalent } : {}),
+    // También lo que dan sus estados, desde el principio: Loptous y Dark Scripture lo miran (wiki, "Effective against dragons").
     effectiveAgainst: [
       ...s.side.skills.flatMap((k) => ('effectiveAgainst' in k && k.effectiveAgainst ? k.effectiveAgainst : [])),
+      ...[...s.side.skills, ...(s.side.statuses ?? [])].flatMap((k) => plainEffectiveness(k.effects)),
       ...s.acc.effectiveAgainst,
     ],
     canAttack: () => canAttack(s),
@@ -1734,7 +1790,7 @@ function evaluateSides(
     battleMaxHp: s.side.battleMaxHp ?? s.side.maxHp,
     ...(s.side.assist ? { assist: s.side.assist } : {}),
     engaged: s.side.skills.some((k) => k.slot === 'emblem'),
-    ...(s.side.situation ? { situation: s.side.situation } : {}),
+    ...(situation ? { situation } : {}),
     statuses: (s.side.statuses ?? []).map((st) => ({ id: st.id, kind: st.kind })),
     ...(s.side.bonuses ? { bonuses: s.side.bonuses } : {}),
     ...(s.side.penalties ? { penalties: s.side.penalties } : {}),
@@ -1747,9 +1803,11 @@ function evaluateSides(
     attacksTwice: s.acc.attacksTwice,
     alliesSilenced: s.acc.allySkillsDisabled,
   });
-  const context = (i: 0 | 1, owner?: ConditionUnitView): ConditionContext => ({
-    unit: view(sides[i]),
-    foe: view(sides[i === 0 ? 1 : 0]),
+  const situationOf = ({ side }: (typeof sides)[number], after: boolean) => (after ? side.afterSituation : undefined) ?? side.situation;
+  /** `after`: para lo que pasa después del combate. */
+  const context = (i: 0 | 1, owner?: ConditionUnitView, after = false): ConditionContext => ({
+    unit: view(sides[i], situationOf(sides[i], after)),
+    foe: view(sides[i === 0 ? 1 : 0], situationOf(sides[i === 0 ? 1 : 0], after)),
     ...(owner ? { owner } : {}),
     unitInitiates: sides[i].initiates,
     turn: options.turn ?? 1,
@@ -1772,20 +1830,23 @@ function evaluateSides(
           // Condiciones que dependen del resultado: se miran al terminar el combate.
           if (block.when === 'after-combat' && needsOutcome(block.if)) {
             const cond = block.if;
-            const c = context(i, source.owner);
-            const effects = settleAfterCombat(block.then, c, source);
-            const use = limit ?? mapEffectOf(cond, source.owner);
+            const c = context(i, source.owner, true);
+            const settled = settleAfterCombat(block.then, c, source);
+            const bundled = bundleAgain(settled, limit, source);
+            const effects = bundled ?? settled;
+            const use = bundled ? undefined : (limit ?? mapEffectOf(cond, source.owner));
             me.acc.afterCombatPending.push({
               ...(use ? { use } : {}),
               source: source.id,
               from,
               isStatus: source.kind === 'status',
+              afterDefeat: afterDefeat(cond),
               effects,
-              check: (outcome) => cond === undefined || evaluateCondition(cond, { ...c, outcome }),
+              check: (outcome) => cond === undefined || evaluateCondition(outcome.unitHpPercent === 0 && afterDefeat(cond) ? onceFallen(cond) : cond, { ...c, outcome }),
             });
             continue;
           }
-          if (block.if && !evaluateCondition(block.if, context(i, source.owner))) continue;
+          if (block.if && !evaluateCondition(block.if, context(i, source.owner, block.when === 'after-combat'))) continue;
           const active =
             source.kind === 'status' ? me.acc.activeStatuses : source.kind === 'aura' ? me.acc.activeAuras : me.acc.activeSkills;
           if (!active.includes(source.id)) active.push(source.id);
@@ -1809,8 +1870,10 @@ function evaluateSides(
               me.acc.uses.push(limit);
             }
           } else {
-            if (limit) me.acc.uses.push(limit);
-            for (const e of settleAfterCombat(block.then, context(i, source.owner), source)) add(me.acc, 'afterCombat', e, from);
+            const settled = settleAfterCombat(block.then, context(i, source.owner, true), source);
+            const bundled = bundleAgain(settled, limit, source);
+            if (limit && !bundled) me.acc.uses.push(limit);
+            for (const e of bundled ?? settled) add(me.acc, 'afterCombat', e, from);
           }
         }
       }
@@ -1843,10 +1906,12 @@ function evaluateSides(
   sources = [sources[0].filter((s) => !disabled[0].has(s)), sources[1].filter((s) => !disabled[1].has(s))];
 
   run(isBonusStateBlock);
+  if (mode === 'area') for (const { side, acc } of sides) seeOutsideBonuses(acc, side);
   if (mode === 'combat') {
     settleBonusState(sides[0].acc, attacker);
     settleBonusState(sides[1].acc, defender);
-    run(hasStatEffect);
+    run((b) => hasStatEffect(b) && !b.afterStats);
+    run((b) => hasStatEffect(b) && b.afterStats === true);
     // "Ataca dos veces" antes que lo demás: hay skills que lo miran (Atk/Res Aria, Rally Spectrum).
     const rest = (b: CombatBlock) =>
       b.when === 'during-combat' && !isBonusStateBlock(b) && !hasStatEffect(b) && latePhase(b) === null;

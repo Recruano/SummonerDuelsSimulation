@@ -7,7 +7,7 @@
 import { evaluateCondition } from '../skills/conditions';
 import type { StatusData } from '../types';
 import { ALL_SQUARES, TEAM_SIDES, distance, fromGrid, tileAt, toGrid, type Square, type TeamSide } from './board';
-import { applyMapEffects, gatherEffects, groupMembers, keepsAction, mapSources, propertiesOf, received, unitContext, withUse, type MapActor, type MapOutcome, type MapSource, type ReadyEffect, type SpentLimit } from './effects';
+import { ENDS_ACTION_LATER, applyMapEffects, gatherEffects, groupMembers, keepsAction, mapSources, propertiesOf, received, refusesStatus, unitContext, withUse, type Bid, type MapActor, type MapOutcome, type MapSource, type ReadyEffect, type SpentLimit } from './effects';
 import type { MapBlock, MapEffect, MapMoment, VeinArea } from './format';
 import type { MatchEvent } from './match';
 import { propertiesAt, standsOn, styleOf } from './mobility';
@@ -93,9 +93,9 @@ export function specialGivingActions(match: Match, id: string): string | null {
 }
 
 /**
- * De todas las "otra acción" que se activaron a la vez para una unidad, da una:
+ * De todas las "otra acción" que se activaron a la vez para una unidad, da una, con lo que haga a la vez:
  * primero Share Spoils, luego las skills con prioridad (Time and Light), las demás
- * skills y al final las del Special (wiki, plantilla "Galeforce notes"). Devuelve si pudo.
+ * skills, las del Special, las de un aliado y al final Perform (wiki, plantilla "Galeforce notes"). Devuelve si pudo.
  */
 export function grantAgain(match: Match, d: Draft, id: string, offers: readonly AgainOffer[]): boolean {
   const ready = offers.filter((o) => againLeft(match, d.state, id, o));
@@ -105,13 +105,21 @@ export function grantAgain(match: Match, d: Draft, id: string, offers: readonly 
   const own = (o: AgainOffer) => matchHero(match, id).skills.some((s) => s.id === o.source);
   // Entre Share Spoils y Share Spoils+, el primero de la lista del juego: no tiene límite en el equipo.
   const status = (o: AgainOffer) => (match.status(o.source)?.order ?? 999) / 1000;
-  const rank = (o: AgainOffer) => (o.priority ? status(o) : o.outside ? 4 : o.source === special ? 3 : 2);
+  const rank = (o: AgainOffer) => (o.priority ? status(o) : o.source === 'perform' ? 5 : o.outside ? 4 : o.source === special ? 3 : 2);
   const chosen = [...ready].sort((a, b) => rank(a) - rank(b))[0]!;
-  for (const o of ready) if (o === chosen || o.alsoSpent || (o.outside && !own(chosen))) spend(match, d, [{ unit: id, key: againKey(o.source, o.rest, o.apart), team: o.team }]);
+  const counted = ready.filter((o) => o === chosen || o.alsoSpent || (o.outside && !own(chosen)));
+  for (const o of counted) spend(match, d, [{ unit: id, key: againKey(o.source, o.rest, o.apart), team: o.team }]);
   // Galeforce y los que son como él: su contador vuelve al máximo solo si la acción la da el Special.
   const giver = chosen.by ?? id;
   if (specialGivingActions(match, giver) === chosen.source) setUnit(d, giver, { specialCount: matchHero(match, giver).maxSpecialCount });
-  if (chosen.slows) {
+  for (const { rider } of counted) {
+    if (!rider) continue;
+    const outcome = applyMapEffects(match, d.state, rider.effects);
+    spend(match, d, rider.spent);
+    commit(d, rider.moment, outcome);
+    for (const unit of outcome.renewed) setUnit(d, unit, { cantoUsed: false });
+  }
+  if (chosen.slows && !refusesStatus(match, d.state, id, 'gravity')) {
     const u = matchUnit(d.state, id);
     setUnit(d, id, { statuses: [...new Set([...u.statuses, 'gravity'])], ...received(u, {}, ['gravity']) });
   }
@@ -277,7 +285,7 @@ const guarded = (match: Match, state: MatchState, effects: readonly ReadyEffect[
  * Reúne y aplica a la vez lo de ese momento para esas unidades; las "otra acción"
  * las reparte quien llama. `between` cambia el estado con las cantidades ya calculadas.
  */
-export function runMoment(match: Match, d: Draft, actors: readonly MomentActor[], moments: readonly MapMoment[], extra: readonly ReadyEffect[] = [], between?: () => void): MapOutcome {
+export function runMoment(match: Match, d: Draft, actors: readonly MomentActor[], moments: readonly MapMoment[], extra: readonly ReadyEffect[] = [], between?: () => void): MapOutcome & { readonly bids: readonly Bid[] } {
   const gathered = actors.flatMap(({ accepts, sources, ...actor }) =>
     moments.map((moment) => gatherEffects(match, d.state, actor, moment, { ...(accepts ? { accepts } : {}), ...(sources ? { sources } : {}) })),
   );
@@ -303,15 +311,18 @@ export function runMoment(match: Match, d: Draft, actors: readonly MomentActor[]
     d.state = { ...d.state, zone: d.state.zone + shift };
     d.events.push({ type: 'zone-moved', lines: shift });
   }
-  return outcome;
+  return { ...outcome, bids: gathered.flatMap((g) => g.bids) };
 }
 
 export function endActions(match: Match, d: Draft, ends: readonly ActionEnd[]): void {
-  for (const { unit, orStatus } of ends) {
+  for (const { unit, orStatus, by } of ends) {
     if (!isAlive(d.state, unit) || keepsAction(match, d.state, unit)) continue;
+    // El estado que se la acaba se gasta con ella: dura "hasta su próxima acción" (wiki).
+    // TODO(verificar): si, como al actuar, se le van a la vez las demás penalizaciones; aquí siguen.
+    if (by === ENDS_ACTION_LATER) setUnit(d, unit, { statuses: matchUnit(d.state, unit).statuses.filter((s) => s !== by) });
     const u = matchUnit(d.state, unit);
     if (!u.acted) setUnit(d, unit, { acted: true });
-    else if (orStatus !== undefined) setUnit(d, unit, { statuses: [...new Set([...u.statuses, orStatus])], ...received(u, {}, [orStatus]) });
+    else if (orStatus !== undefined && !refusesStatus(match, d.state, unit, orStatus)) setUnit(d, unit, { statuses: [...new Set([...u.statuses, orStatus])], ...received(u, {}, [orStatus]) });
   }
 }
 
@@ -369,10 +380,14 @@ function goAcross(match: Match, d: Draft, unit: string, movers: readonly string[
   }
 }
 
-export const offersFor = (outcome: MapOutcome, id: string): AgainOffer[] =>
-  outcome.again
-    .filter((a) => a.target === id)
-    .map(({ unit, source, effect }) => ({ by: unit, source, ...againTerms(effect) }));
+export const offersFor = (outcome: MapOutcome & { readonly bids?: readonly Bid[] }, id: string, moment?: MapMoment): AgainOffer[] => [
+  ...outcome.again.filter((a) => a.target === id).map(({ unit, source, effect }) => ({ by: unit, source, ...againTerms(effect) })),
+  ...(moment === undefined ? [] : (outcome.bids ?? [])).flatMap(({ effects, spent }) => {
+    const again = effects.find((e) => e.effect.type === 'another-action' && e.targets.includes(id));
+    if (again?.effect.type !== 'another-action') return [];
+    return [{ by: again.actor.unit, source: again.source, ...againTerms(again.effect), rider: { moment, effects: effects.filter((e) => e !== again), spent } }];
+  }),
+];
 
 // ── Inicio de turno ──────────────────────────────────────────────────────
 
@@ -451,7 +466,10 @@ export function startOfTurn(match: Match, d: Draft, phase?: TeamSide): void {
   const first = runMoment(match, d, late, ['start-of-turn', 'start-of-phase'], damage);
   const freed = changed.filter((unit) => stopped(then, unit) && !stopped(d.state, unit));
   if (freed.length > 0) runMoment(match, d, freed.map((unit) => ({ unit, sources: startSources(match, d.state, unit, isHpEffect, false) })), ['start-of-turn']);
-  const second = runMoment(match, d, actors(d.state), ['after-start-of-turn']);
+  // False Start tampoco frena lo que acaba una acción después de los efectos de inicio de turno (wiki, nota "EndAction").
+  // TODO(verificar): si frena lo demás de ese momento (Divine Strength, Sun Sword…); aquí sí.
+  const ending = actors(d.state).map((a) => (a.accepts && !waits(a.unit) ? { ...a, accepts: (b: MapBlock) => a.accepts!(b, '') || b.then.some((e) => e.type === 'end-action') } : a));
+  const second = runMoment(match, d, ending, ['after-start-of-turn']);
   placeVeins(match, d, [...first.veins, ...second.veins]);
   placeVeins(match, d, runMoment(match, d, actors(d.state), ['after-start-veins']).veins);
 }
@@ -460,7 +478,8 @@ export function startOfTurn(match: Match, d: Draft, phase?: TeamSide): void {
 export function grantOthers(match: Match, d: Draft, outcome: MapOutcome, except: readonly string[]): void {
   for (const id of new Set(outcome.again.map((a) => a.target))) {
     if (except.includes(id) || !matchUnit(d.state, id).acted) continue;
-    grantAgain(match, d, id, offersFor(outcome, id).filter((o) => !refusesAgain(match, d.state, id, o.source)));
+    // Emblem Edelgard anula las suyas de después de su combate, no la que le da otra unidad (Requiem Dance).
+    grantAgain(match, d, id, offersFor(outcome, id).filter((o) => o.by !== id || !refusesAgain(match, d.state, id, o.source)));
   }
 }
 

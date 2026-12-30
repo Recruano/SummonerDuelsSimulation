@@ -435,8 +435,13 @@ export function simulateCombat(input: CombatInput): CombatResult {
   // Racha de golpes seguidos (se corta cuando golpea el otro).
   let previousSide: CombatSide | null = null;
   let run = 0;
-  // Daño reducido pendiente de devolver en el siguiente golpe de cada unidad.
-  const pending: Record<CombatSide, SourcedAmount[]> = { attacker: [], defender: [] };
+  // Daño reducido pendiente de devolver en el siguiente golpe de cada unidad: lo de sus skills, una cantidad por ataque del
+  // rival (`during`), y lo de su Special, una por cada vez que se activa.
+  interface Returned extends SourcedAmount {
+    readonly during?: string;
+  }
+  const total = (list: readonly Returned[]) => list.reduce((sum, p) => sum + p.amount, 0);
+  const pending: Record<CombatSide, { skills: Returned[]; special: Returned[] }> = { attacker: { skills: [], special: [] }, defender: { skills: [], special: [] } };
   // Cuántas veces se usó cada reducción de "N veces por combate".
   const usedReductions = new Map<object, number>();
   const counters = (side: CombatSide): LiveCounters => ({
@@ -556,8 +561,10 @@ export function simulateCombat(input: CombatInput): CombatResult {
     const defense = t.stats[defenseStat];
     const mitigation = t.defensiveTerrain ? applyDefensiveTerrain(defense) : defense;
     const formula = offensive?.damage;
-    const returned = pending[strike.side];
-    pending[strike.side] = [];
+    // Solo cuenta el mayor de los dos totales, como entre dos skills iguales.
+    const { skills: bySkills, special: bySpecial } = pending[strike.side];
+    const returned = total(bySpecial) > total(bySkills) ? bySpecial : bySkills;
+    pending[strike.side] = { skills: [], special: [] };
     const cap = capFor(tMods, info, usedReductions);
     // "Al activarse, usa el X % de su Def en lugar de su Atk" (Sandstorm).
     // TODO(verificar): redondeo (aquí hacia abajo).
@@ -567,7 +574,9 @@ export function simulateCombat(input: CombatInput): CombatResult {
 
     // Todo lo que suma o quita daño en este golpe, con quien lo da.
     const extra: StrikeParts['extra'] = [
-      ...amountsFor(sMods?.boosts, info, sLive).map(({ index, amount }) => ({ amount, ...from(strike.side, 'boosts', index) })),
+      // Con Hardy Fighter o Shield Fighter, lo demás que hace su Special también se activa dos veces (wiki).
+      // TODO(verificar): el número de Ice Mirror, Negating Fang y parecidos con ellas.
+      ...amountsFor(sMods?.boosts, info, sLive).map(({ index, amount }) => ({ amount: amount * (sMods!.boosts![index]!.ofSpecial && s.defensiveSpecialTwice ? 2 : 1), ...from(strike.side, 'boosts', index) })),
       ...(sMods?.lostHpBoosts ?? []).map((b, i) => ({ kind: 'lost-hp' as const, amount: flat(lostHpValue(b, lostHp)), ...from(strike.side, 'lostHpBoosts', i) })),
       // En centésimas; el tope va en unidades.
       ...(sMods?.missingHpBoosts ?? []).flatMap((b, i) =>
@@ -575,7 +584,7 @@ export function simulateCombat(input: CombatInput): CombatResult {
           ? [{ kind: 'missing-hp' as const, amount: Math.min(missingHp * b.percent, flat(b.max ?? 999)), ...from(strike.side, 'missingHpBoosts', i) }]
           : [],
       ),
-      ...returned.map((p) => ({ ...p, kind: 'returned' as const, amount: flat(p.amount) })),
+      ...returned.map(({ during: _during, ...p }) => ({ ...p, kind: 'returned' as const, amount: flat(p.amount) })),
     ];
     const cancelling = (sMods?.neutralizeFoeReductionsOn ?? []).flatMap((on, i) => (inScope(on, info) ? [from(strike.side, 'neutralizeReductionsOn', i)] : []));
     // Las que ya rebajan siempre las suyas (reductionReducers) y las de este golpe.
@@ -670,12 +679,23 @@ export function simulateCombat(input: CombatInput): CombatResult {
       // Sobrevivir con 1 HP también cuenta como daño reducido: el del rival menos los HP que se pierden de verdad.
       // Visto en el juego: 119 contra 40 HP le quita 39, y con Reflex vuelven 80. La wiki dice "todo menos 1", 118.
       const reduced = hit.beforeReductions - (survived || miracle ? target.hp - 1 : hit.damage);
+      const during = strike.potent !== undefined ? 'potent' : strike.followUp ? 'follow-up' : 'first';
       const values = fromReduction.map((e) => ({
         ...e.by,
-        amount: Math.max(e.min ?? 0, e.percent !== undefined ? Math.floor((hit.beforeReductions * e.percent) / 100) : reduced),
+        bySpecial: e.from === 'unit-special',
+        during,
+        amount: Math.max(e.min ?? 0, e.percent !== undefined ? Math.floor((hit.beforeReductions * e.percent) / 100) : reduced) * (e.from === 'unit-special' && t.defensiveSpecialTwice ? 2 : 1),
       }));
-      const greatest = values.reduce((best, v) => (v.amount > best.amount ? v : best));
-      if (greatest.amount > 0) pending[targetSide].push(greatest);
+      const { skills, special } = pending[targetSide];
+      const greatest = (of: typeof values) => of.filter((v) => v.amount > 0).sort((x, y) => y.amount - x.amount).map(({ bySpecial: _by, ...v }): Returned => v)[0];
+      const own = greatest(values.filter((v) => !v.bySpecial));
+      const fired = greatest(values.filter((v) => v.bySpecial));
+      if (fired) special.push(fired);
+      // De los dos golpes de un mismo ataque vuelve uno solo, no la suma: visto en el juego con Reflex contra quien ataca
+      // dos veces (85 y 85 reducidos, vuelven 85). TODO(verificar): si son distintos, cuál (aquí, el mayor).
+      const same = skills.findIndex((p) => p.during === during);
+      if (own && same < 0) skills.push(own);
+      else if (own && own.amount > skills[same]!.amount) skills[same] = own;
     }
     target.hp = survived || miracle ? 1 : Math.max(0, target.hp - damage);
 

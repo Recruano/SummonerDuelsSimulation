@@ -159,6 +159,8 @@ const UNIT_KEYS = [
   'hasResplendent',
   'duo',
   'dancer',
+  'aided',
+  'vista',
   'origins',
   'legendary',
   'mythic',
@@ -194,6 +196,8 @@ export function validateUnits(input: unknown): ValidationResult<UnitData> {
     c.boolean(unit, 'hasResplendent', path);
     if (unit.duo !== undefined) c.oneOf(unit.duo, DUO_KINDS, `${path}.duo`);
     if (unit.dancer !== undefined) c.oneOf(unit.dancer, [true], `${path}.dancer`);
+    if (unit.aided !== undefined) c.oneOf(unit.aided, [true], `${path}.aided`);
+    if (unit.vista !== undefined) c.oneOf(unit.vista, [true], `${path}.vista`);
     c.list(unit, 'origins', path, (v) => typeof v === 'string' && ID_RE.test(v), true);
     if (unit.legendary !== undefined) {
       const p = `${path}.legendary`;
@@ -623,7 +627,8 @@ function checkCondition(c: Checker, cond: unknown, path: string): void {
       }
       break;
     case 'compare':
-      c.onlyKeys(cond, ['type', 'left', 'op', 'right'], path);
+      c.onlyKeys(cond, ['type', 'left', 'op', 'right', 'noPhantom'], path);
+      if (cond.noPhantom !== undefined) c.oneOf(cond.noPhantom, [true], `${path}.noPhantom`);
       checkAmount(c, cond.left, `${path}.left`, -99, 99);
       c.oneOf(cond.op, COMPARISONS, `${path}.op`);
       checkAmount(c, cond.right, `${path}.right`, -99, 99);
@@ -1070,12 +1075,13 @@ function checkAfterCombatEffect(c: Checker, effect: unknown, path: string): void
 }
 
 /** Savior que da o impide una skill o un estado (tipo SaviorData). */
-function checkSavior(c: Checker, value: unknown, path: string): void {
+function checkSavior(c: Checker, value: unknown, path: string, refine = false): void {
   if (!isObj(value) || Object.keys(value).length === 0) {
     c.error(path, 'debe ser un objeto con protects, prevents o allowsProtection');
     return;
   }
-  c.onlyKeys(value, ['protects', 'prevents', 'allowsProtection'], path);
+  c.onlyKeys(value, ['protects', 'prevents', 'allowsProtection', ...(refine ? ['any'] : [])], path);
+  if (value.any !== undefined) c.oneOf(value.any, [true], `${path}.any`);
   if (value.allowsProtection !== undefined) c.oneOf(value.allowsProtection, [true], `${path}.allowsProtection`);
   if (value.protects !== undefined) {
     if (!Array.isArray(value.protects) || value.protects.length === 0) c.error(`${path}.protects`, 'debe ser una lista no vacía de reglas');
@@ -1376,8 +1382,9 @@ function checkMapEffect(c: Checker, e: unknown, path: string, moments: readonly 
       if (e.belowHalf !== undefined) c.oneOf(e.belowHalf, [true], `${path}.belowHalf`);
       break;
     case 'heal-share':
-      c.onlyKeys(e, ['type', 'target', 'percent'], path);
+      c.onlyKeys(e, ['type', 'target', 'percent', 'highest'], path);
       c.int(e.percent, `${path}.percent`, -100, 100);
+      if (e.highest !== undefined) c.oneOf(e.highest, [true], `${path}.highest`);
       if (moments.some((m) => m !== 'assist')) c.error(path, 'heal-share solo vale en una asistencia');
       break;
     case 'raise-bonuses':
@@ -1507,6 +1514,17 @@ function checkMapProperty(c: Checker, e: unknown, path: string): void {
       c.id(e, 'status', path);
       c.int(e.times, `${path}.times`, 2, 9);
       break;
+    case 'lure':
+      c.onlyKeys(e, ['type', 'within'], path);
+      c.int(e.within, `${path}.within`, 1, 16);
+      break;
+    case 'immune':
+      c.onlyKeys(e, ['type', 'penalties', 'statuses', 'rowsColumns'], path);
+      c.list(e, 'statuses', path, (v) => typeof v === 'string' && ID_RE.test(v));
+      if ((e.statuses === undefined) === (e.penalties === undefined)) c.error(path, 'lleva statuses o penalties');
+      if (e.rowsColumns !== undefined) c.oneOf(e.rowsColumns, [1, 3, 5, 7], `${path}.rowsColumns`);
+      flags(['penalties']);
+      break;
     case 'guards-bonuses':
     case 'keeps-action':
       c.onlyKeys(e, ['type', 'within'], path);
@@ -1519,14 +1537,15 @@ function checkMapProperty(c: Checker, e: unknown, path: string): void {
       c.int(e.within, `${path}.within`, 0, 5);
       break;
     case 'style':
-      c.onlyKeys(e, ['type', 'name', 'from', 'to', 'fromTurn', 'rest', 'usesUp', 'yields', 'sharesUses', 'rowsColumns', 'still', 'alone', 'anyArmor', 'assist', 'restsIfGives'], path);
+      c.onlyKeys(e, ['type', 'name', 'from', 'to', 'fromTurn', 'rest', 'usesUp', 'yields', 'ownPath', 'sharesUses', 'rowsColumns', 'still', 'alone', 'anyArmor', 'assist', 'restsIfGives'], path);
       c.string(e, 'name', path);
       if (e.restsIfGives !== undefined && !(typeof e.rest === 'number' && e.rest > 0)) c.error(`${path}.restsIfGives`, 'va con rest');
       if ((e.from === undefined) !== (e.to === undefined)) c.error(path, 'from y to van juntos');
       ints(['from', 'to', 'fromTurn', 'sharesUses'], 1, 9);
       ints(['rest'], 0, 9);
       if (e.usesUp !== undefined) c.id(e, 'usesUp', path);
-      flags(['yields', 'still', 'alone', 'anyArmor', 'assist', 'restsIfGives']);
+      if (e.yields !== undefined) c.oneOf(e.yields, [true, 'skills'], `${path}.yields`);
+      flags(['ownPath', 'still', 'alone', 'anyArmor', 'assist', 'restsIfGives']);
       if (e.rowsColumns !== undefined) c.oneOf(e.rowsColumns, [1, 3, 5, 7], `${path}.rowsColumns`);
       break;
     case 'assist-range':
@@ -1597,7 +1616,8 @@ function checkEffectBlocks(c: Checker, blocks: unknown, path: string): void {
       block.then.forEach((e, j) => checkMapProperty(c, e, `${p}.then[${j}]`));
       return;
     }
-    c.onlyKeys(block, ['when', 'aura', 'if', 'limit', 'teamLimit', 'then'], p);
+    c.onlyKeys(block, ['when', 'aura', 'if', 'limit', 'teamLimit', 'afterStats', 'then'], p);
+    if (block.afterStats !== undefined && (block.afterStats !== true || block.when !== 'during-combat')) c.error(`${p}.afterStats`, 'solo true, y en during-combat');
     if (block.limit !== undefined) c.oneOf(block.limit, ['turn', 'rest', 'map', 'triangle'], `${p}.limit`);
     if (block.teamLimit !== undefined && (block.teamLimit !== true || block.limit === undefined || block.when !== 'during-combat')) c.error(`${p}.teamLimit`, 'solo true, con limit y en during-combat');
     if (block.aura !== undefined) checkAura(c, block.aura, `${p}.aura`);
@@ -1879,7 +1899,7 @@ export function validateSkills(
     }
     checkEffectBlocks(c, skill.effects, `${path}.effects`);
     if (skill.description !== undefined) c.string(skill, 'description', path);
-    for (const k of ['savior', 'refineSavior'] as const) if (skill[k] !== undefined) checkSavior(c, skill[k], `${path}.${k}`);
+    for (const k of ['savior', 'refineSavior'] as const) if (skill[k] !== undefined) checkSavior(c, skill[k], `${path}.${k}`, k === 'refineSavior');
     if (skill.targetAlly !== undefined) c.oneOf(skill.targetAlly, STAT_KEYS, `${path}.targetAlly`);
     if (skill.marks !== undefined) c.oneOf(skill.marks, ALLY_MARKS, `${path}.marks`);
     if (skill.specialCooldownChange !== undefined) {

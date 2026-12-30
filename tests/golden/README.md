@@ -173,11 +173,11 @@ los que defienden no han tenido su inicio de turno. En la secuencia de daño, de
 Combates y movimientos leídos en videos públicos, casi todos tráileres oficiales, con enlace y minuto y sin imágenes. `trailers.test.ts` monta cada escena y compara:
 
 - `blue` y `red`: héroe, casilla al empezar el turno y, si se movió, la del combate (`fila,columna`; fila 1, la de arriba).
-- `waits`: el equipo cuya fase no ha empezado. `changes`: lo que ya tenían de antes (HP, contador, bonus, estados, Great Talent) y lo que hacen los edificios.
-- `helped`: una asistencia de antes en el mismo turno, con su Canto y su botón armonizado. `spent`: efectos "una vez por mapa" que ya se gastaron.
+- `waits`: el equipo cuya fase no ha empezado; `enemyPhase`, las skills suyas que dicen "después del inicio de turno, en la fase enemiga" y sí actúan (Sun Sword). `changes`: lo que ya tenían de antes (HP, contador, bonus, estados, Great Talent) y lo que hacen los edificios.
+- `helped`: una asistencia de antes en el mismo turno, con su Canto y su botón armonizado. `spent`: efectos "una vez por mapa" que ya se gastaron. `broken`: casillas de hielo que ya rompieron otros.
 - `deduced`: stats de bendiciones o edificios, que no se ven; se deducen del HP y del pronóstico.
 - `seen`: solo lo que pinta el juego. `sequence`, `forecast` (daño por golpe), `planned`, `changes`, `hp`, `count`, `others`, `area`, `veins`, `talents`, `had` (todos los
-  estados de una unidad antes de atacar, como los enseña su ficha) y `start` (contadores al empezar el turno).
+  estados de una unidad antes de atacar, como los enseña su ficha), `start` (contadores al empezar el turno) y `begins` (bonus y penalizaciones al empezarlo).
 - `moves`: las casillas en azul de una unidad en un mapa de `maps`.
 
 Para añadir uno: leer los nombres, el HP y el arma de los que están en el mapa (los iconos: un arco y una bestia se confunden), y si los cambios de stats no cuadran, buscar el estado que falta por

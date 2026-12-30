@@ -60,6 +60,7 @@
     "moveType": "infantry",
     "releaseDate": "2026-07-17",
     "hasResplendent": false,
+    "aided": true,
     "origins": ["engage"],
     "baseStats": { "hp": 18, "atk": 10, "spd": 10, "def": 7, "res": 5 },
     "growthRates": { "hp": 50, "atk": 80, "spd": 90, "def": 85, "res": 60 }
@@ -539,6 +540,7 @@
     "moveType": "infantry",
     "releaseDate": "2026-11-06",
     "hasResplendent": false,
+    "aided": true,
     "origins": ["heroes"],
     "baseStats": { "hp": 17, "atk": 11, "spd": 10, "def": 8, "res": 10 },
     "growthRates": { "hp": 50, "atk": 80, "spd": 90, "def": 30, "res": 90 }
@@ -3553,6 +3555,7 @@
     "moveType": "infantry",
     "releaseDate": "2024-10-15",
     "hasResplendent": false,
+    "aided": true,
     "origins": ["heroes"],
     "baseStats": { "hp": 18, "atk": 12, "spd": 8, "def": 11, "res": 8 },
     "growthRates": { "hp": 50, "atk": 75, "spd": 90, "def": 60, "res": 50 }
@@ -3789,6 +3792,7 @@
     "moveType": "infantry",
     "releaseDate": "2026-09-08",
     "hasResplendent": false,
+    "vista": true,
     "origins": ["fortunes-weave"],
     "baseStats": { "hp": 19, "atk": 10, "spd": 11, "def": 10, "res": 9 },
     "growthRates": { "hp": 55, "atk": 85, "spd": 90, "def": 75, "res": 40 }
@@ -6766,6 +6770,7 @@
     "moveType": "cavalry",
     "releaseDate": "2026-10-16",
     "hasResplendent": false,
+    "vista": true,
     "origins": ["heroes"],
     "baseStats": { "hp": 18, "atk": 10, "spd": 10, "def": 9, "res": 4 },
     "growthRates": { "hp": 50, "atk": 85, "spd": 90, "def": 55, "res": 40 }
@@ -9770,6 +9775,7 @@
     "moveType": "infantry",
     "releaseDate": "2026-09-08",
     "hasResplendent": false,
+    "vista": true,
     "origins": ["fortunes-weave"],
     "baseStats": { "hp": 18, "atk": 10, "spd": 11, "def": 9, "res": 8 },
     "growthRates": { "hp": 50, "atk": 80, "spd": 90, "def": 65, "res": 55 }
@@ -10951,6 +10957,7 @@
     "moveType": "infantry",
     "releaseDate": "2026-01-06",
     "hasResplendent": false,
+    "aided": true,
     "origins": ["the-sacred-stones"],
     "baseStats": { "hp": 15, "atk": 10, "spd": 12, "def": 3, "res": 14 },
     "growthRates": { "hp": 45, "atk": 90, "spd": 75, "def": 30, "res": 80 }
@@ -14657,6 +14664,7 @@
     "moveType": "cavalry",
     "releaseDate": "2024-09-17",
     "hasResplendent": false,
+    "aided": true,
     "origins": ["heroes"],
     "baseStats": { "hp": 18, "atk": 12, "spd": 8, "def": 11, "res": 4 },
     "growthRates": { "hp": 50, "atk": 75, "spd": 90, "def": 60, "res": 40 }
@@ -18849,6 +18857,7 @@
     "moveType": "infantry",
     "releaseDate": "2025-02-17",
     "hasResplendent": false,
+    "aided": true,
     "origins": ["engage"],
     "baseStats": { "hp": 18, "atk": 11, "spd": 9, "def": 6, "res": 10 },
     "growthRates": { "hp": 50, "atk": 80, "spd": 90, "def": 50, "res": 50 }

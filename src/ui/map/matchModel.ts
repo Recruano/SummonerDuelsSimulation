@@ -96,8 +96,8 @@ export const undo = (run: MatchRun): MatchRun => ({ ...run, entries: run.entries
 
 // ── Guardar y cargar ─────────────────────────────────────────────────────
 
-/** Sube cuando los mismos pasos dan otra partida: 2 = lo que hacen las skills en el mapa sale solo; 3 = también las Captain Skills, todos los botones y el hielo; 4 = todas las skills, y los descansos cuentan el turno en que se usan; 5 = nadie se mueve después del combate si uno cayó, y "una vez por turno" en cualquier combate; 6 = un Entwined sin S+ no da nada a 3 casillas o más; 7 = Styles de asistencia, Leap y lo que faltaba de otras 6 skills; 8 = filas de Divine Vein en diagonal, y lo que faltaba de Holy-Knight Glow y Blazing Lion; 9 = esas filas van en esquina en todo ataque que no sea recto, y lo que faltaba de las 10 últimas skills; 10 = correcciones vistas en el juego (redondeo por efecto, "primer ataque", Potent Follow, tope de 99, acabar el turno…); 11 = lo que corrigió el repaso contra la wiki (Grand Strategy, Goddess of Fate, Share Spoils, False Start, En Garde, el área…); 14 = Great Talent compara con las penalizaciones de quien asiste, 14 skills sin lo que ya hace el estado que dan, y asistencias que llegan a 2 o 3 casillas; 15 = Divine Veins distintas puestas a la vez se anulan también en el mismo equipo, y "su ataque puede activar su Special" cuenta los de área; 16 = lo que corrigió el repaso de las skills más raras (Queensblade, Fell Surge, Isaach's Brand, Kia Staff, Gautier Stone…); 17 = Galeforce, Njörun's Zeal y Requiem Dance dan la otra acción cuando toca, y el aliado objetivo de Closing Florets; 18 = lo que un Special reparte entre los aliados llega aunque caiga quien lo lleva; 19 = "antes de la batalla" no cuenta los stats de los legendarios (Patience, Resonance), Goddess of Fate, Diva-Pair Parasol y lo que devuelve Reflex a quien sobrevive con 1 HP. */
-const MATCH_RULES = 19;
+/** Sube cuando los mismos pasos dan otra partida: 2 = lo que hacen las skills en el mapa sale solo; 3 = también las Captain Skills, todos los botones y el hielo; 4 = todas las skills, y los descansos cuentan el turno en que se usan; 5 = nadie se mueve después del combate si uno cayó, y "una vez por turno" en cualquier combate; 6 = un Entwined sin S+ no da nada a 3 casillas o más; 7 = Styles de asistencia, Leap y lo que faltaba de otras 6 skills; 8 = filas de Divine Vein en diagonal, y lo que faltaba de Holy-Knight Glow y Blazing Lion; 9 = esas filas van en esquina en todo ataque que no sea recto, y lo que faltaba de las 10 últimas skills; 10 = correcciones vistas en el juego (redondeo por efecto, "primer ataque", Potent Follow, tope de 99, acabar el turno…); 11 = lo que corrigió el repaso contra la wiki (Grand Strategy, Goddess of Fate, Share Spoils, False Start, En Garde, el área…); 14 = Great Talent compara con las penalizaciones de quien asiste, 14 skills sin lo que ya hace el estado que dan, y asistencias que llegan a 2 o 3 casillas; 15 = Divine Veins distintas puestas a la vez se anulan también en el mismo equipo, y "su ataque puede activar su Special" cuenta los de área; 16 = lo que corrigió el repaso de las skills más raras (Queensblade, Fell Surge, Isaach's Brand, Kia Staff, Gautier Stone…); 17 = Galeforce, Njörun's Zeal y Requiem Dance dan la otra acción cuando toca, y el aliado objetivo de Closing Florets; 18 = lo que un Special reparte entre los aliados llega aunque caiga quien lo lleva; 19 = "antes de la batalla" no cuenta los stats de los legendarios (Patience, Resonance), Goddess of Fate, Diva-Pair Parasol y lo que devuelve Reflex a quien sobrevive con 1 HP; 20 = el segundo repaso contra la wiki y un tráiler (Inevitable Death teletransporta, la "otra acción" que no sale no se gasta, dagas y bastones de quien cae, Styles, inmunidades, lo que devuelve Reflex a quien ataca dos veces…). */
+const MATCH_RULES = 20;
 
 export interface SavedMatch {
   readonly rules: number;
@@ -161,10 +161,10 @@ export function reachOf(match: Match, state: MatchState, id: string, style: bool
   return { from: known?.from ?? range, to: known?.to ?? range, ...(known?.rowsColumns && { rowsColumns: known.rowsColumns }) };
 }
 
-/** Desde qué casilla atacar a ese rival: la elegida si llega; si no, la más cercana a la suya. */
+/** Desde qué casilla atacar a ese rival: la elegida si llega a ella y desde ella; si no, la más cercana a la suya. */
 export function squareToAttack(from: Square, squares: ReadonlySet<Square>, target: Square, reach: Reach, chosen: Square | null): Square | null {
   const inRange = (s: Square) => inReach(s, target, reach);
-  if (chosen && inRange(chosen)) return chosen;
+  if (chosen && squares.has(chosen) && inRange(chosen)) return chosen;
   return [...squares].filter(inRange).sort((a, b) => distance(from, a) - distance(from, b))[0] ?? null;
 }
 
@@ -306,6 +306,24 @@ export type Preview =
       readonly next: readonly string[];
     };
 
+/**
+ * El combate sin las penalizaciones que no llegaron a quedarse: quien las recibe es inmune, o iban con una "otra acción"
+ * que al final dio otra skill (la Gravity de Scrolls of Time).
+ */
+function withArrived(event: CombatEvent, state: MatchState): CombatEvent {
+  const side = (who: 'attacker' | 'defender') => {
+    const u = matchUnit(state, event[who]);
+    const result = event.battle[who];
+    return {
+      ...result,
+      afterCombat: result.afterCombat.filter((p) =>
+        p.type === 'inflict-status' ? p.status === undefined || u.statuses.includes(p.status) : p.type !== 'stat-penalty' || Object.keys(p.stats ?? {}).some((k) => (u.penalties as Readonly<Record<string, number>>)[k]! > 0),
+      ),
+    };
+  };
+  return { ...event, battle: { ...event.battle, attacker: side('attacker'), defender: side('defender') } };
+}
+
 /** Da el paso sobre una copia: el pronóstico dice exactamente lo que después pasa. */
 export function forecast(run: MatchRun, step: Extract<MatchStep, { type: 'attack' | 'cadenza' }>): Preview {
   try {
@@ -315,7 +333,7 @@ export function forecast(run: MatchRun, step: Extract<MatchStep, { type: 'attack
       const [unit, by] = [snare.unit, snare.by].map((id) => matchHero(run.match, id).unit.name);
       return { ok: false, snared: true, error: t(`${by} has Foresight Snare: there will be no combat, ${unit} loses its action and is left with Isolation and Counterattacks Disrupted`, `${by} tiene Foresight Snare: no habrá combate, ${unit} pierde su acción y se queda con Isolation y Counterattacks Disrupted`) };
     }
-    const event = events.find((e): e is CombatEvent => e.type === 'combat')!;
+    const event = withArrived(events.find((e): e is CombatEvent => e.type === 'combat')!, state);
     const moves = events.filter((e): e is Extract<MatchEvent, { type: 'moved' }> => e.type === 'moved' && e.cause === 'after-combat');
     return { ok: true, outcome: outcomeOf(run, event), event, moves, next: nextNotes(run.match, state, events, event.attacker) };
   } catch (e) {
@@ -574,6 +592,6 @@ export function eventLine(run: MatchRun, event: MatchEvent, ctx: MatchContext): 
   }
 }
 
-/** Casillas a las que puede ir la unidad en este momento. */
-export const reachable = (run: MatchRun, id: string, free: boolean): ReadonlySet<Square> =>
-  free ? standSquares(run.match, stateOf(run), id) : matchMoves(run.match, stateOf(run), id);
+/** Casillas a las que puede ir la unidad en este momento; `style`: para atacar con su Style. */
+export const reachable = (run: MatchRun, id: string, free: boolean, style = false): ReadonlySet<Square> =>
+  free ? standSquares(run.match, stateOf(run), id) : matchMoves(run.match, stateOf(run), id, { style });

@@ -137,7 +137,11 @@ ficha, solo da bonus en combate (combate.md §10).
 ## 6b. Vignettes, Aide's Essence y anillos de Engage
 - **Vignettes**: +2 a todos los stats cada una, hasta dos por héroe
   (`vignettes`).
-- **Aide's Essence**: +1 a todos los stats (`aidesEssence`).
+- **Aide's Essence**: +1 a todos los stats (`aidesEssence`). Los **Aided Heroes** (`aided` en `units.json`: Alear: And Sommie!, Anna: Covert
+  Command, Dagr: Sunny Bloom, Lute: Limitless Curiosity, Reginn: Dvergr Heir y Yunaka: Hidden Mask) lo traen de serie y no suman otro (página
+  "Aided Heroes"; visto en el tráiler oficial "Mythic Fimbulvetr & Chosen Líf"). Los **Vista Heroes** (`vista`: Dietrich: Alluring Killer, Gullveig: Seer
+  Reborn y Leda: Rose of Caelus) traen de serie la primera **Vignette**: +2 a todo, y +4 si se les pone otra (categoría "Vista Heroes"). Visto en el juego: la Gullveig
+  neutral del tráiler oficial de Dimitri y Edelgard tiene 42 HP, Atk 63 con su arma, Spd 51, Def 35 y Res 23, y los de Dietrich y Leda llevan el mismo +2.
 - **Anillo de Engage** (`engageMerges`, 0 a 10): los merges del **Emblem Hero**
   dan stats a quien lleva su anillo, uno por merge y en el mismo orden que las
   flores (HP y luego los demás de mayor a menor): +1 a todo con +5 y +2 a

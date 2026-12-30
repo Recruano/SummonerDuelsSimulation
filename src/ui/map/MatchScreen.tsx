@@ -154,7 +154,7 @@ export function MatchScreen({ ctx, run, lost, onChange, onLeave }: Props) {
 
   /** Con algunos Styles ataca sin moverse. */
   const still = pick !== null && canMove && pick.style && styleOf(match, state, pick.unit)?.style.still;
-  const squares = !pick ? NO_SQUARES : still ? new Set([from!]) : open ? (open.byHand && open.canto === null ? standSquares(match, state, pick.unit) : cantoMoves(match, state)) : reachable(run, pick.unit, pick.free && canMove);
+  const squares = !pick ? NO_SQUARES : still ? new Set([from!]) : open ? (open.byHand && open.canto === null ? standSquares(match, state, pick.unit) : cantoMoves(match, state)) : reachable(run, pick.unit, pick.free && canMove, pick.style);
   const allies = new Set(units.filter((u) => u.side === hero?.side).map((u) => u.square));
   const attack = !pick || !hero?.hasWeapon
     ? NO_SQUARES

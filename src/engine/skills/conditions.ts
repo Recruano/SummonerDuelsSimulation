@@ -211,7 +211,7 @@ export function evaluateCondition(cond: SkillCondition, ctx: ConditionContext): 
       return hasEffectOfKind(view, cond.kind);
     }
     case 'compare': {
-      const seen = comparesUnits(cond.left, cond.right) ? { ...ctx, comparing: true } : ctx;
+      const seen = !cond.noPhantom && comparesUnits(cond.left, cond.right) ? { ...ctx, comparing: true } : ctx;
       return compare(evaluateAmount(cond.left, seen), cond.op, evaluateAmount(cond.right, seen));
     }
     case 'all':

@@ -219,7 +219,18 @@ el juego). Los pasos son:
 - **False Start** calla lo de "al empezar el turno", pero no lo de "al empezar la fase", ni la
   transformación, ni la recarga de los botones. Si le llega **en ese mismo momento**, solo frena su daño, su
   curación y sus Divine Veins. Si se lo quitan entonces (Odd Recovery), después actúan su daño y su
-  curación, y nada más (página "False Start").
+  curación, y nada más (página "False Start"). **Tampoco frena lo que acaba una acción después de los efectos de inicio de turno**
+  (Future-Sighted y parecidas, con lo que va en su mismo bloque, y el estado que se la acaba a quien lo tiene): lo dice la plantilla "EndAction".
+  `TODO(verificar)`: si frena lo demás de ese momento (Divine Strength, Sun Sword…); aquí sí.
+- **El estado "después de los efectos de inicio de turno, acaba su acción"** (los dos Lyon, Alvíg, Salem) dura hasta su próxima acción: se gasta
+  con la que le quita, así que cuesta un turno y no más. `TODO(verificar)`: si se le van a la vez las demás penalizaciones, como al
+  actuar; aquí siguen.
+- **Inmunidades**: a quien lleva Dew Dragonstone refinada no le llega nunca ningún efecto Penalty, tampoco de stats; con Guardian's Talon,
+  ni la unidad ni sus aliados en 3 filas o 3 columnas pueden recibir Feud (texto oficial de las dos). Vale al empezar el turno, con
+  asistencias y botones, y después del combate.
+- **Tactic** ("si en el equipo hay 2 o menos de ese movimiento") cuenta solo a los que siguen en el tablero: al caer uno puede empezar a
+  cumplirse (plantilla "Tactic Passive notes").
+- **Thief**: si dos rivales empatan a efectos Bonus, roba al que tiene uno de más arriba en la lista del juego; con los mismos, a los dos (sus notas).
 - **El daño y la curación van después de los estados** al empezar el turno y con los botones: Odd Recovery cura a
   quien le quita Deep Wounds. Con una asistencia (Restore+), no (página "Deep Wounds"). `TODO(verificar)`: que cuenten
   también Deep Wounds y En Garde si llegan en ese momento.
@@ -264,7 +275,8 @@ el juego). Los pasos son:
   donde estaba ese aliado al combatir o asistir. `TODO(verificar)`: que valga también con Cadenza.
 - **Después de la acción de un aliado** (Philanderer): al terminar del todo la acción de otro, con Canto incluido y lo que venga
   después. `TODO(verificar)`: que "a 3 casillas o menos" se mida donde acabó, y que cuente también si ese aliado puede volver a actuar.
-- **Se cambian los HP** (Reciprocal Aid): cada uno, sin pasar de su máximo.
+- **Se cambian los HP** (Reciprocal Aid): cada uno, sin pasar de su máximo. Con Deep Wounds no sube, y el otro baja igual (plantilla de la
+  skill). `TODO(verificar)`: Sacrifice y Maiden's Solace con Deep Wounds en el aliado; aquí quien asiste no pierde HP.
 - **Rehabilitate** cura 7 + (HP máximos del aliado − 2 × sus HP actuales), y nunca menos de 7. **Rehabilitate+**, el
   50 % del Atk − 10 (mínimo 7) más esa misma resta si sale positiva (páginas "Rehabilitate" y "Rehabilitate+",
   2026-12-23).
@@ -292,6 +304,8 @@ el juego). Los pasos son:
 - **"Una vez por turno" y las dos opciones de un texto**: cada efecto lleva su cuenta. Philanderer da "otra acción" por dos sitios
   (tras su Canto y tras la acción de un aliado con Bonded), y se cuentan aparte.
 - **Dos veces por turno**: Share Spoils+, si alguien del equipo lleva Fight and Flight.
+- **Curaciones que no se suman**: dos Live to Serve (en B y en el sello) valen lo que la mayor; con Martyr sí se suman (página "Skill
+  interaction"). Heavenly Light no cura a la unidad ni al aliado que curó (sus notas).
 - **Sin otra acción, tampoco lo que va con ella**: si a una skill ya no le quedan usos, no reactiva Canto ni da lo demás de ese mismo
   efecto. Perform no tiene límite por turno: se quita al usarlo y, si se lo vuelven a dar, vale otra vez (página "Perform").
 
@@ -304,8 +318,9 @@ el juego). Los pasos son:
 
 ### Robar los Bonus (Essence Drain)
 - Después de un combate que inicia la unidad, el rival y los que estén a 2 casillas de él pierden sus
-  efectos Bonus, y los reciben la unidad y sus aliados con Essence Drain. Los bonus que Panic tiene invertidos no
-  se dan.
+  efectos Bonus, y los reciben la unidad y sus aliados con Essence Drain. Los bonus que Panic tiene invertidos ni se quitan
+  ni se dan (plantillas "Bonus effect removal" y "CopyBonus"); con Null Panic no están invertidos, así que sí. Lo mismo vale para todo lo que
+  quita, copia o convierte bonus.
 - Si el rival tiene **Dosage** o **Drain Cancel**, no se roba nada y la unidad pierde los suyos.
 
 ## 9. Lo que cambia el movimiento
@@ -316,14 +331,20 @@ el juego). Los pasos son:
 - **Bulwark**: se puede entrar en sus casillas, pero no seguir. Cuentan las que están a tantas de
   distancia como **el alcance de quien se mueve**: a Chrom (alcance 2) lo para a 2 casillas; a Sigurd y
   Dimitri (alcance 1), a 1. Visto en el juego. Las skills que solo frenan en
-  las casillas de al lado (Obstruct) usan la misma pieza.
+  las casillas de al lado (Obstruct) usan la misma pieza. **Con un Style de alcance 2 o 3**, Bulwark frena a esa distancia y Obstruct sigue
+  frenando solo al lado: lo dice el texto de cada Style (menos los de Wind Sword y Echo, que no lo mencionan).
 - **Teletransportes**: junto a un aliado (Air Orders, Wings of Mercy), junto a quien guía a los demás
   (Time's Gate) o en línea recta (Charge). Llegan aunque haya rivales en medio.
   - **Warp Bubble** los impide a 4 casillas o menos. Las Divine Veins Green y Vert, en sus casillas.
   - **Pass** se salta lo que frena el paso y lo que impide teletransportarse; True Charge, también.
   - El juego pinta en celeste las casillas a las que solo se llega así.
+  - **Charge** se para en agua y montañas, salvo con Leap, y ante los rivales, salvo con Pass (plantillas de Charge y True Charge).
 - **Emblem Celica**: por cada rival a 5 casillas o menos, puede ir a la casilla más cercana desde la que lo
-  alcanza. `TODO(verificar)`: si está ocupada, aquí no se busca otra más lejos.
+  alcanza. Si está ocupada no se busca otra más lejos, como con Inevitable Death.
+- **Inevitable Death** (`lure`): los rivales a 5 casillas o menos de quien lo sufre pueden ir a la casilla más cercana a ellos desde la que lo
+  alcanzan, sin que nada lo frene. **Visto en el juego** (tráiler oficial "Mythic Fimbulvetr & Chosen Líf", 1:47, 2:35, 3:02 y 3:20;
+  `trailers.json`, "lif-warp"): las casillas en azul son las mismas que da el motor. A 3:02 se ve además que, si las más cercanas
+  están ocupadas, no se ofrece otra más lejos.
 - **Junto a cada rival** (`approach`): igual que Emblem Celica; hay skills que solo miran a los rivales que ya combatieron en el
   turno. **Junto al terreno** (`warp-terrain`): a una casilla con un aliado, una Divine Vein o que frene, o cerca de
   ella. `TODO(verificar)`: que "frena" sea bosque y trinchera, también para quien vuela.
@@ -339,7 +360,7 @@ el juego). Los pasos son:
 ### Canto
 - Se activa después de atacar, asistir o romper un muro, no por solo moverse. **Una vez por turno**, y
   si hay varios vale **el que da más casillas**.
-- "Rem." = las casillas que no gastó; "Dist." = las que se movió. Con Gravity valen 1, y con Stall también si la unidad tenía Movilidad +1.
+- "Rem." = las casillas que no gastó, contando el rodeo que obligue a dar Bulwark; "Dist." = las que se movió. Con Gravity valen 1, y con Stall también si la unidad tenía Movilidad +1.
 - **Sin moverse antes** (confirmado jugando): el de casillas fijas y el "Rem." sirven igual, con el tope que diga la skill. El
   "Dist." sin "+1" se queda en 0, y **la acción acaba ahí**. Lo mismo pasa con Canto Control a alcance 2 o si no hay a dónde
   teletransportarse.
@@ -359,11 +380,15 @@ el juego). Los pasos son:
 ### Otra acción
 - La unidad vuelve a poder actuar, pero gasta otra de las 6 del equipo y primero juega el rival.
 - **Emblem Edelgard** anula las demás skills que dan otra acción a quien lleva el anillo; no los estados
-  (Perform) ni lo que le den otros.
+  (Perform) ni lo que le den otros, ni las que llegan por haber usado una asistencia (Dragon's Twirl, Blue Lion Reign; plantilla
+  "Galeforce notes"). Con la acción que anula se va también lo que hiciera a la vez.
 - Si se activan varias a la vez **solo cuenta una**, en este orden (plantilla "Galeforce notes"): Cadenza → Style → Share Spoils →
   Share Spoils+ → las que tienen prioridad → las de skills → la del Special (Galeforce) → las de "después
-  de Canto" (Light Eternal, Perform). Las que no se usaron siguen disponibles, salvo las que dicen que
-  se gastan igual.
+  de Canto" (Light Eternal), y al final Perform. Las que no se usaron siguen disponibles, salvo las que dicen que
+  se gastan igual. **A la que no sale tampoco le cuenta lo que hace a la vez** (Gravity, Isolation) ni gasta su "una vez por turno" o su descanso:
+  "se tratan como si no se hubieran activado" (texto de Future and Past). Así Gullveig: Hidden in Time puede actuar tres veces en un turno, nadie pierde Perform si
+  la acción la dio otra skill, y Glaðsbók y sus parecidas guardan su vez si el aliado ya tenía la suya.
+- **Lone Wolf** y las que son como ella, "sin combatir", van antes que Canto (su texto). Solo se nota al romper un muro: Canto queda para la acción siguiente.
 - **Specials que actúan después del combate** (Galeforce, Galeforce Mist, los dos Njörun's Zeal y Requiem Dance; plantilla "Galeforce notes",
   leída el 2026-12-27). Se activan si, después de un combate que inició la unidad, su contador está a 0, contando ya lo que lo cambia tras el combate
   (Prof's Guidance, Pulse Smog…). **El contador solo vuelve al máximo si la acción la da el Special**: si la da antes otra skill, o ya se usó en ese turno,
@@ -392,7 +417,8 @@ el juego). Los pasos son:
 
 ### Styles
 - Se elige al atacar. Cada uno dice a qué distancia ataca, desde qué turno sirve y cuántos turnos
-  descansa. Sin movimientos de después del combate. El Special de área solo lo impiden los que atacan de lejos sin moverse
+  descansa. Sin movimientos de después del combate **si el Style cambia el alcance**: los que no lo cambian (Truth Seeker, Isaach's Brand,
+  Lionheart Axe, Godly Devices, Godly Infusions, Masterful Aura, Oath Dagger y Light Eternal) no lo dicen en su texto. El Special de área solo lo impiden los que atacan de lejos sin moverse
   (`combate.md` §8).
 - **Emblem Lyn**: solo con alcance 2 y desde el turno 2; a 5 casillas o menos, en sus 3 filas o 3 columnas, sin
   moverse antes, y descansa 2 turnos (el del uso cuenta: del 2 al 4). A su Canto (Rem.) no le queda movimiento; los demás Canto no cambian (visto en el juego
@@ -405,6 +431,8 @@ el juego). Los pasos son:
     unidad no recupera su propia acción con Improviso; en la acción en que lo usa, sí.
 - **Alcance 2** (estado): lo usan los de alcance 1, no sirve contra quien está al lado ni si la unidad
   tiene otro Style, y se pierde al usarlo.
+- **Dos Styles a la vez**: no se puede usar ninguno, salvo que uno ceda. El de un arma Arcane (Dessert, Lantern, Nin-Axe y Silverhail) cede ante el
+  de otra de sus skills, pero no ante un estado (texto oficial de las cuatro).
 
 ## 11. Asistencias y botones
 
@@ -415,6 +443,9 @@ el juego). Los pasos son:
 - **Sing, Dance y parecidas**: solo sobre un aliado que ya actuó y que no lleve otra igual. El anillo de
   Byleth cuenta como llevarla. **Sobre quien aún puede actuar no sale ni la opción**, salvo en las que dicen qué le
   hacen: Yours to Climb e Improviso le dan Perform (confirmado jugando).
+- **Harsh Command y Harsh Command+** no se pueden usar sobre un aliado sin nada que quitar; los bonus que Panic tiene invertidos no cuentan (página
+  "Harsh Command"). `TODO(verificar)`: si la regla es de todas las asistencias (un Rally que no sube nada, curar a quien está al máximo); aquí esas
+  sí se pueden usar.
 - **Conquering Fate** es un Reposition que además intercambia los efectos Bonus de los dos, también los de
   stats que Panic no tenga invertidos.
 - **Bastones**: curar baja 1 el contador del Special. Si estaba listo y es de los que actúan al curar (Balm),

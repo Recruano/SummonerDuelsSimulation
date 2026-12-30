@@ -13,7 +13,7 @@ const originId = (game) => toId(game.replace(/^Fire Emblem( Echoes)?:? /, '').re
 const LEGENDARY = ['fire', 'water', 'earth', 'wind'];
 const MYTHIC = ['light', 'dark', 'astra', 'anima'];
 
-/** Última columna: "fire 3 0 3 0 0" (legendario), "anima" (mítico) o "-". */
+/** Penúltima columna: "fire 3 0 3 0 0" (legendario), "anima" (mítico) o "-". */
 function blessing(text, page) {
   if (text === '-') return {};
   const [element, ...boosts] = text.split(' ');
@@ -29,7 +29,7 @@ const rows = readCapture(process.argv[2]).map((line) => line.split('|'));
 const units = [];
 const level40 = {};
 const ids = new Set();
-for (const [page, weapon, move, release, resplendent, base, growth, l40, flowerStep, duo, dancer, games, element] of rows) {
+for (const [page, weapon, move, release, resplendent, base, growth, l40, flowerStep, duo, dancer, games, element, aided, vista] of rows) {
   const cut = page.indexOf(': ');
   if (cut < 0) throw new Error(`Página sin título: ${page}`);
   const id = toId(page);
@@ -38,6 +38,8 @@ for (const [page, weapon, move, release, resplendent, base, growth, l40, flowerS
   if (!MOVES[move]) throw new Error(`Movimiento desconocido en ${page}: ${move}`);
   if (!['duo', 'harmonized', '-'].includes(duo)) throw new Error(`Falta la columna Duo/Harmonized de ${page}`);
   if (!['0', '1'].includes(dancer)) throw new Error(`Falta la columna de Sing o Dance de ${page}`);
+  if (!['0', '1'].includes(aided)) throw new Error(`Falta la columna Aided de ${page}`);
+  if (!['0', '1'].includes(vista)) throw new Error(`Falta la columna Vista de ${page}`);
   if (!games || !element) throw new Error(`Faltan los juegos de origen o la columna de legendarios de ${page}`);
   if (l40 === '-' || flowerStep === '-') throw new Error(`Falta la tabla de nivel 40 de ${page}`);
   units.push({
@@ -51,6 +53,8 @@ for (const [page, weapon, move, release, resplendent, base, growth, l40, flowerS
     hasResplendent: resplendent === '1',
     ...(duo === '-' ? {} : { duo }),
     ...(dancer === '1' ? { dancer: true } : {}),
+    ...(aided === '1' ? { aided: true } : {}),
+    ...(vista === '1' ? { vista: true } : {}),
     origins: games.split(';').map(originId),
     ...blessing(element, page),
     baseStats: base.split(' ').map(Number),
@@ -66,7 +70,7 @@ const json =
     .map((u) =>
       [
         '  {',
-        ...['id', 'name', 'title', 'wikiPage', 'weaponType', 'moveType', 'releaseDate', 'hasResplendent', 'duo', 'dancer', 'origins', 'legendary', 'mythic'].filter((k) => k in u).map(
+        ...['id', 'name', 'title', 'wikiPage', 'weaponType', 'moveType', 'releaseDate', 'hasResplendent', 'duo', 'dancer', 'aided', 'vista', 'origins', 'legendary', 'mythic'].filter((k) => k in u).map(
           (k) => `    "${k}": ${JSON.stringify(u[k])},`,
         ),
         `    "baseStats": ${statsLine(u.baseStats)},`,

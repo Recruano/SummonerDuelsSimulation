@@ -281,8 +281,9 @@ export function heroStats(unit: UnitData, build: UnitBuild): Stats {
     // TODO(verificar): que con "Lv.40, No Support" se quede, como el del anillo.
     chosenBonus(unit, traits, build.chosenMerges ?? 0),
     build.resplendent ? RESPLENDENT_BONUS : ZERO_STATS,
-    allStats(VIGNETTE_BONUS.hp * (build.vignettes ?? 0)),
-    build.aidesEssence ? AIDES_ESSENCE_BONUS : ZERO_STATS,
+    // Un Vista Hero trae ya la primera, y un Aided Hero, su Aide's Essence (stats.md §6b).
+    allStats(VIGNETTE_BONUS.hp * Math.max(build.vignettes ?? 0, unit.vista ? 1 : 0)),
+    build.aidesEssence || unit.aided ? AIDES_ESSENCE_BONUS : ZERO_STATS,
     summonerSupportBonus(build.noSupport ? 'none' : build.summonerSupport),
     build.blessingBonus ?? ZERO_STATS,
     build.pairUp ?? ZERO_STATS,

@@ -65,6 +65,10 @@ stats, no hace falta nada.
   - `on-map` y `always`: fuera del combate (ver "Efectos de mapa").
 - `if`: condición opcional. Sin `if`, el bloque siempre se activa.
 - `then`: efectos que se aplican **todos** si se cumple la condición.
+- `afterStats`: el bloque se mira después de todos los demás que dan o quitan stats. Solo Guardian's Bow sin refinar ("if unit's Spd > foe's
+  Spd at start of combat or during combat"): sus notas en la wiki citan un aviso oficial con un ejemplo (dos Igrene, una con +1 de Spd).
+- En una condición `compare`, `noPhantom`: aunque compare a las dos unidades, no cuentan los stats "fantasma". Lo dice el texto de Wyvern Rift,
+  Pegasus Rift, Silver Maiden, Airborne Spear refinada, Blue Lion Reign, Blue-Sky Wyvern y Pegasus Skies.
 
 "Unidad" es quien lleva la skill; "rival", su oponente en ese combate.
 
@@ -83,7 +87,7 @@ stats, no hace falta nada.
 | `special-accelerated` | `who?` | su cooldown máximo es menor que el base del Special (lo acelera el arma u otra skill) |
 | `attacks-twice` | `who?` | la unidad (o el rival) ataca dos veces en este combate |
 | `special-triggered` | `who?` | su Special se activó en este combate (solo en bloques `after-combat`) |
-| `attacked` | `who?` | dio algún golpe en este combate: "si la unidad atacó" (solo en bloques `after-combat`) |
+| `attacked` | `who?` | dio algún golpe en este combate: "si la unidad atacó" (solo en bloques `after-combat`). El bloque actúa aunque la unidad caiga, salvo que pida además quién inició |
 | `survived` | `who?` | sobrevivió con 1 HP por un efecto que no es un Special (solo en `after-combat`) |
 | `hp-after-combat` | `op`, `percent`, `who?` | sus HP después del combate, en % de los máximos: "después del combate, si tiene 90 % de HP o menos" (solo en `after-combat`). Cuentan ya el daño y la curación de después del combate (`combate.md` §9) |
 | `has-special` | `ids`, `who?` | lleva uno de esos Specials (Deliverer's Brand) |
@@ -309,7 +313,7 @@ Van en la misma lista `effects`; `runBattle` no los mira. Los tipos, en
 | `across` | pasa a los aliados de al lado al otro lado, todos a la vez |
 | `renew-uses` | reactiva los límites gastados de su arma o su Special, o su Style |
 | `shift-zone`, `fewer-actions` | mueve la zona de captura; quita acciones al rival |
-| `heal-share`, `swap-hp` | (asistencia) cura un % de lo que cura el otro; los dos se cambian los HP |
+| `heal-share`, `swap-hp` | (asistencia) cura un % de lo que cura el otro (con `highest`, no se suma con otras así); los dos se cambian los HP |
 | `raise-bonuses`, `bonuses-to-penalties` | sube los bonus de stats que ya tenga; los vuelve penalizaciones |
 | `penalize-highest` | penalización en su stat más alto, o en los N más altos (el Atk cuenta 15 menos) |
 | `break-ice`, `clear-vein` | quita el hielo del rival en unas filas o columnas; quita la Divine Vein propia donde está |

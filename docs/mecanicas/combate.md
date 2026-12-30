@@ -239,12 +239,18 @@ y `tests/engine/cruce-dano-extra.test.ts`.
   daño extra al siguiente golpe de la unidad, y solo a ese.
   `TODO(verificar)`: con varios efectos de este tipo, el motor toma el mayor
   ("only highest value applied" en sus descripciones).
+  **Contra quien ataca dos veces vuelve lo de un solo golpe**, no la suma. Visto en el juego (2026-12-29, tráiler oficial "Mythic Fimbulvetr & Chosen Líf"):
+  dos golpes de 85 reducidos a 0 y el siguiente ataque de Fimbulvetr hace 109; con la suma haría 160. La wiki
+  dice "se acumula" (plantilla "DamageBoostFromDamageReduction") y el juego la desmiente. `TODO(verificar)`: si los dos golpes son
+  distintos, cuál vuelve; el motor toma el mayor. Entre el ataque y el doble del rival sí se suma, en las que cuentan todo el combate (Western
+  Axe: "total damage reduced during combat"; nadie lo ha medido). Lo que devuelve un Special defensivo (Ice Mirror) se suma si se activa dos veces
+  antes del siguiente ataque; si además hay una skill que devuelve, cuenta el mayor de los dos totales.
   Lo que evita **sobrevivir con 1 HP** o Miracle también cuenta como reducido: vuelve el golpe menos los HP que se
   pierden de verdad. Visto en el juego: 119 contra 40 HP quita 39 y vuelven 80. La plantilla de la wiki
   ("DamageBoostFromDamageReduction") dice "todo menos 1", 118.
 - **"El siguiente ataque hace + un X % del daño del rival antes de reducciones"** (los Briar Save, Brash
-  Assault 4, Counter Roar 3): cuenta solo el **primer ataque** del rival, que con "ataca dos veces" son los dos
-  golpes sumados si el texto lo aclara. Los golpes del doble no cuentan (visto en el juego).
+  Assault 4, Counter Roar 3): cuenta solo el **primer ataque** del rival. Los golpes del doble no cuentan: visto en
+  el juego (también en el tráiler oficial de Edelgard: Beyond Bounds, contra Celica: With Grace). Las seis Briar Save llevan el mismo texto. Con "ataca dos veces", uno de los dos golpes si el texto lo aclara, como con Reflex.
 - **Stats "fantasma"** (Close Call 4: "trata su Spd como si tuviera +7"):
   solo cuentan al comparar con otra unidad (condiciones y diferencias de stats),
   no en el daño. Comprobado con arcticsilverfox (la reducción se activa solo
@@ -694,7 +700,9 @@ Special en `data/skills/specials.json`) se escriben así:
 - Es **daño fuera de combate**: nunca deja a una unidad en 0 HP (como mucho,
   en 1). Confirmado en las páginas "Fury" y "Poison Strike" de la wiki.
 - Solo actúan las skills de una unidad que **sobrevive** al combate. Las partidas reales lo confirman para lo que se deja al rival y
-  a los que tiene cerca (Smoke, Seal). **La excepción es lo que un Special reparte entre los aliados** "si se activó"
+  a los que tiene cerca (Smoke, Seal). **Primera excepción: "si la unidad atacó"** (dagas, bastones, Speedtaker, Essence Drain): no
+  pide sobrevivir (página "If unit attacked" y plantilla IfUnitAttacked; la nota de Poison Strike lo confirma con Deathly Dagger refinada), salvo
+  que el texto pida además haber iniciado el combate (plantilla IfUnitInitiates). Si pide "iniciar o tener un aliado cerca", a quien cae solo le vale el aliado. **La segunda es lo que un Special reparte entre los aliados** "si se activó"
   (`evenIfDefeated`): lo dicen los textos de Fire Emblem, Hero's Blood, Shining Emblem, Chivalric Aura, Holy Knight Aura y II, Gifted Magic II, Sacred Wind y
   Righteous Wind, y se ve en el juego con Ascendant King, que no lo dice: Alfonse cae y sus cuatro aliados reciben Great Talent +4
   (`trailers.json`, "edelgard-alfonse"). Por la misma regla, también True Bane, Makings of a King, Crusader's Heir y Holy Knight Glow.
@@ -717,7 +725,8 @@ Special en `data/skills/specials.json`) se escriben así:
   el daño de después del combate (página "Skill interaction").
 - **Specials que reducen "una vez por combate"** (Flame Wall): con un Twin Save (los 8 de la ranura C, For the True King y Loyalist Axe
   refinada) pueden actuar dos veces. Un Special defensivo normal, como Pavise, no se duplica con ellas; con Shield Fighter y
-  Hardy Fighter, sí (plantilla "Twin Special DR"). `TODO(verificar)`: que con esas dos se repita también lo demás que hace el Special.
+  Hardy Fighter, sí (plantilla "Twin Special DR"). Con esas dos **se repite también lo demás que hace el Special** (notas de las dos skills): lo que
+  devuelve Ice Mirror y lo que suman Ice Mirror II y Negating Fang cuentan dos veces. `TODO(verificar)`: el número en el juego.
 
 ### Lo que llega a otras unidades, y los movimientos
 Fuente: páginas de cada skill y "Smoke", "Seal", "Fire Emblem", "Truly
@@ -818,7 +827,8 @@ este no cambia la ficha, solo da bonus **durante el combate**.
   combate, antes que las skills. Confirmado en el juego: con una
   pareja a S+ y el ramo de Sharena, +4/+4/+2/+2 en todos sus combates.
 
-- **Queensblade y Breezy Spear** desactivan «support effects» de las dos unidades: en ese combate nadie tiene los stats de
+- **Queensblade y Breezy Spear** desactivan «support effects» de las dos unidades: en ese combate no cuentan las skills que piden una pareja
+  de apoyo (Lordly Lance, Observant Staff+; plantillas "Ally Support neutralization" y "SupportPartner"), y nadie tiene los stats de
   esta tabla ni los del ramo (efecto `disable-support`). El Summoner Support, que va en la ficha, se queda.
 - Solo cuenta si las dos unidades son del jugador.
 - Hay skills que usan al compañero de apoyo (por ejemplo, el estado Bonded de

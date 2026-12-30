@@ -6,7 +6,7 @@
 //   flores máximas / 5 (diferencia con la tabla "with Dragonflowers")|
 //   duo, harmonized o -|puede llevar Sing o Dance (0/1)|juegos de origen, separados por ";"|
 //   legendario: "elemento HP Atk Spd Def Res" (lo que da a sus aliados);
-//   mítico: "elemento"; los demás, -
+//   mítico: "elemento"; los demás, -|Aided Hero (0/1)
 // Guardar el resultado en un archivo y pasarlo a build-units.mjs.
 // Datos de la wiki: CC BY-NC-SA (ver data/README.md).
 (async () => {
@@ -82,6 +82,8 @@
         [u.ghp, u.gatk, u.gspd, u.gdef, u.gres].join(' '),
         p ? p.join(' ') : '-', offset, button.get(page) ?? '-', dancers.has(page) ? 1 : 0,
         [].concat(u.games || []).map(decode).join(';'), blessing.get(page) ?? '-',
+        [].concat(u.props || []).includes('aided') ? 1 : 0,
+        [].concat(u.props || []).includes('vista') ? 1 : 0,
       ].join('|');
     }),
   );

@@ -22,7 +22,7 @@ export interface SkillEffectsEntry {
   readonly refineEffects?: Readonly<Partial<Record<'any' | 'skill1' | 'skill2', readonly SkillEffectBlock[]>>>;
   readonly special?: SpecialEffect;
   readonly savior?: SaviorData;
-  readonly refineSavior?: SaviorData;
+  readonly refineSavior?: SaviorData & { readonly any?: true };
   readonly targetAlly?: StatKey;
   readonly marks?: AllyMark;
   readonly mapPart?: string;

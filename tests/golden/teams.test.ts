@@ -30,7 +30,7 @@ describe('equipos de ejemplo (teams/)', () => {
   it('su HP en la temporada de Fuego y Viento (un legendario de esos elementos da HP +3 a los demás)', () => {
     const season = (t: TeamData) => duelBuilds(t.units.map((build) => ({ unit: ctx.game.unitsById.get(build.unitId)!, build })), { season: ['fire', 'wind'] });
     const hp = Object.fromEntries(teams.map((t) => [t.id, season(t).map((b) => resolveSide(sideFromBuild(b), ctx).visible.hp)]));
-    expect(hp).toEqual({ gullveig: [44, 40, 40, 54, 40], leonie: [61, 47, 40, 55, 41], sigurd: [45, 38, 43, 55, 53] });
+    expect(hp).toEqual({ gullveig: [46, 40, 40, 54, 40], leonie: [61, 47, 40, 55, 41], sigurd: [45, 38, 43, 55, 53] });
   });
 
   it('todas sus skills se resuelven sin avisos de datos que falten', () => {

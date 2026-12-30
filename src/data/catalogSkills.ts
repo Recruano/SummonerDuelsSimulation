@@ -142,7 +142,8 @@ export function refineImplementedWeapon(
   // Unas pocas armas solo aceleran el Special o son efectivas al refinarlas (Light Brand, Binding Blade).
   const own = c.refines?.find((x) => x.path === refinePath);
   const { refineSavior, ...base } = weapon;
-  const savior = refinePath.startsWith('skill1') ? (refineSavior ?? base.savior) : base.savior;
+  const { any: always, ...changed } = refineSavior ?? {};
+  const savior = refineSavior && (always || refinePath.startsWith('skill1')) ? changed : base.savior;
   return {
     ...base,
     id: descriptionKey(c.id, refinePath),

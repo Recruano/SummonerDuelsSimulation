@@ -4,7 +4,7 @@
  *   node scripts/skills/completar.mjs <archivo.mjs> [--probar]
  * El archivo llama a mas(id o [ids], { … }) con la notación de dsl.mjs:
  *   e, any, s1, s2   bloques que se añaden (a la skill o a su refinado)
- *   savior, refineSavior, targetAlly, marks, area   campos nuevos (area: la de su Special)
+ *   savior, refineSavior, targetAlly, marks, area   campos nuevos (area: la de su Special); los cuatro primeros, null = quitarlos
  *   quitar           frase o frases de mapPart que ya hace el motor
  *   map              mapPart nuevo entero (null = quitarlo)
  *   otros            lo que solo hace en otros modos (otherModes), en lugar de mapPart
@@ -82,7 +82,10 @@ globalThis.mas = (ids, def) => {
     for (const [k, refine] of [['any', 'any'], ['s1', 'skill1'], ['s2', 'skill2']]) {
       if (def[k]) addBlocks(id, (skill.refineEffects ??= {}), refine, def[k]);
     }
-    for (const k of ['savior', 'refineSavior', 'targetAlly', 'marks']) if (def[k]) skill[k] = def[k];
+    for (const k of ['savior', 'refineSavior', 'targetAlly', 'marks']) {
+      if (def[k]) skill[k] = def[k];
+      else if (def[k] === null) delete skill[k];
+    }
     if (def.area) {
       if (skill.special?.trigger === 'before-combat') skill.special.area = def.area;
       else problems.push(`${id}: no es un Special de área`);

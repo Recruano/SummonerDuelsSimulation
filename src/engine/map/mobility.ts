@@ -6,7 +6,7 @@
  */
 import type { MapProperty, WarpSpot } from './format';
 import { ALL_SQUARES, distance, tileAt, toGrid, fromGrid, type Square } from './board';
-import { activeProperties, groupMembers, propertiesOf } from './effects';
+import { activeProperties, groupMembers, propertiesOf, refusesStatus } from './effects';
 import { BASE_MOVEMENT, canStandOn, entryCost, moveSquares, movementOf, movementRange, type BoardUnit, type MovementEffects } from './movement';
 import { boardUnits, livingHeroes, matchBoard, matchHero, matchUnit, otherSide, squareOf, type Match, type MatchState } from './state';
 
@@ -40,20 +40,27 @@ const CANTO_CONTROL_VEINS: ReadonlySet<string> = new Set(['divine-vein-vert']);
 
 // ── Movimiento ───────────────────────────────────────────────────────────
 
-/** Casillas en línea recta, hasta donde deje el tablero (Charge). */
-function chargeSquares(match: Match, state: MatchState, unit: BoardUnit, spaces: number, stops: ReadonlySet<Square>, pass: boolean): Square[] {
+/**
+ * Casillas en línea recta, hasta donde deje el tablero (Charge). Con Leap pasa por encima de una casilla que
+ * solo pisan los voladores, si no van dos seguidas (wiki, notas de Charge y de True Charge).
+ */
+function chargeSquares(match: Match, state: MatchState, unit: BoardUnit, spaces: number, stops: ReadonlySet<Square>, pass: boolean, leap: boolean): Square[] {
   const board = matchBoard(match, state, unit.side);
   const occupied = new Map(boardUnits(match, state).map((u) => [u.square, u.side]));
   const from = toGrid(unit.square);
   const found: Square[] = [];
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+    let leapt = false;
     for (let i = 1; i <= spaces; i++) {
       const square = fromGrid(from.column + dx * i, from.line + dy * i);
-      if (square === undefined || entryCost(tileAt(board, square), unit.moveType) === null) break;
+      if (square === undefined) break;
+      const stands = entryCost(tileAt(board, square), unit.moveType) !== null;
+      if (!stands && (!leap || leapt || entryCost(tileAt(board, square), 'flying') === null)) break;
+      leapt = !stands;
       const side = occupied.get(square);
-      // "No puede pasar a través de rivales". TODO(verificar): si con Pass sí.
+      // "No puede pasar a través de rivales", salvo con Pass (wiki, nota de Charge).
       if (side !== undefined && side !== unit.side && !pass) break;
-      found.push(square);
+      if (stands) found.push(square);
       if (stops.has(square)) break;
     }
   }
@@ -61,19 +68,23 @@ function chargeSquares(match: Match, state: MatchState, unit: BoardUnit, spaces:
 }
 
 /**
- * Por cada rival a `within` casillas o menos, la casilla más cercana a la unidad desde la que lo alcanza.
- * TODO(verificar): si la más cercana está ocupada, aquí no se busca otra más lejos.
+ * Si ese rival está a `within` casillas o menos, la casilla (o casillas) más cercana a la unidad desde la que lo
+ * alcanza. Si la más cercana está ocupada no se busca otra más lejos: visto en el juego con Inevitable Death.
  */
-function approachSquares(match: Match, state: MatchState, unit: BoardUnit, { foesWithin: within, fought }: Extract<MapProperty, { type: 'approach' }>): Square[] {
+function closestInReach(match: Match, state: MatchState, unit: BoardUnit, foe: string, within: number): Square[] {
+  const at = squareOf(match, state, foe);
+  if (distance(unit.square, at) > within) return [];
   const board = matchBoard(match, state, unit.side);
-  return livingHeroes(match, state, otherSide(unit.side)).flatMap((foe) => {
-    const at = squareOf(match, state, foe.id);
-    if (distance(unit.square, at) > within || (fought && matchUnit(state, foe.id).attacks + matchUnit(state, foe.id).defenses === 0)) return [];
-    const near = ALL_SQUARES.filter((s) => s !== at && distance(s, at) <= unit.range && entryCost(tileAt(board, s), unit.moveType) !== null);
-    const closest = Math.min(...near.map((s) => distance(unit.square, s)));
-    return near.filter((s) => distance(unit.square, s) === closest);
-  });
+  const near = ALL_SQUARES.filter((s) => s !== at && distance(s, at) <= unit.range && entryCost(tileAt(board, s), unit.moveType) !== null);
+  const closest = Math.min(...near.map((s) => distance(unit.square, s)));
+  return near.filter((s) => distance(unit.square, s) === closest);
 }
+
+/** Las casillas más cercanas desde las que alcanza a cada rival cercano (Emblem Celica). */
+const approachSquares = (match: Match, state: MatchState, unit: BoardUnit, { foesWithin, fought }: Extract<MapProperty, { type: 'approach' }>): Square[] =>
+  livingHeroes(match, state, otherSide(unit.side)).flatMap(({ id }) =>
+    fought && matchUnit(state, id).attacks + matchUnit(state, id).defenses === 0 ? [] : closestInReach(match, state, unit, id, foesWithin),
+  );
 
 /** Lo que pide 'warp-terrain' de una casilla. TODO(verificar): que "frena" sea bosque y trinchera, también para quien vuela. */
 function isSpot(match: Match, state: MatchState, id: string, square: Square, spot: WarpSpot): boolean {
@@ -94,7 +105,12 @@ export interface MobilityOptions {
   readonly canto?: number;
   /** La acción que activó Canto: para los que teletransportan. */
   readonly action?: CantoOrigin;
+  /** Se mueve para atacar con el Style que puede usar: Bulwark la frena según el alcance de ese Style. */
+  readonly style?: boolean;
 }
+
+/** Lo que frena a 2 casillas a los de alcance 2 es Bulwark, propio o del estado; Obstruct solo frena al lado. */
+const BULWARK_REACH = 2;
 
 /** Todo lo que cambia el movimiento de una unidad en este momento. */
 export function mobilityOf(match: Match, state: MatchState, id: string, options: MobilityOptions = {}): MovementEffects {
@@ -112,6 +128,8 @@ export function mobilityOf(match: Match, state: MatchState, id: string, options:
   const foes = livingHeroes(match, state, otherSide(hero.side));
   const allies = livingHeroes(match, state, hero.side).filter((h) => h.id !== id);
   const near = (center: Square, within: number) => ALL_SQUARES.filter((s) => distance(center, s) <= within);
+  const style = options.style ? styleOf(match, state, id)?.style : undefined;
+  const styleReach = style?.from !== undefined && style.from === style.to && !style.ownPath ? style.from : undefined;
 
   const stops = new Set<Square>();
   const slow = new Set<Square>();
@@ -120,7 +138,7 @@ export function mobilityOf(match: Match, state: MatchState, id: string, options:
     const at = squareOf(match, state, foe.id);
     const theirs = propertiesAt(match, state, foe.id);
     for (const p of propertiesOf(theirs, 'obstruct')) {
-      const within = hero.range === 1 ? p.range1 : p.range2;
+      const within = p.range2 === BULWARK_REACH && styleReach !== undefined ? styleReach : hero.range === 1 ? p.range1 : p.range2;
       if (within !== undefined) for (const s of near(at, within)) stops.add(s);
     }
     if (propertiesOf(theirs, 'slow-diagonals').length > 0) {
@@ -162,7 +180,9 @@ export function mobilityOf(match: Match, state: MatchState, id: string, options:
     add(ALL_SQUARES.filter((s) => spots.some((spot) => distance(spot, s) <= p.within)));
   }
   for (const p of propertiesOf(own, 'approach')) add(approachSquares(match, state, unit, p));
-  for (const p of propertiesOf(own, 'charge')) add(chargeSquares(match, state, unit, p.spaces, p.free || pass ? new Set() : stops, pass), p.free);
+  for (const foe of foes) for (const p of propertiesOf(propertiesAt(match, state, foe.id), 'lure')) add(closestInReach(match, state, unit, foe.id, p.within), true);
+  const leap = has(match, state, id, 'leap');
+  for (const p of propertiesOf(own, 'charge')) add(chargeSquares(match, state, unit, p.spaces, p.free || pass ? new Set() : stops, pass, leap), p.free);
   for (const ally of allies) {
     for (const p of propertiesOf(propertiesAt(match, state, ally.id), 'guide')) {
       if (p.canto && options.canto === undefined) continue;
@@ -194,7 +214,7 @@ export function mobilityOf(match: Match, state: MatchState, id: string, options:
     gravity,
     pass,
     unslowed,
-    ...(has(match, state, id, 'leap') ? { leap: true } : {}),
+    ...(leap ? { leap: true } : {}),
     ...(pass || stops.size === 0 ? {} : { stops }),
     ...(slow.size > 0 ? { slow } : {}),
     ...(bypass.size > 0 ? { bypass } : {}),
@@ -224,10 +244,10 @@ export function matchMoves(match: Match, state: MatchState, id: string, options:
 }
 
 /** Casillas de movimiento que tiene la unidad y las que gasta para ir a `to`. */
-export function movementSpent(match: Match, state: MatchState, id: string, to: Square): { readonly movement: number; readonly spent: number } {
+export function movementSpent(match: Match, state: MatchState, id: string, to: Square, options: MobilityOptions = {}): { readonly movement: number; readonly spent: number } {
   const units = boardUnits(match, state);
   const unit = units.find((u) => u.id === id)!;
-  const effects = mobilityOf(match, state, id);
+  const effects = mobilityOf(match, state, id, options);
   const movement = movementOf(unit.moveType, effects);
   const cost = movementRange(matchBoard(match, state, unit.side), { ...unit, movement: effects }, units).get(to)?.cost;
   // Al teletransportarse cuentan las casillas de punta a punta (wiki, "Canto").
@@ -287,6 +307,7 @@ export function cantoSpaces(match: Match, state: MatchState, id: string, origin:
 export const inflictsCantoControl = (match: Match, state: MatchState, id: string): boolean => {
   const at = squareOf(match, state, id);
   const { side } = matchHero(match, id);
+  if (refusesStatus(match, state, id, 'canto-control')) return false;
   const vein = state.veins[at];
   if (vein !== undefined && vein.side !== side && CANTO_CONTROL_VEINS.has(vein.status)) return true;
   return livingHeroes(match, state, otherSide(side)).some((foe) =>
@@ -301,11 +322,15 @@ export interface UsableStyle {
   readonly style: Extract<MapProperty, { type: 'style' }>;
 }
 
-/** El Style que puede usar ahora la unidad; con varios a la vez no puede usar ninguno. */
+/**
+ * El Style que puede usar ahora la unidad; con varios a la vez no puede usar ninguno, salvo los que ceden: el
+ * de un arma Arcane, ante el de otra de sus skills, y el del estado Range: 2 Style, ante todos (texto oficial).
+ */
 export function styleOf(match: Match, state: MatchState, id: string): UsableStyle | null {
   const found = propertiesAt(match, state, id).flatMap(({ source, property }) => (property.type === 'style' ? [{ source, style: property }] : []));
-  const own = found.filter((s) => !s.style.yields);
-  const chosen = own.length > 0 ? own : found;
+  const firm = found.filter((s) => !s.style.yields);
+  const arcane = found.filter((s) => s.style.yields === 'skills');
+  const chosen = firm.length > 0 ? firm : arcane.length > 0 ? arcane : found;
   if (chosen.length !== 1) return null;
   const [one] = chosen as [UsableStyle];
   if (one.style.alone) {

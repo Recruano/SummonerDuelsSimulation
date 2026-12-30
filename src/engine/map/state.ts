@@ -22,7 +22,8 @@ import type {
 import { STAT_KEYS } from '../types';
 import { weaponRange } from '../weapons';
 import { CAPTURE_ZONE, TEAM_SIDES, createBoard, fromGrid, toGrid, type Board, type MapData, type Square, type TeamSide, type Tile } from './board';
-import type { ButtonData } from './format';
+import type { ReadyEffect, SpentLimit } from './effects';
+import type { ButtonData, MapMoment } from './format';
 import type { MatchEvent } from './match';
 import { canStandOn, type BoardUnit, type MovementEffects } from './movement';
 
@@ -208,12 +209,20 @@ export interface AgainOffer {
   readonly slows: boolean;
   /** Quien la da, si es otra unidad (Requiem Dance). */
   readonly by?: string;
+  /** Lo que hace a la vez y el límite que gasta: solo si la acción la da ella. */
+  readonly rider?: {
+    readonly moment: MapMoment;
+    readonly effects: readonly ReadyEffect[];
+    readonly spent: readonly SpentLimit[];
+  };
 }
 
 /** A quién se le acaba la acción si aún no había actuado; si ya actuó, le queda `orStatus`. */
 export interface ActionEnd {
   readonly unit: string;
   readonly orStatus?: string | undefined;
+  /** Skill, estado o botón que se la acaba. */
+  readonly by?: string;
 }
 
 /** Acción a medias: la unidad ya hizo lo principal y aún puede usar Cadenza o Canto. */

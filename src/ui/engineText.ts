@@ -29,6 +29,7 @@ const MESSAGES: readonly (readonly [es: string, en: string])[] = [
   ['{a} no está a {n} casillas de {s}', '{a} is not {n} spaces from {s}'],
   ['{a} no puede mover así a {b}', '{a} cannot move {b} that way'],
   ['{a} todavía puede actuar', '{a} can still act'],
+  ['{a} no tiene ninguna penalización que quitar', '{a} has no penalties to remove'],
   ['{a} no puede recibir otra acción de una asistencia', '{a} cannot be granted another action by an Assist'],
   ['{a} no puede recibir otra acción así', '{a} cannot be granted another action that way'],
   ['HP no válidos para {a}: {n}', 'Invalid HP for {a}: {n}'],
