@@ -242,9 +242,10 @@ export type MapOnlyEffect<Target> =
   /**
    * Activa Cadenza después del combate: contra rivales a `within` casillas o
    * menos de la unidad, a su alcance + `beyond`, en línea recta desde la casilla
-   * del objetivo (`fromTarget`) o en el cuadro de N × N centrado en ella (`square`).
-   * Una vez por turno y equipo; con `times`, hasta N veces, y con `again` también
-   * después de un combate de Cadenza contra un rival a `within` casillas o menos.
+   * del objetivo (`fromTarget`), en el cuadro de N × N centrado en ella (`square`) o en la zona
+   * de su Special de área, como en el combate de antes (`specialArea`).
+   * En Summoner Duels, una vez por turno y equipo. `times` ("up to twice per turn") y `again` (también
+   * después de un combate de Cadenza) son lo que dice el texto de la skill para los demás modos: aquí no cuentan.
    * `foughtOnly`: solo contra rivales que ya combatieron en este mapa o a los que
    * alcanzó un Special de área en este turno (Decisive Strike).
    */
@@ -252,6 +253,7 @@ export type MapOnlyEffect<Target> =
   | { readonly type: 'cadenza'; readonly beyond: number; readonly times?: number; readonly foughtOnly?: true }
   | { readonly type: 'cadenza'; readonly fromTarget: number }
   | { readonly type: 'cadenza'; readonly square: number }
+  | { readonly type: 'cadenza'; readonly specialArea: true; readonly times?: number; readonly again?: true }
   /** Termina la acción de quien aún no ha actuado. */
   | { readonly type: 'end-action'; readonly target: Target; readonly orStatus?: string }
   /**

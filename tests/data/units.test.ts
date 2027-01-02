@@ -81,7 +81,7 @@ describe('data/units.json', () => {
 
   it('héroes Duo y Harmonized (tablas DuoHero y HarmonizedHero de la wiki)', () => {
     const count = (kind: UnitData['duo']) => units.filter((u) => u.duo === kind).length;
-    expect([count('duo'), count('harmonized')]).toEqual([61, 43]);
+    expect([count('duo'), count('harmonized')]).toEqual([62, 43]);
     const kind = (id: string) => units.find((u) => u.id === id)!.duo;
     expect(kind('alm-lovebird-duo')).toBe('duo');
     expect(kind('marth-timeless-warmth')).toBe('harmonized');

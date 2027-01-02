@@ -51,6 +51,8 @@ export interface ConditionUnitView {
   readonly exclusiveAssist?: boolean;
   /** Lleva un anillo de Engage. */
   readonly engaged?: boolean;
+  /** Puede proteger con Savior, por una skill o un estado. */
+  readonly carriesSavior?: boolean;
   /** Aliados y rivales cercanos y capitán. Ausente = nadie cerca, no es capitán. */
   readonly situation?: CombatSituation;
   /** Estados activos (id y clase). */
@@ -288,6 +290,8 @@ export function evaluateCondition(cond: SkillCondition, ctx: ConditionContext): 
       return who(cond.who).engaged ?? false;
     case 'allies-silenced':
       return who(cond.who).alliesSilenced ?? false;
+    case 'carries-savior':
+      return who(cond.who).carriesSavior ?? false;
     case 'combat-distance':
       return compare(ctx.distance ?? 1, cond.op, cond.value);
   }

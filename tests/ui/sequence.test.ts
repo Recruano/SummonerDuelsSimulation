@@ -70,6 +70,13 @@ describe('la fila Sequence, como en el pronóstico del juego', () => {
     expect(steps.filter((s) => s.kind === 'begins-damage').map((s) => [s.icon, short(s)])).toEqual([['swords', 'A 15']]);
   });
 
+  it('a quien tiene 1 HP no le quita nada, pero enseña el daño entero, como el juego', () => {
+    const nine = combat('nine', { then: [{ type: 'combat-begins-damage', target: 'foe', amount: 9 }] });
+    const r = duel([nine], [], { d: { hp: 1 } });
+    expect(r.combat.defender).toMatchObject({ combatBeginsDamage: 0, combatBeginsHit: 9 });
+    expect(sequenceSteps(r).filter((s) => s.kind === 'begins-damage').map(short)).toEqual(['A 9']);
+  });
+
   it('el ícono de Special es solo del de quien golpea: el defensivo actúa sin ícono, como en el juego', () => {
     const pavise = duel([], [ctx.game.skillsById.get('pavise')!], { d: { specialCount: 0 } });
     expect(pavise.combat.strikes[0]!.defensiveSpecial).toBe(true);

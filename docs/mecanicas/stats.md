@@ -108,7 +108,7 @@ stat40        = stat1 + valorCrecim.
   máximo de 20), pero su tabla de costos ya llega a 45. Se calcula con
   `maxDragonflowers(unidad)` en `src/engine/stats.ts`.
   `TODO(actualizar en cada aniversario)`: añadir la fecha nueva a la tabla.
-- Comprobado con **las 1446 unidades** de `data/units.json`: sin flores dan lo
+- Comprobado con **las 1451 unidades** de `data/units.json`: sin flores dan lo
   mismo que la tabla "Level 40 stats table" de la wiki, y con el máximo de
   flores lo mismo que "Level 40 stats table/with Dragonflowers"
   (`tests/data/units.test.ts`).

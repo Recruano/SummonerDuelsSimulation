@@ -9,6 +9,7 @@ import type { AgainRider } from '../skills/resolve';
 import { COMBAT_STAT_KEYS, type AfterCombatGroup, type AfterCombatMove, type NearbyUnit } from '../types';
 import { ALL_SQUARES, distance, fromGrid, toGrid, type Square } from './board';
 import { orderedStatuses, propertiesOf, raiseTalent, received, refusesPenalties, refusesStatus, reversedBonuses, dances, talentAllowed, withoutEffects } from './effects';
+import { specialAreaOf, specialAreaSquares } from './area';
 import type { AfterCombatMapEffect, AssistMove } from './format';
 import { propertiesAt } from './mobility';
 import { againTerms, refusesAgain, type VeinPlaced } from './moments';
@@ -266,16 +267,19 @@ export function combatMapEffects(
   return { units, again, renewed, veins, cadenza, ends, cleared };
 }
 
-/** Casillas a las que llega Cadenza desde donde quedó la unidad. `target`: casilla del objetivo del combate. */
-export function cadenzaSquares(match: Match, state: MatchState, id: string, reaches: readonly CadenzaReach[], target: Square): Square[] {
+/** Casillas a las que llega Cadenza desde donde quedó la unidad. `target`: casilla de quien se defendió; `aimed`: la del rival al que se atacó. */
+export function cadenzaSquares(match: Match, state: MatchState, id: string, reaches: readonly CadenzaReach[], { target, aimed }: { readonly target: Square; readonly aimed: Square }): Square[] {
   const hero = matchHero(match, id);
   const at = squareOf(match, state, id);
   const t = toGrid(target);
   const board = matchBoard(match, state, hero.side);
+  const area = specialAreaOf(hero.skills);
+  const zone = area ? specialAreaSquares(area, at, aimed) : new Set<Square>();
   return ALL_SQUARES.filter((square) => {
     if (square === at || !isTarget(board, square)) return false;
     const g = toGrid(square);
     return reaches.some((r) => {
+      if ('specialArea' in r) return zone.has(square);
       if ('within' in r) return distance(at, square) <= r.within;
       if ('beyond' in r) return distance(at, square) <= hero.range + r.beyond;
       if ('square' in r) return Math.max(Math.abs(g.column - t.column), Math.abs(g.line - t.line)) <= (r.square - 1) / 2;

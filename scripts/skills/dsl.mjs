@@ -132,6 +132,8 @@ export const assist = (...kinds) => ({ type: 'has-assist', kinds });
 export const engaged = (who) => clean({ type: 'engaged', who });
 /** En este combate no actúan las skills de sus aliados (Feud o un efecto que las anula todas); no, si solo son las de un color. */
 export const silenced = (who) => clean({ type: 'allies-silenced', who });
+/** "Equipped with a skill that can trigger the Savior effect or has been granted the Savior effect". */
+export const hasSavior = (who) => clean({ type: 'carries-savior', who });
 export const dist = (op, value) => ({ type: 'combat-distance', op, value });
 export const twice = (who) => clean({ type: 'attacks-twice', who });
 export const foeM = (...types) => ({ type: 'move-type', who: 'foe', types });
@@ -287,7 +289,7 @@ export const move = (kind, ...more) => {
 
 // ── Bloques ──
 const isCond = (x) => x && typeof x === 'object' && COND_TYPES.has(x.type);
-const COND_TYPES = new Set(['unit-initiates', 'foe-initiates', 'unit-hp', 'foe-hp', 'hp-compare', 'foe-weapon', 'unit-weapon', 'stat-compare', 'allies-within', 'foes-within', 'turn', 'turn-parity', 'is-captain', 'first-combat', 'has-status', 'compare', 'special-trigger', 'special-accelerated', 'flag', 'weapon-triangle', 'has-assist', 'has-exclusive-assist', 'engaged', 'allies-silenced', 'combat-distance', 'special-triggered', 'attacked', 'survived', 'hp-after-combat', 'has-special', 'penalty-neutralized', 'special-ready', 'move-type', 'mythic', 'owner-relation', 'can-attack', 'makes-follow-up', 'has-effectiveness', 'special-count-below-max', 'all', 'any', 'not']);
+const COND_TYPES = new Set(['unit-initiates', 'foe-initiates', 'unit-hp', 'foe-hp', 'hp-compare', 'foe-weapon', 'unit-weapon', 'stat-compare', 'allies-within', 'foes-within', 'turn', 'turn-parity', 'is-captain', 'first-combat', 'has-status', 'compare', 'special-trigger', 'special-accelerated', 'flag', 'weapon-triangle', 'has-assist', 'has-exclusive-assist', 'engaged', 'allies-silenced', 'carries-savior', 'combat-distance', 'special-triggered', 'attacked', 'survived', 'hp-after-combat', 'has-special', 'penalty-neutralized', 'special-ready', 'move-type', 'mythic', 'owner-relation', 'can-attack', 'makes-follow-up', 'has-effectiveness', 'special-count-below-max', 'all', 'any', 'not']);
 /** "attacks-twice" es condición y efecto: la condición lleva marca. */
 const FIRST = ['neutralize-bonuses', 'neutralize-penalties', 'reverse-bonuses', 'neutralize-status', 'phantom-stat', 'triangle-color', 'triangle-stage'];
 const DISABLE = ['disable-ally-skills', 'disable-statuses'];
@@ -310,15 +312,18 @@ export const rest = { combatLimit: 'rest' };
 export const oncePerMap = { combatLimit: 'map' };
 /** "In up to 2 combat instances per turn", a medias con las demás skills que cambian así el triángulo. */
 export const twiceTriangle = { combatLimit: 'triangle' };
+/** "Only twice per turn for player's whole team; … counted as having triggered even if…" (Loving Nurturer). */
+export const twicePerTeam = { combatLimit: 'turn', whole: { teamLimit: true, times: 2 } };
 
 function block(when, aura, args) {
   const items = args.flat(Infinity);
   const flat = items.filter((x) => !x.combatLimit);
-  const limit = items.find((x) => x.combatLimit)?.combatLimit;
+  const found = items.find((x) => x.combatLimit);
+  const limit = found?.combatLimit;
   let cond;
   if (isCond(flat[0])) cond = conditions(flat);
   else if (flat.length > 1 && flat[0]?.type === 'attacks-twice' && args[0] !== hits2) cond = flat.shift();
-  const make = (then) => clean({ when, aura, if: cond, limit, then });
+  const make = (then) => clean({ when, aura, if: cond, limit, ...found?.whole, then });
   if (when !== 'during-combat') return [make(flat)];
   const groups = [[], [], [], []];
   for (const e of flat) {

@@ -2725,7 +2725,9 @@
         "then": [
           {
             "type": "cadenza",
-            "within": 4
+            "specialArea": true,
+            "times": 2,
+            "again": true
           }
         ]
       },

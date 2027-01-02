@@ -155,7 +155,7 @@ es el capitán (`situation.isCaptain`). Qué hace cada una está en su
   el mismo sitio. Mientras una unidad puede usar un Style, su botón Duo o
   Harmonized no sale hasta que actúe.
 - **Cadenza**: en Summoner Duels, una sola vez por turno para todo el equipo
-  (página "Cadenza"). Va después de los efectos de después del combate y de que se
+  (página "Cadenza"), también con las skills que dicen "hasta dos veces por turno". Va después de los efectos de después del combate y de que se
   quiten las penalizaciones de quien actuó (§2), y antes de Canto.
 - **Una vez por turno**: varias skills recientes lo dicen ("la primera vez que
   la atacan en el turno"). El mapa sabe qué combates hubo antes; en la calculadora

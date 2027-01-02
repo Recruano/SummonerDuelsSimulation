@@ -1426,6 +1426,47 @@
     ]
   },
   {
+    "unitId": "fimbulvetr-frigid-tidings",
+    "description": "Deja Exposure, Share Spoils+ y Counterattacks disrupted en los rivales más cercanos y en los que estén a 2 casillas o menos de ellos hasta su próxima acción.",
+    "effects": [
+      {
+        "when": "on-map",
+        "at": [
+          "button"
+        ],
+        "then": [
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "exposure"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "share-spoils-plus"
+          },
+          {
+            "type": "inflict-status",
+            "target": {
+              "who": "foes",
+              "nearest": true,
+              "spread": 2
+            },
+            "status": "counterattacks-disrupted"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "unitId": "fir-dual-warriors",
     "description": "Da Resonance: Blades durante 1 turno a la unidad y los aliados de sus mismos juegos y les baja 2 el contador de Special. Los efectos del Special de la unidad que solo se activan una vez por turno vuelven a estar disponibles (los de su anillo, no).",
     "effects": [

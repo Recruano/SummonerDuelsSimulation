@@ -47,6 +47,30 @@
       "xxxxxxxx",
       "xxxxxxxx",
       "xxxxxxxx"
+    ],
+    "new-warmth-snow": [
+      "1....1xx",
+      "......xx",
+      "1F1..1xx",
+      ".1..11xx",
+      "...1F.xx",
+      "...F..xx",
+      "......xx",
+      "xxxxxxxx",
+      "xxxxxxxx",
+      "xxxxxxxx"
+    ],
+    "new-warmth-wall": [
+      "1....1xx",
+      "1.....xx",
+      ".11.1.xx",
+      "......xx",
+      "1.1...xx",
+      "..F...xx",
+      "......xx",
+      "xxxxxxxx",
+      "xxxxxxxx",
+      "xxxxxxxx"
     ]
   },
   "moves": [
@@ -115,6 +139,28 @@
         { "unit": "red-3", "add": ["inevitable-death", "panic"] }
       ],
       "reach": ["1,5", "2,4", "2,6", "3,5", "4,5", "4,6", "2,2"]
+    },
+    {
+      "id": "fimbulvetr-snow",
+      "minute": "5:32",
+      "what": "Winter Camellia: a 2 casillas de un aliado que esté a 2, y a una casilla con Divine Vein a 5 (2,3); las de hielo (2,2) y (2,4) están a 6",
+      "video": "https://www.youtube.com/watch?v=jAzRoZPA51g",
+      "map": "new-warmth-snow",
+      "blue": [["hrid-resolute-prince", "7,2"], ["fimbulvetr-frigid-tidings", "7,3"], ["fjorm-new-traditions", "7,4"], ["gunnthra-years-first-dream", "7,5"]],
+      "red": [["leif-sworn-to-country", "1,2"], ["seiros-saint-of-legend", "1,3"], ["byleth-ashen-nightmare", "1,4"], ["alear-casual-duelist", "1,5"]],
+      "unit": "blue-1",
+      "reach": ["2,3", "5,2", "5,3", "5,5", "6,1", "6,2", "6,3", "6,4", "6,5", "6,6", "7,1", "7,6"]
+    },
+    {
+      "id": "fimbulvetr-wall",
+      "minute": "6:51",
+      "what": "Winter Camellia: entra en su propio hielo a 5 o menos, (3,4) y (4,3), y no en los edificios con agua",
+      "video": "https://www.youtube.com/watch?v=jAzRoZPA51g",
+      "map": "new-warmth-wall",
+      "blue": [["anna-wealth-wisher", "7,2"], ["fimbulvetr-frigid-tidings", "7,3"], ["peony-alfar-dream-duo", "7,5"], ["plumeria-temptation-anew", "6,4"]],
+      "red": [["naoise-crimson-chivalry", "1,2"], ["azura-lady-of-reflection", "1,3"], ["laeradr-quieting-heart", "2,3"], ["baldr-eternal-shimmer", "2,4"]],
+      "unit": "blue-1",
+      "reach": ["3,4", "4,3", "4,4", "5,2", "5,4", "5,5", "6,1", "6,2", "6,3", "6,5", "6,6", "7,1", "7,4", "7,6"]
     }
   ],
   "combats": [
@@ -913,6 +959,132 @@
         "specials": [1],
         "attacker": { "forecast": 99, "planned": 3, "hp": 42 },
         "defender": { "planned": 2, "hp": 0 }
+      }
+    },
+    {
+      "id": "dietrich-jormungandr-descanso",
+      "minute": "0:57",
+      "what": "Dietrich va a por Alfonse y lo protege Jörmungandr: Sleepy Celebrant: 20, 39, 8, 22 y 78. El 40 % que devuelve A/D Briar N Save sale del daño ya al 50 % de Relaxation Fang",
+      "video": "https://www.youtube.com/watch?v=jAzRoZPA51g",
+      "blue": [["eir-renewed-life", "6,3"], ["laegjarn-new-experiences", "6,4"], ["alfonse-askran-duo", "6,5"], ["jormungandr-sleepy-celebrant", "7,4"]],
+      "red": [["yune-chaos-goddess", "1,3"], ["loki-trickster-god", "1,4"], ["ike-full-tilt-merc", "1,5"], ["dietrich-alluring-killer", "2,4"]],
+      "attack": { "unit": "red-3", "to": "5,5", "target": "blue-2" },
+      "seen": {
+        "start": { "blue-3": 3, "red-3": 2 },
+        "sequence": [20, 39, 8, 22, 78],
+        "specials": [1, 2, 4, 5],
+        "attacker": { "forecast": 99, "planned": 3, "hp": 0 },
+        "defender": { "forecast": 77, "planned": 2, "hp": 46 }
+      }
+    },
+    {
+      "id": "fimbulvetr-byleth",
+      "minute": "6:04",
+      "what": "Fimbulvetr: Frigid Tidings va a una casilla con su Divine Vein (Water), a 5, y vence a Byleth: 0, 0 y 108",
+      "video": "https://www.youtube.com/watch?v=jAzRoZPA51g",
+      "map": "new-warmth-snow",
+      "blue": [["hrid-resolute-prince", "7,2"], ["fimbulvetr-frigid-tidings", "7,3"], ["fjorm-new-traditions", "7,4"], ["gunnthra-years-first-dream", "7,5"]],
+      "red": [["leif-sworn-to-country", "1,2"], ["seiros-saint-of-legend", "1,3"], ["byleth-ashen-nightmare", "1,4"], ["alear-casual-duelist", "1,5"]],
+      "waits": "red",
+      "attack": { "unit": "blue-1", "to": "2,3", "target": "red-2" },
+      "seen": {
+        "start": { "blue-1": 2, "red-2": 4 },
+        "sequence": [0, 0, 108],
+        "specials": [2, 3],
+        "attacker": { "forecast": 89, "planned": 3, "hp": 41 },
+        "defender": { "forecast": 99, "planned": 1, "hp": 0 },
+        "veins": { "ice": ["2,2", "2,4"], "water": ["1,1", "1,2", "1,3", "1,4", "1,5", "3,3"] }
+      }
+    },
+    {
+      "id": "alear-fimbulvetr-tarjeta",
+      "minute": "6:35",
+      "what": "Alear: Casual Duelist la ataca en su casilla con hielo: no le hace nada (The Human Heart), y Reflex devuelve 82",
+      "video": "https://www.youtube.com/watch?v=jAzRoZPA51g",
+      "map": "new-warmth-snow",
+      "blue": [["hrid-resolute-prince", "7,2"], ["fimbulvetr-frigid-tidings", "7,3", "4,4"], ["fjorm-new-traditions", "7,4"], ["gunnthra-years-first-dream", "7,5"]],
+      "red": [["leif-sworn-to-country", "1,2"], ["seiros-saint-of-legend", "1,3"], ["alear-casual-duelist", "1,5"]],
+      "changes": [
+        { "unit": "blue-1", "specialCount": 3 }
+      ],
+      "veins": { "ice": { "side": "blue", "squares": ["4,4"] } },
+      "attack": { "unit": "red-2", "to": "3,4", "target": "blue-1" },
+      "seen": {
+        "sequence": [0, 82],
+        "specials": [],
+        "attacker": { "forecast": 87, "planned": 2, "hp": 0 },
+        "defender": { "forecast": 99, "planned": 1, "hp": 41 }
+      }
+    },
+    {
+      "id": "fimbulvetr-baldr",
+      "minute": "7:16",
+      "what": "Con su botón Duo (Exposure, Share Spoils+ y sin contraataque), Fimbulvetr llega por una aliada a 2 casillas y vence a Baldr: 4, 35 y 62",
+      "video": "https://www.youtube.com/watch?v=jAzRoZPA51g",
+      "map": "new-warmth-wall",
+      "blue": [["anna-wealth-wisher", "7,2"], ["fimbulvetr-frigid-tidings", "7,3"], ["peony-alfar-dream-duo", "7,5"], ["plumeria-temptation-anew", "6,4"]],
+      "red": [["naoise-crimson-chivalry", "1,2"], ["azura-lady-of-reflection", "1,3"], ["laeradr-quieting-heart", "2,3"], ["baldr-eternal-shimmer", "2,4"]],
+      "waits": "red",
+      "changes": [
+        { "unit": "red-0", "add": ["exposure", "share-spoils-plus", "counterattacks-disrupted"] },
+        { "unit": "red-1", "add": ["exposure", "share-spoils-plus", "counterattacks-disrupted"] },
+        { "unit": "red-2", "add": ["exposure", "share-spoils-plus", "counterattacks-disrupted"] },
+        { "unit": "red-3", "add": ["exposure", "share-spoils-plus", "counterattacks-disrupted"] }
+      ],
+      "attack": { "unit": "blue-1", "to": "4,4", "target": "red-3" },
+      "seen": {
+        "begins": { "blue-1": { "bonuses": { "atk": 5, "spd": 5 }, "penalties": { "atk": 7, "def": 7 } } },
+        "sequence": [4, 35, 62],
+        "specials": [3],
+        "attacker": { "forecast": 89, "planned": 3, "hp": 41 },
+        "defender": { "planned": 0, "hp": 0 },
+        "veins": { "ice": ["1,4", "2,5", "3,4", "4,3"], "water": ["2,1", "2,2", "3,2", "3,3"] }
+      }
+    },
+    {
+      "id": "chrom-micaela",
+      "minute": "4:07",
+      "what": "Turno 2: el área de Chrom (47 y 71) deja a Micaela con 1 HP; se cura 20 y aguanta 12 y 1 (Loving Nurturer), y devuelve 167 con Geyser Charm",
+      "video": "https://www.youtube.com/watch?v=jAzRoZPA51g",
+      "blue": [["sharena-princess-of-askr", "5,4"], ["alfonse-prince-of-askr", "7,3"], ["micaela-nurturing-spark", "7,4"], ["anna-commander", "7,5"]],
+      "red": [["arval-cycle-keeper", "1,2"], ["seidr-hope-reborn", "1,5"], ["chrom-revitalized-fate", "2,2"], ["boucheron-big-softy", "2,5"]],
+      "helped": { "unit": "blue-2", "to": "6,4", "target": "blue-3", "canto": "5,3" },
+      "changes": [
+        { "unit": "blue-0", "greatTalent": { "atk": 8, "def": 8, "res": 8 } },
+        { "unit": "blue-1", "greatTalent": { "atk": 8, "def": 8, "res": 8, "spd": 4 } },
+        { "unit": "blue-3", "greatTalent": { "atk": 12, "def": 12, "res": 12 } },
+        { "unit": "blue-2", "penalties": { "spd": 7, "def": 7 }, "add": ["exposure", "spd-shackle", "def-shackle"] },
+        { "unit": "red-2", "specialCount": 0 }
+      ],
+      "attack": { "unit": "red-2", "to": "4,3", "target": "blue-2" },
+      "seen": {
+        "sequence": [47, 12, 1, 167],
+        "specials": [3],
+        "area": { "blue-0": 71 },
+        "attacker": { "forecast": 85, "planned": 2, "hp": 0 },
+        "defender": { "forecast": 99, "planned": 1, "hp": 18 }
+      }
+    },
+    {
+      "id": "micaela-seidr",
+      "minute": "4:51",
+      "what": "Turno 3: Micaela ataca a 3 casillas con su Arcane Sheep Style: 21 y 93 con Geyser Charm, porque su contador baja 3 (Loving Nurturer)",
+      "video": "https://www.youtube.com/watch?v=jAzRoZPA51g",
+      "blue": [["sharena-princess-of-askr", "5,4"], ["alfonse-prince-of-askr", "7,3"], ["micaela-nurturing-spark", "5,3"], ["anna-commander", "7,5"]],
+      "red": [["arval-cycle-keeper", "3,2"], ["seidr-hope-reborn", "2,5"], ["boucheron-big-softy", "3,6"]],
+      "waits": "red",
+      "changes": [
+        { "unit": "blue-0", "hp": 1, "greatTalent": { "atk": 12, "def": 12, "res": 12 } },
+        { "unit": "blue-1", "greatTalent": { "atk": 12, "def": 12, "res": 12, "spd": 4 } },
+        { "unit": "blue-3", "greatTalent": { "atk": 12, "def": 12, "res": 12 } },
+        { "unit": "blue-2", "hp": 18, "bonuses": { "atk": 6, "def": 4, "res": 6 }, "penalties": { "atk": 7, "spd": 7, "def": 7, "res": 7 }, "add": ["sabotage", "spd-shackle", "def-shackle"] }
+      ],
+      "attack": { "unit": "blue-2", "to": "5,5", "target": "red-1", "style": true },
+      "seen": {
+        "sequence": [21, 93],
+        "specials": [2],
+        "attacker": { "forecast": 58, "planned": 2, "hp": 39 },
+        "defender": { "planned": 0, "hp": 0 }
       }
     }
   ]

@@ -233,6 +233,8 @@ export interface CombatantResult {
   readonly specialTriggered: boolean;
   /** Daño y curación que recibió al empezar el combate (lo que cambió en sus HP). */
   readonly combatBeginsDamage: number;
+  /** Ese daño entero, aunque no pueda dejarlo en 0 HP: es el que enseña el pronóstico del juego. */
+  readonly combatBeginsHit: number;
   readonly combatBeginsHeal: number;
   /** Esa curación sin contar sus HP máximos: es la que enseña el pronóstico del juego. */
   readonly combatBeginsHealing: number;
@@ -397,9 +399,9 @@ export function simulateCombat(input: CombatInput): CombatResult {
 
   // 2b. Al empezar el combate: primero el daño (nunca baja de 1 HP) y después
   // la curación (wiki: "triggers after effects that deal damage as combat begins").
-  const begins: Record<CombatSide, { damage: number; heal: number; healing: number }> = {
-    attacker: { damage: 0, heal: 0, healing: 0 },
-    defender: { damage: 0, heal: 0, healing: 0 },
+  const begins: Record<CombatSide, { damage: number; hit: number; heal: number; healing: number }> = {
+    attacker: { damage: 0, hit: 0, heal: 0, healing: 0 },
+    defender: { damage: 0, hit: 0, heal: 0, healing: 0 },
   };
   for (const side of ['attacker', 'defender'] as const) {
     const u = units[side];
@@ -410,6 +412,7 @@ export function simulateCombat(input: CombatInput): CombatResult {
     if (damage > 0) {
       const hp = Math.max(1, u.hp - damage);
       begins[side].damage = u.hp - hp;
+      begins[side].hit = damage;
       u.hp = hp;
     }
   }
@@ -435,13 +438,13 @@ export function simulateCombat(input: CombatInput): CombatResult {
   // Racha de golpes seguidos (se corta cuando golpea el otro).
   let previousSide: CombatSide | null = null;
   let run = 0;
-  // Daño reducido pendiente de devolver en el siguiente golpe de cada unidad: lo de sus skills, una cantidad por ataque del
-  // rival (`during`), y lo de su Special, una por cada vez que se activa.
+  // Daño pendiente de devolver en el siguiente golpe de cada unidad: lo reducido, por sus skills (Reflex), una cantidad por ataque
+  // del rival (`during`); el X % del daño del rival (Briar Save), igual; y lo reducido por su Special, una por cada vez que se activa.
   interface Returned extends SourcedAmount {
     readonly during?: string;
   }
   const total = (list: readonly Returned[]) => list.reduce((sum, p) => sum + p.amount, 0);
-  const pending: Record<CombatSide, { skills: Returned[]; special: Returned[] }> = { attacker: { skills: [], special: [] }, defender: { skills: [], special: [] } };
+  const pending: Record<CombatSide, { skills: Returned[]; share: Returned[]; special: Returned[] }> = { attacker: { skills: [], share: [], special: [] }, defender: { skills: [], share: [], special: [] } };
   // Cuántas veces se usó cada reducción de "N veces por combate".
   const usedReductions = new Map<object, number>();
   const counters = (side: CombatSide): LiveCounters => ({
@@ -561,10 +564,11 @@ export function simulateCombat(input: CombatInput): CombatResult {
     const defense = t.stats[defenseStat];
     const mitigation = t.defensiveTerrain ? applyDefensiveTerrain(defense) : defense;
     const formula = offensive?.damage;
-    // Solo cuenta el mayor de los dos totales, como entre dos skills iguales.
-    const { skills: bySkills, special: bySpecial } = pending[strike.side];
-    const returned = total(bySpecial) > total(bySkills) ? bySpecial : bySkills;
-    pending[strike.side] = { skills: [], special: [] };
+    // TODO(verificar): de lo reducido, con una skill y un Special a la vez, aquí solo cuenta el mayor de los dos totales.
+    // El X % del daño del rival se suma aparte: visto en el juego con Reflex y A/D Briar N Save (121 + 60, y 40 + 16).
+    const { skills: bySkills, share, special: bySpecial } = pending[strike.side];
+    const returned = [...(total(bySpecial) > total(bySkills) ? bySpecial : bySkills), ...share];
+    pending[strike.side] = { skills: [], share: [], special: [] };
     const cap = capFor(tMods, info, usedReductions);
     // "Al activarse, usa el X % de su Def en lugar de su Atk" (Sandstorm).
     // TODO(verificar): redondeo (aquí hacia abajo).
@@ -674,28 +678,33 @@ export function simulateCombat(input: CombatInput): CombatResult {
       inScope(e.from === 'unit-special' ? 'defender-special' : e.from, info) ? [{ ...e, by: from(targetSide, 'damageFromReduction', i) }] : [],
     );
     if (fromReduction.length > 0) {
-      // TODO(verificar): con varios efectos de este tipo se toma el mayor
-      // valor de cada golpe ("only highest value applied" en sus descripciones).
+      // Entre varios "X % del daño del rival" cuenta el mayor ("only highest value applied", en sus textos).
+      // TODO(verificar): entre varios que devuelven lo reducido, también.
       // Sobrevivir con 1 HP también cuenta como daño reducido: el del rival menos los HP que se pierden de verdad.
       // Visto en el juego: 119 contra 40 HP le quita 39, y con Reflex vuelven 80. La wiki dice "todo menos 1", 118.
-      const reduced = hit.beforeReductions - (survived || miracle ? target.hp - 1 : hit.damage);
+      // "40 % of foe's attack damage prior to reductions": "calculates damage from foe's attacks at 50%" ya cuenta ahí (wiki,
+      // nota "DamageCalculation"). Visto en el juego: de 175 al 50 % vuelven 34 o 35, no 70. Con Reflex, lo mismo: de 81 reducidos a 0 vuelven 40.
+      const prior = scales.reduce((x, s) => (x * s.percent) / 100, hit.beforeReductions);
+      const reduced = Math.max(0, Math.floor(prior) - (survived || miracle ? target.hp - 1 : hit.damage));
       const during = strike.potent !== undefined ? 'potent' : strike.followUp ? 'follow-up' : 'first';
       const values = fromReduction.map((e) => ({
         ...e.by,
-        bySpecial: e.from === 'unit-special',
+        of: e.from === 'unit-special' ? ('special' as const) : e.percent !== undefined ? ('share' as const) : ('skills' as const),
         during,
-        amount: Math.max(e.min ?? 0, e.percent !== undefined ? Math.floor((hit.beforeReductions * e.percent) / 100) : reduced) * (e.from === 'unit-special' && t.defensiveSpecialTwice ? 2 : 1),
+        amount: Math.max(e.min ?? 0, e.percent !== undefined ? Math.floor((prior * e.percent) / 100) : reduced) * (e.from === 'unit-special' && t.defensiveSpecialTwice ? 2 : 1),
       }));
-      const { skills, special } = pending[targetSide];
-      const greatest = (of: typeof values) => of.filter((v) => v.amount > 0).sort((x, y) => y.amount - x.amount).map(({ bySpecial: _by, ...v }): Returned => v)[0];
-      const own = greatest(values.filter((v) => !v.bySpecial));
-      const fired = greatest(values.filter((v) => v.bySpecial));
-      if (fired) special.push(fired);
+      const greatest = (kind: 'skills' | 'share' | 'special') => values.filter((v) => v.of === kind && v.amount > 0).sort((x, y) => y.amount - x.amount).map(({ of: _of, ...v }): Returned => v)[0];
+      const fired = greatest('special');
+      if (fired) pending[targetSide].special.push(fired);
       // De los dos golpes de un mismo ataque vuelve uno solo, no la suma: visto en el juego con Reflex contra quien ataca
       // dos veces (85 y 85 reducidos, vuelven 85). TODO(verificar): si son distintos, cuál (aquí, el mayor).
-      const same = skills.findIndex((p) => p.during === during);
-      if (own && same < 0) skills.push(own);
-      else if (own && own.amount > skills[same]!.amount) skills[same] = own;
+      for (const kind of ['skills', 'share'] as const) {
+        const list = pending[targetSide][kind];
+        const own = greatest(kind);
+        const same = list.findIndex((p) => p.during === during);
+        if (own && same < 0) list.push(own);
+        else if (own && own.amount > list[same]!.amount) list[same] = own;
+      }
     }
     target.hp = survived || miracle ? 1 : Math.max(0, target.hp - damage);
 
@@ -828,6 +837,7 @@ export function simulateCombat(input: CombatInput): CombatResult {
     specialCount: units[side].count,
     specialTriggered: units[side].triggered,
     combatBeginsDamage: begins[side].damage,
+    combatBeginsHit: begins[side].hit,
     combatBeginsHeal: begins[side].heal,
     combatBeginsHealing: begins[side].healing,
     survived: units[side].survived,

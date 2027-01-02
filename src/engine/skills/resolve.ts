@@ -1699,15 +1699,17 @@ function bundleAgain(effects: readonly ResolvedAfterCombatEffect[], limit: Effec
 
 /** La cuenta que comparten las skills con el límite 'triangle': se gasta con el segundo combate. */
 const TRIANGLE_USES = '#triangle';
+/** Final de la clave de los que valen dos veces. */
+const TWICE = '#x2';
 
 /** Los límites gastados, de los usos apuntados (MatchUnit.used). */
 export const spentLimits = (used: Readonly<Record<string, number>>): string[] =>
-  Object.entries(used).flatMap(([key, times]) => (key === TRIANGLE_USES && times < 2 ? [] : [key]));
+  Object.entries(used).flatMap(([key, times]) => ((key === TRIANGLE_USES || key.endsWith(TWICE)) && times < 2 ? [] : [key]));
 
 /** El límite por turno del bloque: de quién es y con qué clave se apunta. */
 function limitUse(block: CombatBlock, source: EffectSource): Required<Pick<EffectUse, 'key'>> & EffectUse | undefined {
   if (!block.limit) return undefined;
-  const key = block.limit === 'triangle' ? TRIANGLE_USES : `${source.id}#combat${{ turn: '', rest: '#rest', map: '#map' }[block.limit]}`;
+  const key = block.limit === 'triangle' ? TRIANGLE_USES : `${source.id}#combat${{ turn: '', rest: '#rest', map: '#map' }[block.limit]}${block.times === 2 ? TWICE : ''}`;
   const ownerId = source.owner?.nearby?.id;
   const team = block.teamLimit ? ({ team: true } as const) : {};
   return source.owner ? { who: 'owner', key, ...team, ...(ownerId ? { ownerId } : {}) } : { who: 'unit', key, ...team };
@@ -1735,10 +1737,10 @@ function evaluateSides(
     { side: attacker, acc: newAccumulator(attacker.stats, attacker.maxHp), initiates: true },
     { side: defender, acc: newAccumulator(defender.stats, defender.maxHp), initiates: false },
   ] as const;
-  // Distancia del combate para las skills: el alcance de quien inicia, también
-  // con un Style (wiki, "Range: 2 Style": cuenta como rango 1).
+  // El alcance de quien inicia, también con un Style (wiki, "Range: 2 Style": cuenta como rango 1).
   const distance = attacker.range ?? 1;
-  // "Rivales a X casillas o menos": cuentan las casillas de verdad. En una Cadenza
+  // "Rivales a X casillas o menos" y "the number of spaces from unit's space to foe's space" (wiki,
+  // nota "SpacesFromUnittoFoe"): cuentan las casillas de verdad. En una Cadenza
   // el rival puede quedar más lejos que la zona (visto en el juego: Anathema, a 5 casillas).
   const apart = options.spacesApart ?? distance;
   let sources = [effectSources(attacker, apart), effectSources(defender, apart)] as const;
@@ -1790,6 +1792,7 @@ function evaluateSides(
     battleMaxHp: s.side.battleMaxHp ?? s.side.maxHp,
     ...(s.side.assist ? { assist: s.side.assist } : {}),
     engaged: s.side.skills.some((k) => k.slot === 'emblem'),
+    carriesSavior: [...s.side.skills, ...(s.side.statuses ?? [])].some((k) => k.savior?.protects !== undefined),
     ...(situation ? { situation } : {}),
     statuses: (s.side.statuses ?? []).map((st) => ({ id: st.id, kind: st.kind })),
     ...(s.side.bonuses ? { bonuses: s.side.bonuses } : {}),
@@ -1812,7 +1815,7 @@ function evaluateSides(
     unitInitiates: sides[i].initiates,
     turn: options.turn ?? 1,
     spacesMoved: options.spacesMoved ?? 0,
-    distance,
+    distance: apart,
   });
 
   const run = (pick: (block: CombatBlock) => boolean) => {
@@ -1863,7 +1866,7 @@ function evaluateSides(
               if (use) me.acc.surviveUses.push(use);
             } else if (limit && block.then.some((e) => e.type === 'special-count' && e.before === 'after-first-special')) {
               me.acc.triggerUses.push(limit);
-            } else if (limit?.team) {
+            } else if (limit?.team && block.times === undefined) {
               me.acc.attackedUses.push(limit);
             } else if (limit && !block.then.some((e) => e.type === 'nullify-damage-after-miracle')) {
               // Vengeful God: el uso lo gasta su efecto de después del combate, si Miracle se activó.

@@ -23,8 +23,8 @@ bloqueo con otras herramientas.
 
 **Una unidad que la wiki aún no tiene** (su página tarda más que las de sus skills) se puede escribir a mano: de su ficha neutral a nivel 40 sin flores,
 quitando el arma, y de sus stats de nivel 1 salen los crecimientos, que van de 5 en 5 (`stats.md`). Se comprueban con sus ventajas y desventajas que dan o
-quitan 4. Va en los mismos archivos que escriben estos guiones, con el nombre de página que tendrá. Hoy hay una así: **Camilla: Of Revelation**
-(2026-12-25). Reimportar antes de que la wiki la tenga la borraría.
+quitan 4. Va en los mismos archivos que escriben estos guiones, con el nombre de página que tendrá. Reimportar antes de que la wiki la tenga la borraría.
+Hoy no hay ninguna: Camilla: Of Revelation se escribió así el 2026-12-25, y al importarla de la wiki el 2027-01-01 salió igual.
 
 ## Catálogo de skills
 

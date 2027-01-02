@@ -50,6 +50,7 @@ export const ENEMY_PHASE_TOO: ReadonlySet<string> = new Set([
   'quicken-null',
   'spirit-forest-writ',
   'wandering-horn',
+  'winter-camellia',
 ]);
 
 /** Las skills de una unidad al empezar una fase: la suya (`own`) o la del otro equipo. */

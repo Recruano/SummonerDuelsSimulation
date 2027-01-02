@@ -177,8 +177,8 @@ describe('combates de los tráileres y otros videos públicos', () => {
       const read = (who: 'attacker' | 'defender', seen: SeenSide | undefined) => {
         if (!seen) return {};
         const first = strikes.find((s) => s.side === who);
-        // El pronóstico no cuenta lo que cambia durante el combate, como el daño por los HP perdidos.
-        const fixed = first?.parts.extra.reduce((sum, e) => sum + ('kind' in e && e.kind === 'lost-hp' ? 0 : e.amount), 0) ?? 0;
+        // El pronóstico no cuenta lo que cambia durante el combate, como el daño por los HP perdidos o el que se devuelve.
+        const fixed = first?.parts.extra.reduce((sum, e) => sum + ('kind' in e && (e.kind === 'lost-hp' || e.kind === 'returned') ? 0 : e.amount), 0) ?? 0;
         return {
           ...(seen.changes ? { changes: side(r[who]) } : {}),
           ...(seen.forecast !== undefined ? { forecast: first ? Math.min(99, Math.max(0, first.detail.baseDamage + Math.floor(fixed / 100))) : null } : {}),

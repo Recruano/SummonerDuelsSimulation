@@ -407,6 +407,9 @@ el juego). Los pasos son:
 ### Cadenza
 - Otro combate dentro de la misma acción, **una vez por turno y equipo**. Va después de los efectos de
   después del combate y de quitar las penalizaciones, y antes de Canto.
+- También las que dicen "up to twice per turn" (Moving Shadow, Full-Bloom Scroll, Crusader's Heir): en los demás modos son dos; en Summoner Duels, siempre una.
+- **Crusader's Heir**: llega a la zona de su Special de área, puesta como en el combate de antes (tres filas de tres hacia delante), aunque otro protegiera al
+  rival con Savior. Comprobado con el juego.
 - Sin Special de área, sin Style y sin movimientos de después del combate.
 - **Canto llega después**: mientras se puede usar Cadenza no hay casillas de Canto. Se activa al usarla o al terminarla sin atacar
   («End Cadenza» en el juego). Comprobado con el juego.
@@ -458,8 +461,8 @@ el juego). Los pasos son:
 - Se usan una vez por partida, salvo los que se recargan: en los turnos impares o cada tres turnos
   (1 y 4).
 - Mientras la unidad pueda usar un Style y no haya actuado, el botón no sale.
-- **Están los 104** (61 Duo y 43 Harmonized; textos de las tablas `DuoHero` y `HarmonizedHero`, consultadas
-  el 2026-12-23). Con el juego solo están comprobados unos pocos.
+- **Están los 105** (62 Duo y 43 Harmonized; textos de las tablas `DuoHero` y `HarmonizedHero`, consultadas
+  el 2027-01-01). Con el juego solo están comprobados unos pocos.
 - **Algunos piden algo** para usarse, casi siempre que la unidad ya haya combatido en el turno. La pantalla
   dice por qué no se puede.
 - **"El aliado con más HP de los que ya actuaron"**: si empatan, nadie. Si no hay ninguno, la unidad misma

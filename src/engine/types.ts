@@ -602,6 +602,8 @@ export type SkillCondition =
    * efecto que las anula todas; no por los que solo anulan las de un color (Entombment).
    */
   | { readonly type: 'allies-silenced'; readonly who?: 'unit' | 'foe' }
+  /** Lleva una skill, o un estado, que le deja proteger a un aliado con Savior, se active o no en este combate. */
+  | { readonly type: 'carries-savior'; readonly who?: 'unit' | 'foe' }
   /** Casillas entre las dos unidades (el alcance de quien inicia). */
   | { readonly type: 'combat-distance'; readonly op: Comparison; readonly value: number }
   /** La unidad (o el rival) "ataca dos veces" en este combate. */
@@ -1219,6 +1221,8 @@ interface CombatBlockBase {
   readonly limit?: CombatLimit;
   /** El límite es de todo el equipo y se gasta solo si el rival llega a atacar (Goddess of Fate). */
   readonly teamLimit?: true;
+  /** Con teamLimit: dos veces por turno entre todo el equipo, y se gasta aunque no llegue a notarse (Loving Nurturer). */
+  readonly times?: 2;
   /** Se mira después de todos los demás bloques que dan o quitan stats (Guardian's Bow). */
   readonly afterStats?: true;
 }

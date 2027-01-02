@@ -11,7 +11,7 @@ import type { SkillEffectBlock } from '../../src/engine';
 /** Su texto dice lo mismo que el del estado que dan: el efecto es suyo. */
 const OWN = [
   'collapsed-star', 'deep-star', 'fallen-star', 'fallen-star-ii', 'pure-starfall', 'to-conquer-fate', 'diplomacy-staff#any',
-  'faithful-loyalty', 'faithful-loyalty-ii', 'goddess-of-fate', 'gautier-stone', 'relax', 'dream-deliverer', 'wedding-bell-axe#skill1',
+  'faithful-loyalty', 'faithful-loyalty-ii', 'goddess-of-fate', 'gautier-stone', 'relax', 'unwind', 'dream-deliverer', 'wedding-bell-axe#skill1',
 ];
 
 const sorted = (o: unknown): string =>

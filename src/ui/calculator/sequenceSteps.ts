@@ -35,8 +35,9 @@ export function sequenceSteps(result: BattleResult): SequenceStep[] {
   const hp: Record<Side, number> = { attacker: result.attacker.hpStart, defender: Math.max(1, result.defender.hpStart - (aoeDamage ?? 0)) };
   const steps: SequenceStep[] = hitsArea ? [{ kind: 'area', side: 'attacker', damage: aoeDamage, heal: 0, icon: 'special' }] : [];
   for (const side of SIDES) {
-    const damage = combat[side].combatBeginsDamage;
-    hp[side] -= damage;
+    // El juego enseña el daño entero, también contra quien ya tiene 1 HP.
+    const damage = combat[side].combatBeginsHit;
+    hp[side] -= combat[side].combatBeginsDamage;
     if (damage > 0) steps.push({ kind: 'begins-damage', side: otherSide(side), damage, heal: 0, icon: onlyFlames(result, side) ? 'flame' : 'swords' });
   }
   for (const side of SIDES) {

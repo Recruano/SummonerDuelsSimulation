@@ -140,7 +140,7 @@ function nearbyUnit(field: Field, other: MatchHero, center: MatchHero, foe: stri
     engaged: other.skills.some((s) => s.slot === 'emblem'),
     titles: other.unit.origins,
     flags: [...u.flags, ...(fought(u) ? (['fought'] as const) : []), ...(u.assisted ? (['used-assist'] as const) : []), ...(other.partner ? (['partner-in-team'] as const) : [])],
-    usedEffects: spentLimits(u.used),
+    usedEffects: [...spentLimits(u.used), ...spentLimits(state.sides[other.side].used)],
   };
 }
 
@@ -238,7 +238,7 @@ function situationOf(field: Field, id: string, foe: string, role: { readonly sta
     ...(gap.position ? { foePosition: gap.position } : {}),
     flags: [...flags],
     // También los del equipo entero (Goddess of Fate).
-    usedEffects: [...spentLimits(u.used), ...Object.keys(state.sides[hero.side].used)],
+    usedEffects: [...spentLimits(u.used), ...spentLimits(state.sides[hero.side].used)],
   };
 }
 

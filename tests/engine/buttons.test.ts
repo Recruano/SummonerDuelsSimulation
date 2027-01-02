@@ -48,9 +48,9 @@ const done = (...ids: string[]): UnitChange[] => ids.map((id) => ({ unit: id, ac
 describe('todos los botones', () => {
   const duos = data.units.filter((u) => u.duo);
 
-  it('están los 104, y ninguno más', () => {
+  it('están los 105, y ninguno más', () => {
     expect([...data.buttonsByUnit.keys()].sort()).toEqual(duos.map((u) => u.id).sort());
-    expect(duos).toHaveLength(104);
+    expect(duos).toHaveLength(105);
   });
 
   it('cada uno hace algo si se dan sus condiciones', () => {

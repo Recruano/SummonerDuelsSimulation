@@ -480,6 +480,19 @@
     "growthRates": { "hp": 45, "atk": 80, "spd": 90, "def": 25, "res": 80 }
   },
   {
+    "id": "amber-blazing-sunrise",
+    "name": "Amber",
+    "title": "Blazing Sunrise",
+    "wikiPage": "Amber: Blazing Sunrise",
+    "weaponType": "green-axe",
+    "moveType": "cavalry",
+    "releaseDate": "2027-01-01",
+    "hasResplendent": false,
+    "origins": ["engage"],
+    "baseStats": { "hp": 20, "atk": 11, "spd": 10, "def": 11, "res": 3 },
+    "growthRates": { "hp": 60, "atk": 90, "spd": 70, "def": 85, "res": 30 }
+  },
+  {
     "id": "amelia-blossoming-talent",
     "name": "Amelia",
     "title": "Blossoming Talent",
@@ -5628,6 +5641,20 @@
     "growthRates": { "hp": 60, "atk": 70, "spd": 45, "def": 55, "res": 45 }
   },
   {
+    "id": "fimbulvetr-frigid-tidings",
+    "name": "Fimbulvetr",
+    "title": "Frigid Tidings",
+    "wikiPage": "Fimbulvetr: Frigid Tidings",
+    "weaponType": "blue-tome",
+    "moveType": "infantry",
+    "releaseDate": "2027-01-01",
+    "hasResplendent": false,
+    "duo": "duo",
+    "origins": ["heroes"],
+    "baseStats": { "hp": 19, "atk": 11, "spd": 10, "def": 11, "res": 4 },
+    "growthRates": { "hp": 50, "atk": 90, "spd": 60, "def": 90, "res": 40 }
+  },
+  {
     "id": "fimbulvetr-the-bitter-end",
     "name": "Fimbulvetr",
     "title": "The Bitter End",
@@ -8634,6 +8661,19 @@
     "mythic": "astra",
     "baseStats": { "hp": 24, "atk": 14, "spd": 3, "def": 10, "res": 11 },
     "growthRates": { "hp": 60, "atk": 75, "spd": 35, "def": 90, "res": 85 }
+  },
+  {
+    "id": "jormungandr-sleepy-celebrant",
+    "name": "Jörmungandr",
+    "title": "Sleepy Celebrant",
+    "wikiPage": "Jörmungandr: Sleepy Celebrant",
+    "weaponType": "red-beast",
+    "moveType": "armored",
+    "releaseDate": "2027-01-01",
+    "hasResplendent": false,
+    "origins": ["heroes"],
+    "baseStats": { "hp": 25, "atk": 12, "spd": 3, "def": 11, "res": 12 },
+    "growthRates": { "hp": 70, "atk": 80, "spd": 30, "def": 90, "res": 85 }
   },
   {
     "id": "joshua-resolute-tempest",
@@ -12097,6 +12137,19 @@
     "growthRates": { "hp": 50, "atk": 80, "spd": 90, "def": 75, "res": 35 }
   },
   {
+    "id": "micaela-nurturing-spark",
+    "name": "Micaela",
+    "title": "Nurturing Spark",
+    "wikiPage": "Micaela: Nurturing Spark",
+    "weaponType": "colorless-staff",
+    "moveType": "infantry",
+    "releaseDate": "2027-01-01",
+    "hasResplendent": false,
+    "origins": ["shadows"],
+    "baseStats": { "hp": 17, "atk": 13, "spd": 3, "def": 12, "res": 10 },
+    "growthRates": { "hp": 50, "atk": 80, "spd": 30, "def": 80, "res": 90 }
+  },
+  {
     "id": "micaiah-beyond-conflict",
     "name": "Micaiah",
     "title": "Beyond Conflict",
@@ -12805,7 +12858,7 @@
     "weaponType": "green-breath",
     "moveType": "armored",
     "releaseDate": "2019-09-19",
-    "hasResplendent": false,
+    "hasResplendent": true,
     "origins": ["new-mystery-of-the-emblem"],
     "baseStats": { "hp": 24, "atk": 11, "spd": 4, "def": 6, "res": 11 },
     "growthRates": { "hp": 50, "atk": 60, "spd": 35, "def": 70, "res": 70 }

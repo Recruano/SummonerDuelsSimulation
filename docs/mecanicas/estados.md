@@ -238,7 +238,8 @@ Se suman a las de `skills.md`. `who` es `unit` (por defecto) o `foe`.
 | `has-assist` | `kinds` | quien lleva la skill tiene una asistencia de esa clase |
 | `engaged` | `who?` | lleva un anillo de Engage |
 | `turn-parity` | `is`: `odd` / `even` | turno impar o par (Odd Spd Wave 4) |
-| `combat-distance` | `op`, `value` | casillas entre las dos unidades (hoy, el alcance de quien inicia) |
+| `combat-distance` | `op`, `value` | casillas de verdad entre las dos unidades: el alcance de quien inicia, salvo con un Style o en Cadenza |
+| `carries-savior` | `who?` | lleva una skill, o un estado, que le deja proteger con Savior, se active o no en ese combate (Loving Nurturer) |
 
 `allies-within` y `foes-within` aceptan los filtros `rowsColumns`, `status`,
 `hpAtMost` y `acted`; sin `distance` cuentan todo el mapa. Aceptan

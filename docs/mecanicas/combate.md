@@ -237,8 +237,8 @@ y `tests/engine/cruce-dano-extra.test.ts`.
 - **"El siguiente ataque hace + el daño reducido"** (Reflex): el daño que
   se quitó (antes − después de las reducciones) se guarda y se suma como
   daño extra al siguiente golpe de la unidad, y solo a ese.
-  `TODO(verificar)`: con varios efectos de este tipo, el motor toma el mayor
-  ("only highest value applied" en sus descripciones).
+  `TODO(verificar)`: con varios efectos de este tipo, el motor toma el mayor. **Con un Briar Save a la vez, se suman** (ver el punto siguiente).
+  Si el daño del rival se calcula al 50 %, lo reducido sale también de la mitad: visto en el juego, de 81 reducidos a 0 vuelven 40.
   **Contra quien ataca dos veces vuelve lo de un solo golpe**, no la suma. Visto en el juego (2026-12-29, tráiler oficial "Mythic Fimbulvetr & Chosen Líf"):
   dos golpes de 85 reducidos a 0 y el siguiente ataque de Fimbulvetr hace 109; con la suma haría 160. La wiki
   dice "se acumula" (plantilla "DamageBoostFromDamageReduction") y el juego la desmiente. `TODO(verificar)`: si los dos golpes son
@@ -249,8 +249,11 @@ y `tests/engine/cruce-dano-extra.test.ts`.
   pierden de verdad. Visto en el juego: 119 contra 40 HP quita 39 y vuelven 80. La plantilla de la wiki
   ("DamageBoostFromDamageReduction") dice "todo menos 1", 118.
 - **"El siguiente ataque hace + un X % del daño del rival antes de reducciones"** (los Briar Save, Brash
-  Assault 4, Counter Roar 3): cuenta solo el **primer ataque** del rival. Los golpes del doble no cuentan: visto en
-  el juego (también en el tráiler oficial de Edelgard: Beyond Bounds, contra Celica: With Grace). Las seis Briar Save llevan el mismo texto. Con "ataca dos veces", uno de los dos golpes si el texto lo aclara, como con Reflex.
+  Assault 4, Counter Roar 3): es otra cosa que devolver lo reducido, y se suma a ello. Entre varios de estos cuenta el mayor ("only highest value applied").
+  Visto en el juego con Jörmungandr: Sleepy Celebrant, que lleva Reflex y A/D Briar N Save: vuelven 121 + 60, y 40 + 16 con el daño al 50 %. Cuenta solo el **primer ataque** del rival. Los golpes del doble no cuentan: visto en
+  el juego (también en el tráiler oficial de Edelgard: Beyond Bounds, contra Celica: With Grace). Las seis Briar Save llevan el mismo texto. Si además el daño del rival
+  "se calcula al 50 %" (Relaxation Fang, Black Eagle Reign…), ese 50 % ya cuenta en el daño de antes de las reducciones (nota "DamageCalculation" de la wiki): en el tráiler
+  oficial de Jörmungandr: Sleepy Celebrant, de un golpe de 175 vuelven 35, no 70. Con "ataca dos veces", uno de los dos golpes si el texto lo aclara, como con Reflex.
 - **Stats "fantasma"** (Close Call 4: "trata su Spd como si tuviera +7"):
   solo cuentan al comparar con otra unidad (condiciones y diferencias de stats),
   no en el daño. Comprobado con arcticsilverfox (la reducción se activa solo
@@ -443,7 +446,8 @@ Implementado en `src/engine/combat/order.ts`.
     mismo alcance que el arma del atacante. En cuatro que atacan de lejos (Fell Surge, Blessed Bow, Distant Breath y
     Mahadu's Spear) el texto dice «foe is armored», sin alcance: contraataca cualquier acorazado (`anyArmor` en el
     Style). Para los efectos de las skills, el
-    alcance sigue siendo el del arma; las zonas ("rivales a 3 casillas o menos") miden la distancia
+    alcance sigue siendo el del arma; las zonas ("rivales a 3 casillas o menos") y "the number of spaces from unit's space to foe's space"
+    (Iron Fighter, Storm's Eye, Black Eagle Reign, Pair Up 4…; nota "SpacesFromUnittoFoe" de la wiki) miden la distancia
     de verdad entre los dos (visto en el juego con Anathema).
   - En **Cadenza** contraatacan los que tienen el mismo alcance que el atacante,
     los que tienen el de la distancia y los que pueden a cualquier distancia.

@@ -350,15 +350,15 @@ describe('efectos nuevos', () => {
     expect(at(m, 'blue-0', run(m, [adjust({ unit: 'blue-0', specialCount: 0 }), attack('blue-0', 'c5', 'red-0')])).bonuses).toEqual({ atk: 6 });
   });
 
-  it('Cadenza hasta dos veces por turno, si la anterior no fue contra alguien más lejos', () => {
+  it('Cadenza, una vez por turno y equipo en Summoner Duels, aunque el texto de la skill diga dos', () => {
     const scroll = afterCombat('scroll', [{ type: 'cadenza', within: 3, times: 2, again: true }]);
     const once = afterCombat('once', [{ type: 'cadenza', within: 3 }]);
     const reds: Parameters<typeof setUp>[1] = [FOE, { at: 'd6' }, { at: 'b6' }];
     const steps = [attack('blue-0', 'c5', 'red-0'), { type: 'cadenza', target: 'red-1' } as const];
     const m = setUp([{ at: 'c4', skills: [scroll, SWORD] }], reds);
     const s = run(m, steps);
-    expect(s.open?.cadenza).toEqual(['red-0', 'red-1', 'red-2']);
-    expect(run(m, [{ type: 'cadenza', target: 'red-2' }], s).open).toBeNull();
+    expect(run(m, [steps[0]!]).open?.cadenza).toEqual(['red-0', 'red-1', 'red-2']);
+    expect(s.open).toBeNull();
     const n = setUp([{ at: 'c4', skills: [once, SWORD] }], reds);
     expect(run(n, steps).open).toBeNull();
   });

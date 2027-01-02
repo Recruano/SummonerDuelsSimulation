@@ -328,7 +328,8 @@ explicados uno a uno en `MapGroup` (`format.ts`).
 `limit.per`: `turn`, `map` o `rest` (descansa 2 turnos contando el del uso: del 1 al 3); `team`, la cuenta es del equipo;
 `ifReached`, solo se gasta si le llega a alguien. Los bloques de combate tienen su propio `limit`:
 `"turn"`, `"rest"`, `"map"` o `"triangle"` (dos combates por turno, a medias entre Isaach's Brand y Quadruple Hit). Solo se gasta si el efecto llegó a actuar (`mapa.md` §8). Con `teamLimit: true`, la cuenta es de
-todo el equipo y se gasta cuando el rival ataca (estado Goddess of Fate).
+todo el equipo y se gasta cuando el rival ataca (estado Goddess of Fate). Con `times: 2` además, son dos veces por turno entre todo el equipo, y se gasta
+aunque no llegue a notarse: lo dice el texto de Loving Nurturer ("counted as having triggered even if…").
 
 **"Its first combat they initiate this turn and target foe's first combat initiated against them this turn"** (Perfect
 Plan, Goddess of Fate de Fortuna) pide las tres cosas a la vez: que ataque la unidad o su aliado, que sea su primer combate

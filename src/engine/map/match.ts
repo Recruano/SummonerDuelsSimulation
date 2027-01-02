@@ -416,6 +416,8 @@ interface Fought {
   readonly cadenza: readonly CadenzaReach[];
   /** Casilla del objetivo antes de los movimientos de después del combate. */
   readonly target: Square;
+  /** La del rival al que se atacó, que no es la de quien lo protege con Savior: ahí se centró el Special de área. */
+  readonly aimed: Square;
 }
 
 /** El combate y todo lo que deja en el mapa. */
@@ -516,10 +518,7 @@ function fight(match: Match, d: Draft, order: BattleOrder, free = false): Fought
   alliesReact(match, d, defenderId, 'ally-combat', before, (b) => b.defends === true);
   const fromAllies = reaction ? offersFor(reaction, attackerId, 'ally-combat').filter((o) => !refusesAgain(match, d.state, attackerId, o.source)) : [];
   const again = [...left.again.filter((a) => a.unit === attackerId), ...(moment ? offersFor(moment, attackerId, 'after-combat') : []), ...fromAllies];
-  // Después de un combate de Cadenza solo la vuelve a activar la que lo dice, y si no fue contra alguien más lejos.
-  const gap = distance(order.to, squareOf(match, before, order.target));
-  const cadenza = order.cadenza ? left.cadenza.filter((c) => 'again' in c && c.again && gap <= c.within) : left.cadenza;
-  return { again, cadenza, target };
+  return { again, cadenza: order.cadenza ? [] : left.cadenza, target, aimed: squareOf(match, before, order.target) };
 }
 
 /** Es otra acción para la propia unidad. */
@@ -603,12 +602,13 @@ function afterCombat(match: Match, d: Draft, action: Action, fought: Fought, byH
   const next = { ...action, fought: true, again: [...action.again, ...fought.again] };
   const { side } = action.hero;
   const { cadenzas } = d.state.sides[side];
-  const reaches = fought.cadenza.filter((c) => cadenzas < (('times' in c && c.times) || 1));
+  // "Cadenza can be used only once per turn for player team in Summoner Duels", también las de "up to twice per turn".
+  const reaches = cadenzas > 0 ? [] : fought.cadenza;
   if (goesOn(match, d, action) && reaches.length > 0) {
     // Sin rivales a su alcance no hay Cadenza: sigue directamente con Canto.
-    const squares = cadenzaSquares(match, d.state, action.unit, reaches, fought.target);
+    const squares = cadenzaSquares(match, d.state, action.unit, reaches, fought);
     // Las que solo valen contra quien ya combatió (Decisive Strike) dejan fuera a los demás, aunque estén cerca.
-    const known = cadenzaSquares(match, d.state, action.unit, reaches.filter((c) => !('foughtOnly' in c && c.foughtOnly)), fought.target);
+    const known = cadenzaSquares(match, d.state, action.unit, reaches.filter((c) => !('foughtOnly' in c && c.foughtOnly)), fought);
     const cadenza = livingHeroes(match, d.state, otherSide(side))
       .filter(({ id }) => (hasFought(matchUnit(d.state, id)) ? squares : known).includes(squareOf(match, d.state, id)))
       .map((foe) => foe.id);

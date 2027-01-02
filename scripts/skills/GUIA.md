@@ -111,7 +111,7 @@ exactamente 1 para el máximo (los tres, solo en `P`; con `'foe'`, el rival) · 
 por un efecto que no es de Special (solo en `P`) · `penNulled('atk')` = algún efecto neutraliza las penalizaciones de Atk del rival ·
 `accel()` · `adv` / `dis` = ventaja / desventaja de triángulo ·
 `twice()` / `twice('foe')` = ataca dos veces ·
-`dist('>=', 3)` = casillas entre las dos unidades · `engaged()` · `silenced('foe')` = no actúan las skills de los aliados del rival (Feud o una skill) ·
+`dist('>=', 3)` = casillas entre las dos unidades · `engaged()` · `hasSavior()` = lleva una skill o un estado de Savior · `silenced('foe')` = no actúan las skills de los aliados del rival (Feud o una skill) ·
 `assist('rally','movement','refresh','staff')` ·
 `flag('transformed')`, `flag('savior')`, `flag('style')` (en el mapa: usó su Style en esta acción), `flag('style-resting')` (su Style descansa; solo en el mapa), `flag('cadenza')`, `flag('acted')`,
 `flag('terrain-nearby')`, `flag('own-divine-vein')`, `flag('second-combat')`,
@@ -424,6 +424,7 @@ fr('M0a1b2', (N, S, E) => TP(hp(N[0]), give(S[0], N[1], us(N[2])), leaves(E, us(
 | Foes with Range = 1 cannot warp into spaces within 3 spaces and foes with Range = 2 … within 4 spaces | `can(blockWarps(3, 1), blockWarps(4, 2))` |
 | For each foe within 5 spaces of unit, unit can move to any of the nearest spaces that are 2 spaces away from (adjacent to) that foe | `can(approach(5))`: las casillas desde las que alcanza a ese rival |
 | enables Cadenza against any foe within 3 rows and 3 columns centered on target after combat | `P(init, cadenza({ square: 3 }))` |
+| enables Cadenza against any foe within … the range of unit's area-of-effect Special (up to twice per turn) | `P(…, cadenza({ specialArea: true, times: 2, again: true }))`; `times` y `again` no cuentan en Summoner Duels |
 | enables Cadenza against foes within Y spaces of unit who have entered combat… or have been hit by an area-of-effect Special (Y = unit's range +1) | `P(init, cadenza({ beyond: 1, foughtOnly: true }))` |
 | that foe's action ends immediately (después del combate) | `P(…, endAct('foe'))` |
 
@@ -510,6 +511,10 @@ Con varias opciones: `sp.stat('atk', 40, { if: adv, step: step('foe-attacks', 10
     vez): si la acción la da otra skill, ese bloque entero cuenta como no activado (`mapa.md` §10).
 26. **Styles**: sin `from` ni `to` si no cambian el alcance (y entonces sí hay movimientos después del combate); `yields: 'skills'` en las armas Arcane; `ownPath: true` si su texto
     no dice "cannot move through spaces within X spaces of foe that has triggered the Bulwark effect".
+
+27. **"Only twice per turn for player's whole team; counted as having triggered even if…"** (Loving Nurturer) = `twicePerTeam` en el bloque de la unidad y en el del aura: comparten la
+    cuenta. **"The number of spaces from unit's space to foe's space"** = `dist(…)`: casillas de verdad, también en Cadenza.
+28. Después de compilar con `compile.mjs`, `integrar.mjs` deja en `mapPart` las frases de mapa aunque su efecto ya esté escrito: si está todo, quitarlo (una prueba avisa).
 
 ## Ejemplo
 

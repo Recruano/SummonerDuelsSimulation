@@ -586,6 +586,7 @@ function checkCondition(c: Checker, cond: unknown, path: string): void {
     case 'special-ready':
     case 'engaged':
     case 'allies-silenced':
+    case 'carries-savior':
       c.onlyKeys(cond, ['type', 'who'], path);
       if (cond.who !== undefined) c.oneOf(cond.who, WHO, `${path}.who`);
       break;
@@ -1297,16 +1298,19 @@ function checkMapOnlyEffect(c: Checker, e: Obj, path: string): void {
       break;
     }
     case 'cadenza': {
-      const keys = ['within', 'beyond', 'fromTarget', 'square'].filter((k) => e[k] !== undefined);
-      c.onlyKeys(e, ['type', 'within', 'beyond', 'fromTarget', 'square', 'times', 'again', 'foughtOnly'], path);
+      const keys = ['within', 'beyond', 'fromTarget', 'square', 'specialArea'].filter((k) => e[k] !== undefined);
+      c.onlyKeys(e, ['type', 'within', 'beyond', 'fromTarget', 'square', 'specialArea', 'times', 'again', 'foughtOnly'], path);
       if (e.foughtOnly !== undefined && (e.foughtOnly !== true || e.beyond === undefined)) c.error(`${path}.foughtOnly`, 'solo puede ser true, con beyond');
       if (e.times !== undefined) {
         c.int(e.times, `${path}.times`, 2, 3);
-        if (e.within === undefined && e.beyond === undefined) c.error(`${path}.times`, 'va con within o beyond');
+        if (e.within === undefined && e.beyond === undefined && e.specialArea === undefined) c.error(`${path}.times`, 'va con within, beyond o specialArea');
       }
-      if (e.again !== undefined && (e.again !== true || e.times === undefined || e.within === undefined)) c.error(`${path}.again`, 'solo puede ser true, con times y within');
-      if (keys.length !== 1) c.error(path, 'lleva uno de within, beyond, fromTarget o square');
-      for (const k of keys) c.int(e[k], `${path}.${k}`, 1, 10);
+      if (e.again !== undefined && (e.again !== true || e.times === undefined || (e.within === undefined && e.specialArea === undefined))) c.error(`${path}.again`, 'solo puede ser true, con times y within o specialArea');
+      if (keys.length !== 1) c.error(path, 'lleva uno de within, beyond, fromTarget, square o specialArea');
+      for (const k of keys) {
+        if (k !== 'specialArea') c.int(e[k], `${path}.${k}`, 1, 10);
+        else if (e[k] !== true) c.error(`${path}.${k}`, 'solo puede ser true');
+      }
       break;
     }
     case 'clear-vein':
@@ -1616,7 +1620,8 @@ function checkEffectBlocks(c: Checker, blocks: unknown, path: string): void {
       block.then.forEach((e, j) => checkMapProperty(c, e, `${p}.then[${j}]`));
       return;
     }
-    c.onlyKeys(block, ['when', 'aura', 'if', 'limit', 'teamLimit', 'afterStats', 'then'], p);
+    c.onlyKeys(block, ['when', 'aura', 'if', 'limit', 'teamLimit', 'times', 'afterStats', 'then'], p);
+    if (block.times !== undefined && (block.times !== 2 || block.teamLimit !== true || block.limit !== 'turn')) c.error(`${p}.times`, 'solo 2, con limit "turn" y teamLimit');
     if (block.afterStats !== undefined && (block.afterStats !== true || block.when !== 'during-combat')) c.error(`${p}.afterStats`, 'solo true, y en during-combat');
     if (block.limit !== undefined) c.oneOf(block.limit, ['turn', 'rest', 'map', 'triangle'], `${p}.limit`);
     if (block.teamLimit !== undefined && (block.teamLimit !== true || block.limit === undefined || block.when !== 'during-combat')) c.error(`${p}.teamLimit`, 'solo true, con limit y en during-combat');
